@@ -10,6 +10,8 @@ on:
         default: '20'
       profiles:
         default: 'reference120,gap102+hybrid'
+      plan:
+        default: 'PLAN.json'
 
 permissions:
   contents: read
@@ -39,7 +41,7 @@ jobs:
           chmod +x lib/m_warm/bin/rebuilt_irregular
       - name: Run
         run: |
-          python -u lib/m_run/gha_bench.py --plan PLAN.json --data dataset/train \
+          python -u lib/m_run/gha_bench.py --plan ${{ inputs.plan }} --data dataset/train \
             --shard ${{ matrix.shard }} --shards ${{ inputs.nshards }} --profiles "${{ inputs.profiles }}" \
             --out rows_confirm_${{ matrix.shard }}.jsonl
       - uses: actions/upload-artifact@v4
