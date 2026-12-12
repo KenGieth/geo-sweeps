@@ -33,6 +33,63 @@ def failures(module,rows):
         if not correct: bad.append({"id":row["id"],"actual_valid":verdict["valid"],"actual_n":verdict["n"]})
     return bad
 
+def gate_mutation_audit():
+    """Mutate dataset gates only in temporary copies; hand-authored negative oracles."""
+    source=Path(g.__file__).read_text()
+    fixture={"L":6000,"W":1500,"pieces":[{"id":"p","quantity":1,"vertices":[[0,0],[40,0],[31,17],[0,23]]}]}
+    def rejects(call):
+        try: call()
+        except ValueError: return True
+        return False
+    def oracles(m):
+        bad=[]
+        d=copy.deepcopy(fixture);d["L"]=5999
+        if not rejects(lambda:m.validate(d)):bad.append("sheet_negative")
+        d=copy.deepcopy(fixture);d["pieces"][0]["vertices"][0][0]=0.0000001
+        if not rejects(lambda:m.validate(d)):bad.append("precision_negative")
+        a=copy.deepcopy(fixture);b=copy.deepcopy(a);b["pieces"][0]["vertices"][2][0]+=3
+        if m.family_signature(a)==m.family_signature(b):bad.append("distinct_family")
+        for label,rows in [
+          ("family_cross_split",[{"id":"a","family":"f","split":"dev"},{"id":"b","family":"f","split":"test_locked"}]),
+          ("seen_locked",[{"id":"a","family":"f","split":"test_locked","seen":True}]),
+          ("donor_cross_split",[{"id":"a","family":"f","split":"dev"},{"id":"b","family":"g","split":"test_locked","donor_parent_ids":["a"]}])]:
+            if not rejects(lambda:m.check_lineage(rows)):bad.append(label)
+        d={"L":6000,"W":1500,"pieces":[{"id":"c","quantity":2,"radius":2}]}
+        o={"placements":[{"set_id":0,"piece_id":"c","center":[2,2]},{"set_id":0,"piece_id":"c","center":[7,2]}]}
+        if abs(m.min_gap(d,o)["distance_mm"]-1)>1e-12:bad.append("gap_numeric")
+        _,meta=m.rotate_input(fixture,42)
+        if meta["performance_labels_reusable"] is not False:bad.append("label_not_reusable")
+        return bad
+    if oracles(g):raise AssertionError("Original gate oracle failed")
+    changes=[
+      ("sheet_guard",'if data.get("L")!=6000 or data.get("W")!=1500:','if False:'),
+      ("precision_guard",'if Decimal(str(v)).as_tuple().exponent < -6:','if False:'),
+      ("constant_family",'return sha(shapes)','return "constant"'),
+      ("family_split_guard",'if fs!=(r["split"],r.get("fold")):','if False:'),
+      ("seen_guard",'if r.get("seen") and r["split"]=="test_locked":','if False:'),
+      ("donor_split_guard",'if (q["split"],q.get("fold"))!=(r["split"],r.get("fold")):','if False:'),
+      ("gap_audit_numeric",'distance=max(0.0,float(a.distance(b))-ar-br)','distance=0.0'),
+      ("performance_label_guard",'"performance_labels_reusable":False','"performance_labels_reusable":True'),
+    ]
+    details=[]
+    with tempfile.TemporaryDirectory(prefix="mvp-gate-mutants-") as temp:
+        for name,old,new in changes:
+            if source.count(old)!=1:raise AssertionError((name,source.count(old)))
+            path=Path(temp)/(name+".py");path.write_text(source.replace(old,new))
+            # Temp copy still points explicitly to the original read-only judge.
+            text=path.read_text();start=text.index('CHECKER_PATH=');end=text.index('\ndef checker_hash',start)
+            text=text[:start]+'CHECKER_PATH=Path('+repr(str(g.CHECKER_PATH))+')\n'+text[end:]
+            path.write_text(text)
+            spec=importlib.util.spec_from_file_location("gate_mut_"+name,path)
+            module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module
+            spec.loader.exec_module(module)
+            mismatches=oracles(module)
+            details.append({"id":name,"status":"killed" if mismatches else "survived","counterexamples":mismatches})
+            sys.modules.pop(spec.name,None)
+    return {"eligible":len(details),"killed":sum(r["status"]=="killed" for r in details),
+            "survived":[r["id"] for r in details if r["status"]=="survived"],"details":details,
+            "equivalent":[],"uncompilable":[],"unreachable":[]}
+
 def run(seed,property_cases):
     source=g.CHECKER_PATH.read_text()
     rows=oracle_rows()
@@ -90,7 +147,8 @@ def run(seed,property_cases):
             property_failures.append(i)
         r,_=g.rotate_input(d,seed+i)
         if not g.judge(r,o)["valid"]: property_failures.append(i)
-    survivors=[m["id"] for m in mutants if m["status"]=="survived"]
+    gate_mutants=gate_mutation_audit()
+    survivors=[m["id"] for m in mutants if m["status"]=="survived"]+gate_mutants["survived"]
     eligible=sum(m["status"]!="excluded" for m in mutants)
     killed=sum(m["status"]=="killed" for m in mutants)
     if g.checker_hash()!=g.CHECKER_SHA: raise AssertionError("Checker changed")
@@ -98,6 +156,7 @@ def run(seed,property_cases):
             "checker_sha256":g.checker_hash(),"seed":seed,"oracle_cases":len(rows),
             "properties":{"trials":property_cases,"relations_per_trial":3,"failures":property_failures,
                           "scope":"tested campaign only; not a global correctness proof"},
+            "gate_mutation":gate_mutants,
             "mutation":{"eligible":eligible,"killed":killed,"survived":survivors,
                         "score":killed/eligible,"equivalent":[],"unreachable":[],"details":mutants}}
 
