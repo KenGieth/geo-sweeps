@@ -56,16 +56,17 @@ jobs:
       - name: Qualify all guards
         run: |
           cd mvp
-          python -m coverage run --source=gates,build_dataset,audit_bench,upstream_curves -m pytest -q test_*.py --junitxml=../reports/final-tests.xml
+          python -m coverage run --source=gates,build_dataset,audit_bench,upstream_curves,supplement_witnesses -m pytest -q test_*.py --junitxml=../reports/final-tests.xml
       - name: Rebuild from pins and complete ledger
         run: |
           cd mvp
-          MVP_VINH_ARCHIVE_PATH=../_private/vinh_inputs.zip python -m coverage run --append --source=gates,build_dataset,audit_bench,upstream_curves build_dataset.py --out ../rebuilt
+          MVP_VINH_ARCHIVE_PATH=../_private/vinh_inputs.zip python -m coverage run --append --source=gates,build_dataset,audit_bench,upstream_curves,supplement_witnesses build_dataset.py --out ../rebuilt
+          python -m coverage run --append --source=gates,build_dataset,audit_bench,upstream_curves,supplement_witnesses supplement_witnesses.py --data ../rebuilt --archive ../_private/vinh_inputs.zip
       - name: Rejudge every pilot output and recompute paired statistics
         run: |
           mkdir -p final
           cd mvp
-          python -m coverage run --append --source=gates,build_dataset,audit_bench,upstream_curves audit_bench.py --data ../rebuilt --plan BENCH_PLAN.json --raw ../raw --out ../final > ../final/audit.log
+          python -m coverage run --append --source=gates,build_dataset,audit_bench,upstream_curves,supplement_witnesses audit_bench.py --data ../rebuilt --plan BENCH_PLAN.json --raw ../raw --out ../final > ../final/audit.log
           python -m coverage report --fail-under=80 > ../reports/final-coverage.txt
           python -m coverage json -o ../reports/final-coverage.json
           cp BENCH_PLAN.json ../final/BENCH_PLAN.json
