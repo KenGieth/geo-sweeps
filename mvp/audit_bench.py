@@ -115,7 +115,16 @@ def summarize(plan,rows):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--data",required=True);p.add_argument("--plan",required=True);p.add_argument("--raw",required=True);p.add_argument("--out",required=True);a=p.parse_args()
-    plan=read_json(a.plan);rows=rejudge(a.data,plan,a.raw);summary=summarize(plan,rows)
+    plan=read_json(a.plan)
+    plan_hash=__import__('hashlib').sha256(Path(a.plan).read_bytes()).hexdigest()
+    block_rows=[read_json(p) for p in sorted(Path(a.raw).rglob('block.json'))]
+    if Counter(r['block'] for r in block_rows)!=Counter(r['block'] for r in plan['blocks']):
+        raise ValueError('Missing/duplicate sealed block')
+    for block in block_rows:
+        expected_count=sum(t['block']==block['block'] for t in plan['tasks'])
+        if block['plan_sha256']!=plan_hash or block['tasks']!=expected_count:
+            raise ValueError('Sealed block plan/count drift')
+    rows=rejudge(a.data,plan,a.raw);summary=summarize(plan,rows)
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     write_json(out/"pilot_summary.json",summary)
     (out/"pilot_rows.jsonl").write_bytes(b"".join(g.canonical_bytes(r) for r in rows))
