@@ -84,12 +84,13 @@ def run_profiles(a, plan, cases, cpus, out):
             raise ValueError(f'input drift {case["id"]}')
         shift = (a.shard+ci) % len(profiles)
         for prof in profiles[shift:]+profiles[:shift]:
-            target = Path(a.work)/case['id']/prof
+            target = Path(a.work)/case['id']/prof.replace('+', '_')
             target.mkdir(parents=True, exist_ok=True)
             output = target/'output.json'
-            budget = '120' if prof == 'reference120' else '105'
-            cmd = [sys.executable, str(v2), '--input', str(path), '--output', str(output), '--profile', prof,
-                   '--budget', budget, '--seed', str(plan['seed']), '--threads', '3']
+            base, _, mode = prof.partition('+')
+            budget = '120' if base == 'reference120' else '105'
+            cmd = [sys.executable, str(v2), '--input', str(path), '--output', str(output), '--profile', base,
+                   '--budget', budget, '--seed', str(plan['seed']), '--threads', '3']+(['--rot-mode', mode] if mode else [])
             execution = run_process(cmd, 120, cpus, target/'process.log')
             verdict = check_files(str(path), output)
             instance = parse_instance(load_json_text(path.read_text()))

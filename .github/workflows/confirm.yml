@@ -1,0 +1,50 @@
+name: confirm
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: 'JSON list of shard ids to run here'
+        default: '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]'
+      nshards:
+        default: '20'
+      profiles:
+        default: 'reference120,gap102+hybrid'
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: miqua2308/ITHackathon
+          ref: 74dc598ba24ae50e4b483cc6d452a932927db66c
+          path: dataset
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install
+        run: |
+          python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2
+          chmod +x lib/m_warm/bin/rebuilt_irregular
+      - name: Run
+        run: |
+          python -u lib/m_run/gha_bench.py --plan PLAN.json --data dataset/train \
+            --shard ${{ matrix.shard }} --shards ${{ inputs.nshards }} --profiles "${{ inputs.profiles }}" \
+            --out rows_confirm_${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: confirm-${{ matrix.shard }}
+          path: rows_confirm_${{ matrix.shard }}.jsonl
+          if-no-files-found: warn
