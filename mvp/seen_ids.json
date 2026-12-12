@@ -1,0 +1,2330 @@
+{
+  "policy": "All case references in scoped historical plans/rows, not only 40+100; planned-only references conservatively excluded",
+  "rows": [
+    {
+      "id": "lt_bien_nhieu_dinh_013",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_bien_nhieu_dinh_021",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_bien_nhieu_dinh_035",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_bien_nhieu_dinh_037",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_bien_nhieu_dinh_039",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_chenh_kich_thuoc_063",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_chenh_kich_thuoc_070",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_chenh_kich_thuoc_082",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_chenh_kich_thuoc_083",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_chenh_kich_thuoc_089",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_dinh_thang_hang_002",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_dinh_thang_hang_011",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_dinh_thang_hang_017",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_dinh_thang_hang_079",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_dinh_thang_hang_083",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_luoi_tron_030",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_luoi_tron_047",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_luoi_tron_060",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_luoi_tron_095",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_luoi_tron_096",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_nhieu_loai_013",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_nhieu_loai_038",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_nhieu_loai_049",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_nhieu_loai_064",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_nhieu_loai_075",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_rang_long_056",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_rang_long_063",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_rang_long_066",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_rang_long_071",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_rang_long_100",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_rap_trai_phai_035",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_rap_trai_phai_040",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_rap_trai_phai_043",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_rap_trai_phai_056",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_rap_trai_phai_085",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_tron_khe_1mm_012",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_tron_khe_1mm_013",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_tron_khe_1mm_072",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_tron_khe_1mm_074",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_tron_khe_1mm_086",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_xoay_cheo_009",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_xoay_cheo_017",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_xoay_cheo_044",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_xoay_cheo_049",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_xoay_cheo_081",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/practice_vinh_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000000",
+      "evidence": [
+        "fair_40s_v2/plan.json",
+        "fair_40s/plan.json",
+        "fit_fixed_40s/plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "paired_40s_v2/plan.json",
+        "paired_40s/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000014",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000037",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "stability/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000039",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000044",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000046",
+      "evidence": [
+        "development_frontier/plan.json",
+        "development_v1/plan.json",
+        "development/plan.json",
+        "fair_40s_v2/plan.json",
+        "fair_40s/plan.json",
+        "fit_fixed_40s/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "paired_40s_v2/plan.json",
+        "paired_40s/plan.json",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "screen_known/plan.json",
+        "screen/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000051",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000056",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000070",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000072",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000074",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000137",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000141",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000144",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000151",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000154",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000162",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000163",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000171",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000173",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000176",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000181",
+      "evidence": [
+        "development_frontier/plan.json",
+        "development_v1/plan.json",
+        "development/plan.json",
+        "fair_40s_v2/plan.json",
+        "fair_40s/plan.json",
+        "fit_fixed_40s/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "paired_40s_v2/plan.json",
+        "paired_40s/plan.json",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "screen_known/plan.json",
+        "screen/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000185",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000188",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000198",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000201",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000204",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000220",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000222",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000232",
+      "evidence": [
+        "geom_cohort/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000240",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000254",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000255",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000265",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "stability/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000266",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000269",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000272",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000283",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000289",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000298",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000303",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000312",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000317",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000328",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000336",
+      "evidence": [
+        "fair_40s_v2/plan.json",
+        "fair_40s/plan.json",
+        "fit_fixed_40s/plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "paired_40s_v2/plan.json",
+        "paired_40s/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000353",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000360",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000365",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000374",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000376",
+      "evidence": [
+        "development_frontier/plan.json",
+        "development_v1/plan.json",
+        "development/plan.json",
+        "fair_40s_v2/plan.json",
+        "fair_40s/plan.json",
+        "fit_fixed_40s/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "paired_40s_v2/plan.json",
+        "paired_40s/plan.json",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "screen_known/plan.json",
+        "screen/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000377",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000380",
+      "evidence": [
+        "geom_cohort/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000382",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000399",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000413",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000429",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000432",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000434",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000437",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000446",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000451",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000473",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000475",
+      "evidence": [
+        "confirmation/plan.json",
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000497",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000500",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000503",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000508",
+      "evidence": [
+        "confirmation/plan.json",
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000514",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000517",
+      "evidence": [
+        "confirmation/plan.json",
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000527",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000531",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000537",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000538",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "stability/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000543",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000552",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000563",
+      "evidence": [
+        "development_frontier/plan.json",
+        "development_v1/plan.json",
+        "development/plan.json",
+        "fair_40s_v2/plan.json",
+        "fair_40s/plan.json",
+        "fit_fixed_40s/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "paired_40s_v2/plan.json",
+        "paired_40s/plan.json",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "screen_known/plan.json",
+        "screen/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000565",
+      "evidence": [
+        "geom_cohort/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000567",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json",
+        "stability/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000569",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000573",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000577",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000587",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000589",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000597",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000607",
+      "evidence": [
+        "confirmation/plan.json",
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json",
+        "stability/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000621",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000640",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000648",
+      "evidence": [
+        "geom_cohort/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000653",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000673",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000674",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000679",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000687",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/tune_rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000695",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000700",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000703",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000704",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000711",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000723",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000727",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000732",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000740",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "stability/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000741",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json",
+        "stability/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000747",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000749",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000753",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000757",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000761",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000769",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000773",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000774",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000790",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000800",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000803",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000817",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000826",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000827",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000831",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000833",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000837",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000840",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000847",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000852",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "stability/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000854",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000859",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000862",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000871",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000879",
+      "evidence": [
+        "geom_cohort/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000880",
+      "evidence": [
+        "geom_cohort/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000885",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000889",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000890",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000896",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000897",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000920",
+      "evidence": [
+        "geom_cohort/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000926",
+      "evidence": [
+        "geom_cohort/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000935",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000942",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000944",
+      "evidence": [
+        "evaluation_frozen_v1/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000949",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000957",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000964",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000967",
+      "evidence": [
+        "final_evaluation_frontier/plan.json",
+        "geom_cohort/DATA_PLAN.json",
+        "infrastructure_preflight_1/PLAN.json",
+        "IT_Hackathon_2026_ARCH_20261213/DATA_PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_gap_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_PS_DEEP_20261210/dataset_plan.json",
+        "IT_Hackathon_2026_PS_GEOM_20261210/DATA_PLAN.json",
+        "IT_Hackathon_2026_PS120_20261210/final_plan.json",
+        "main/plan.json",
+        "orch/rows.jsonl",
+        "remote_reports/PLAN.json",
+        "remote_reports/pre_compat_PLAN.json",
+        "resume_1/before_plan.json",
+        "resume_1/plan.json"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000970",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000972",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000973",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000980",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000981",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "set_000992",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/geo_angles_rows.jsonl",
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN.json",
+        "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
+      ],
+      "policy": "conservative planned-or-observed exclusion"
+    }
+  ]
+}
