@@ -85,7 +85,7 @@ def run(seed,property_cases):
         angle=rng.uniform(0,360);c,s=math.cos(math.radians(angle)),math.sin(math.radians(angle))
         v=np.asarray(d["pieces"][0]["vertices"])@np.array([[c,s],[-s,c]])+[100,100]
         o={"placements":[{"set_id":i,"piece_id":"p","vertices":v.tolist()}]}
-        q=copy.deepcopy(o);q["placements"][0]["vertices"]=[[6000-x,1500-y] for x,y in v]
+        q=copy.deepcopy(o);q["placements"][0]["vertices"]=[[float(6000-x),float(1500-y)] for x,y in v]
         if not g.judge(d,o)["valid"] or not g.judge(d,q)["valid"]:
             property_failures.append(i)
         r,_=g.rotate_input(d,seed+i)
