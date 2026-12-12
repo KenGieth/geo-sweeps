@@ -65,12 +65,16 @@ def freeze(data,output):
     plan=make_plan(rows)
     plan["manifest_sha256"]=file_sha(data/"manifest.jsonl")
     names=["lib/m_check/checker.py","lib/m_check/benchmark_fair.py"]
+    names.extend(str(p.relative_to(ROOT)).replace('\\','/') for p in sorted((ROOT/'_private').rglob('*.py')) if '__pycache__' not in p.parts)
+    names.extend(['mvp/mvp_bench.py','mvp/gates.py'])
     for group in ("m_run","m_rot","m_native","m_geom","m_arch","m_warm"):
         names.extend(str(p.relative_to(ROOT)).replace("\\","/") for p in sorted((ROOT/"lib"/group).rglob("*"))
                      if p.is_file() and p.suffix in (".py","") and "__pycache__" not in p.parts)
     plan["source_sha256"]={name:file_sha(ROOT/name) for name in sorted(set(names))}
     plan["cases"]={r["id"]:r for r in rows if r["id"] in plan["canonical_ids"]+plan["rotation_ids"]}
     write_json(output,plan)
+    hashes={str(p.relative_to(data)):file_sha(p) for p in sorted(data.rglob('*')) if p.is_file() and p.name!='SHA256SUMS.json'}
+    write_json(data/'SHA256SUMS.json',hashes)
     return plan
 
 def run_block(data,plan_path,index,out):

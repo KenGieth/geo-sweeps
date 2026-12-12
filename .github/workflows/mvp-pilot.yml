@@ -1,0 +1,61 @@
+name: mvp-pilot
+run-name: MVP pilot blocks ${{ inputs.blocks }}
+on:
+  workflow_dispatch:
+    inputs:
+      blocks:
+        description: Frozen family block indices, no resampling
+        type: string
+        default: '[0]'
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        block: ${{ fromJSON(inputs.blocks) }}
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+      BLOCK_ID: ${{ matrix.block }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install frozen dependencies
+        run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2 scipy==1.16.3 svgpathtools==1.7.1 spyrrow==0.10.0
+      - name: Restore sealed data and source
+        run: |
+          mkdir -p _private
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in mvp/private-source.tar.enc -out private-source.tar -pass env:MVP_ARTIFACT_KEY
+          tar -xf private-source.tar -C _private
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in mvp/dataset-v1.tar.enc -out dataset.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf dataset.tar.gz
+          chmod +x lib/m_warm/bin/rebuilt_irregular
+      - name: Qualify before timed runs
+        run: |
+          cd mvp
+          python -m pytest -q test_gates.py test_build.py
+          cd ..
+          python mvp/build_dataset.py --out output --verify-only
+      - name: Paired canonical and rotated block
+        run: python -u mvp/mvp_bench.py --data output --plan mvp/BENCH_PLAN.json --block "$BLOCK_ID" --out bench
+      - name: Seal raw outputs even on failure
+        if: always()
+        run: |
+          if [ -d bench ]; then
+            tar -czf bench.tar.gz bench
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in bench.tar.gz -out bench.tar.enc -pass env:MVP_ARTIFACT_KEY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot-block-${{ matrix.block }}
+          path: bench.tar.enc
+          retention-days: 30
+          if-no-files-found: warn
+
