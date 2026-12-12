@@ -33,6 +33,7 @@ def main():
     p.add_argument('--variant', default='final', help='label stored in each row')
     p.add_argument('--solver-args', default='', help='extra args; switches the solver to final_tuned.py when given')
     p.add_argument('--plan', default='PLAN.json')
+    p.add_argument('--profiles', default='', help='comma list: run solver_v2 with each profile on every case, same runner, rotated order')
     p.add_argument('--vinh', default='', help='path to a VinhTg/xep-rap-song-song checkout; used when --solver-args is VINH')
     p.add_argument('--per-stratum', type=int, default=0, help='use only the first K cases (by id) of each stratum')
     a = p.parse_args()
@@ -45,6 +46,9 @@ def main():
     solver = ROOT/'final_tuned.py' if a.solver_args and a.solver_args != 'VINH' else SOLVER
     cpus = sorted(psutil.Process().cpu_affinity())
     out = Path(a.out)
+    if a.profiles:
+        run_profiles(a, plan, cases, sorted(cpus)[:3] if len(cpus) >= 3 else cpus, out)
+        return
     for case in cases:
         path = Path(a.data)/f"{case['id']}.json"
         if hashlib.sha256(path.read_bytes()).hexdigest() != case['sha256']:
@@ -69,6 +73,36 @@ def main():
         with out.open('a', encoding='utf8') as f:
             f.write(json.dumps(row)+'\n')
         print(json.dumps({k: row[k] for k in ('case_id', 'n', 'accepted', 'wall_seconds')}), flush=True)
+
+
+def run_profiles(a, plan, cases, cpus, out):
+    v2 = RES/'m_arch'/'solver_v2.py'
+    profiles = a.profiles.split(',')
+    for ci, case in enumerate(cases):
+        path = Path(a.data)/f"{case['id']}.json"
+        if hashlib.sha256(path.read_bytes()).hexdigest() != case['sha256']:
+            raise ValueError(f'input drift {case["id"]}')
+        shift = (a.shard+ci) % len(profiles)
+        for prof in profiles[shift:]+profiles[:shift]:
+            target = Path(a.work)/case['id']/prof
+            target.mkdir(parents=True, exist_ok=True)
+            output = target/'output.json'
+            budget = '120' if prof == 'reference120' else '105'
+            cmd = [sys.executable, str(v2), '--input', str(path), '--output', str(output), '--profile', prof,
+                   '--budget', budget, '--seed', str(plan['seed']), '--threads', '3']
+            execution = run_process(cmd, 120, cpus, target/'process.log')
+            verdict = check_files(str(path), output)
+            instance = parse_instance(load_json_text(path.read_text()))
+            row = dict(case_id=case['id'], variant=prof, **scored_verdict(instance, verdict, execution),
+                       wall_seconds=execution['wall_seconds'], execution_status=execution['status'], cpus=cpus,
+                       platform=platform.platform(), checker_errors=verdict['errors'][:3])
+            mpath = output.with_suffix('.metrics.json')
+            if mpath.exists():
+                m = json.loads(mpath.read_text())
+                row['min_gap'] = (m.get('margin') or {}).get('minimum_gap_lower_bound_mm'); row['jitter'] = bool(m.get('jitter')); row['margin_fallback'] = bool(m.get('margin_fallback_used'))
+            with out.open('a', encoding='utf8') as f:
+                f.write(json.dumps(row)+'\n')
+            print(json.dumps({k: row[k] for k in ('case_id', 'variant', 'n', 'accepted', 'wall_seconds')}), flush=True)
 
 
 if __name__ == '__main__':
