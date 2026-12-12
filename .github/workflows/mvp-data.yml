@@ -36,7 +36,7 @@ jobs:
       - name: Gate tests first
         run: |
           cd mvp
-          python -m coverage run --source=gates -m pytest -q test_gates.py test_build.py --junitxml=../reports/junit.xml
+          python -m coverage run --source=gates -m pytest -q test_*.py --junitxml=../reports/junit.xml
           python -m coverage report --fail-under=80 > ../reports/coverage.txt
           python -m coverage json -o ../reports/coverage.json
       - name: Build only after gates pass
