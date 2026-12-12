@@ -138,7 +138,7 @@ def test_fitted_units_seam_quantity_and_curve():
     assert sum(p["quantity"] for p in converted["pieces"])==1
     bad=copy.deepcopy(pattern);bad["panels"]["front"]["edges"][0]["curvature"]={"type":"unknown","params":[1]}
     with pytest.raises(g.Unsupported): g.convert_pattern(bad)
-    curved=copy.deepcopy(pattern);curved["panels"]["front"]["edges"][0]["curvature"]={"type":"quadratic","params":[0.5,-0.1]}
+    curved=copy.deepcopy(pattern);curved["panels"]["front"]["edges"][0]["curvature"]={"type":"quadratic","params":[[0.5,-0.1]]}
     result,meta=g.convert_pattern(curved)
     assert len(result["pieces"][0]["vertices"])>4
     assert meta["curve_tolerance_mm"]<=0.05

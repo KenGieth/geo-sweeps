@@ -160,7 +160,11 @@ def sources():
 
 def add_source(pool,inventory,source,identifier,group,payload,revision,path):
     try:
-        d=g.checker.load_json_text(payload.decode("utf-8-sig"));g.validate(d)
+        d=g.checker.load_json_text(payload.decode("utf-8-sig"))
+        if not isinstance(d,dict) or not {"L","W","pieces"}.issubset(d):
+            inventory.append({"id":identifier,"source":source,"source_path":path,"status":"NOT_INPUT","reason":"Archive metadata or solution, not an input"})
+            return
+        g.validate(d)
         family=g.family_signature(d)
         row={"id":identifier,"source":source,"group":group,"family":family,"input":d,
              "source_revision":revision,"source_path":path,"source_sha256":hashlib.sha256(payload).hexdigest(),
