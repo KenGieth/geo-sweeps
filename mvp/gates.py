@@ -198,36 +198,20 @@ def _bezier_flatten(ctrl,tol,depth=0):
     return _bezier_flatten(left,tol,depth+1)[:-1]+_bezier_flatten(right,tol,depth+1)
 
 def _edge_points(vertices,edge,tolerance):
-    a,b=[np.asarray(vertices[i],dtype=float)*10 for i in edge["endpoints"]]
-    curve=edge.get("curvature")
-    if not curve: return [a,b]
-    if isinstance(curve,list): kind,params="quadratic",[curve]
-    else: kind,params=curve["type"],curve["params"]
-    delta=b-a;perp=np.array([-delta[1],delta[0]])
-    if kind in ("quadratic","cubic"):
-        if kind=="quadratic" and len(params)==2 and isinstance(params[0],(float,int)):
-            params=[params]
-        if len(params)!=(1 if kind=="quadratic" else 2):
-            raise Unsupported("Wrong Bezier control count")
-        # Matches GarmentCode BasicPattern: flip relative control y before rel_to_abs_2d.
-        controls=[a]+[a+p[0]*delta-p[1]*perp for p in params]+[b]
-        return _bezier_flatten(controls,tolerance)
-    if kind=="circle":
-        radius,large,right=params;radius=float(radius)*10
-        chord=float(np.linalg.norm(delta))
-        if radius<chord/2-1e-7 or radius<=0: raise Unsupported("Invalid circular arc radius")
-        # Raw local Cartesian convention from BasicPattern._edge_as_curve,
-        # not the screen-y reflected PatternPathExtractor.
-        sweep=not bool(right)
-        normal=perp/chord
-        offset=math.sqrt(max(0,radius*radius-chord*chord/4))
-        center=(a+b)/2+(1 if bool(large)!=sweep else -1)*offset*normal
-        start=math.atan2(*(a-center)[::-1]);end=math.atan2(*(b-center)[::-1])
-        angle=(end-start)%(2*math.pi) if sweep else -((start-end)%(2*math.pi))
+    from upstream_curves import curve
+    import svgpathtools as svgpath
+    try: segment=curve(vertices,edge)
+    except (ValueError,NotImplementedError,AssertionError) as exc: raise Unsupported(str(exc)) from exc
+    def xy(z): return np.array([10*z.real,-10*z.imag])
+    if isinstance(segment,svgpath.Line): return [xy(segment.start),xy(segment.end)]
+    if isinstance(segment,(svgpath.QuadraticBezier,svgpath.CubicBezier)):
+        return _bezier_flatten([xy(p) for p in segment.bpoints()],tolerance)
+    if isinstance(segment,svgpath.Arc):
+        radius=10*max(segment.radius.real,segment.radius.imag)
         step=2*math.acos(max(-1,min(1,1-tolerance/radius)))
-        count=max(1,math.ceil(abs(angle)/step))
-        return [a]+[center+radius*np.array([math.cos(start+angle*i/count),math.sin(start+angle*i/count)]) for i in range(1,count)]+[b]
-    raise Unsupported("Unknown curvature "+str(kind))
+        count=max(1,math.ceil(abs(math.radians(segment.delta))/step))
+        return [xy(segment.point(i/count)) for i in range(count+1)]
+    raise Unsupported("Unknown upstream curve type")
 
 def convert_pattern(raw,tolerance_mm=0.05):
     properties=raw.get("properties",{})
@@ -259,7 +243,7 @@ def convert_pattern(raw,tolerance_mm=0.05):
               "seam_allowance_applied_mm":0,"seam_policy":"raw sewing contour only; no extra seam allowance",
               "curve_tolerance_mm":tolerance_mm,"curve_error_bound_mm":max_error,
               "translation_rotation_3d":"ignored: source local 2D panels",
-              "curve_convention":"BasicPattern local Cartesian, controls flip relative y; SVG circle sweep=not right"}
+              "curve_convention":"pinned PatternPathExtractor curve methods; identity local control y, upstream arc override, global output y reflection for every panel"}
 
 def qualify(seed=20261213,property_cases=200):
     from qualification import run

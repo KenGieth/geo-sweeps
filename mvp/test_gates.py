@@ -130,13 +130,15 @@ def test_fitted_units_seam_quantity_and_curve():
     pattern={"panels":{"front":{"vertices":[[0,0],[4,0],[4,3],[0,3]],
              "edges":[{"endpoints":[0,1]},{"endpoints":[1,2]},{"endpoints":[2,3]},{"endpoints":[3,0]}]}}}
     converted,meta=g.convert_pattern(pattern)
-    assert converted["pieces"][0]["vertices"][1]==[40,0]
+    vertices=converted["pieces"][0]["vertices"]
+    assert max(p[0] for p in vertices)-min(p[0] for p in vertices)==40
+    assert max(p[1] for p in vertices)-min(p[1] for p in vertices)==30
     assert meta["units_factor"]==10
     assert meta["seam_allowance_applied_mm"]==0
     assert sum(p["quantity"] for p in converted["pieces"])==1
     bad=copy.deepcopy(pattern);bad["panels"]["front"]["edges"][0]["curvature"]={"type":"unknown","params":[1]}
     with pytest.raises(g.Unsupported): g.convert_pattern(bad)
-    curved=copy.deepcopy(pattern);curved["panels"]["front"]["edges"][0]["curvature"]={"type":"quadratic","params":[0.5,-0.1]}
+    curved=copy.deepcopy(pattern);curved["panels"]["front"]["edges"][0]["curvature"]={"type":"quadratic","params":[[0.5,-0.1]]}
     result,meta=g.convert_pattern(curved)
     assert len(result["pieces"][0]["vertices"])>4
     assert meta["curve_tolerance_mm"]<=0.05
@@ -144,4 +146,22 @@ def test_fitted_units_seam_quantity_and_curve():
 def test_holes_not_silently_filled():
     p={"panels":{"p":{"vertices":[[0,0],[4,0],[4,4],[0,4]],"holes":[[[1,1],[2,1],[1,2]]],"edges":[]}}}
     with pytest.raises(g.Unsupported):g.convert_pattern(p)
+
+
+def test_fitted_curve_matches_upstream_cartesian_convention():
+    # PatternPathExtractor overrides _flip_y with identity and flips arc sweep;
+    # its public outline then negates global y for every panel.
+    points=g._edge_points([[0,0],[4,0]],{"endpoints":[0,1],"curvature":{"type":"quadratic","params":[[.5,.25]]}},.001)
+    from shapely.geometry import LineString,Point
+    assert Point(20,-5).distance(LineString(points))<.002
+    points=g._edge_points([[1,1],[5,4]],{"endpoints":[0,1],"curvature":{"type":"quadratic","params":[[.5,.25]]}},.001)
+    assert list(points[0])==[10,-10]
+    assert list(points[-1])==[50,-40]
+    assert Point(26.25,-30).distance(LineString(points))<.002
+
+def test_fitted_circle_upstream_sweep_and_global_reflection():
+    points=g._edge_points([[0,0],[4,0]],{"endpoints":[0,1],"curvature":{"type":"circle","params":[3,0,1]}},.001)
+    assert max(p[1] for p in points)>7
+    assert min(p[1] for p in points)>=-1e-9
+
 
