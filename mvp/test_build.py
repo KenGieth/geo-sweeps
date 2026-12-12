@@ -78,3 +78,18 @@ def test_pilot_schedule_balanced_paired_and_fixed_budget():
     assert plan==bench.make_plan(list(reversed(rows)))
 
 
+def test_frozen_selection_rebuild_and_seen_guard():
+    p=pool();quotas={"dev":{"BTC":2},"val":{"BTC":1},"test_locked":{"BTC":3}}
+    original=b.split_pool(p,set(),seed=20261213,quotas=quotas)
+    frozen=[{k:r[k] for k in ("id","source","family","split")} for r in original]
+    rebuilt=b.split_pool(list(reversed(p)),{"unselected_seen"},seed=1,quotas=quotas,frozen_selection=frozen)
+    assert [r["id"] for r in original]==[r["id"] for r in rebuilt]
+    locked=next(r["id"] for r in original if r["split"]=="test_locked")
+    with pytest.raises(ValueError):
+        b.split_pool(p,{locked},quotas=quotas,frozen_selection=frozen)
+    wrong=copy.deepcopy(frozen);wrong[0]["family"]="tampered"
+    with pytest.raises(ValueError):
+        b.split_pool(p,set(),quotas=quotas,frozen_selection=wrong)
+
+
+
