@@ -116,7 +116,11 @@ def test_rigid_symmetry_and_containment():
 
 def test_mutation_campaign_and_properties():
     result=g.qualify(seed=20261213,property_cases=200)
-    assert result["status"]=="PASS"
+    import json
+    from pathlib import Path
+    report=Path('../reports/qualification.json'); report.parent.mkdir(parents=True,exist_ok=True)
+    report.write_text(json.dumps(result,indent=2))
+    assert result["status"]=="PASS", {"mutation":result["mutation"]["survived"],"properties":result["properties"]["failures"]}
     assert result["mutation"]["eligible"]>=20
     assert result["mutation"]["survived"]==[]
     assert result["mutation"]["killed"]==result["mutation"]["eligible"]
