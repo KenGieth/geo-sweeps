@@ -4,8 +4,10 @@ from collections import Counter
 import copy
 import hashlib
 import json
+import math
 from pathlib import Path
 import zipfile
+import numpy as np
 import gates as g
 from build_dataset import read_json,write_json,VINH_REV
 
@@ -23,11 +25,40 @@ def _first_kit(preview):
         return {"placements":selected}
     except (KeyError,TypeError,ValueError,OverflowError):return None
 
+def _proper_pose_from_hint(data,candidate,bound_mm=0.001):
+    """Construct SO(2) poses from long corresponding chords, independently of judge SVD."""
+    result=copy.deepcopy(candidate);pieces={p['id']:p for p in data['pieces']}
+    for record in result['placements']:
+        piece=pieces.get(record['piece_id'])
+        if piece is None:return None
+        if 'vertices' not in piece:continue
+        x=np.asarray(piece['vertices'],dtype=float);y=np.asarray(record.get('vertices',[]),dtype=float)
+        if x.shape!=y.shape:return None
+        cx=x.mean(axis=0);cy=y.mean(axis=0)
+        i=int(np.argmax(np.linalg.norm(x-cx,axis=1)))
+        j=int(np.argmax(np.linalg.norm(x-x[i],axis=1)))
+        a,b=x[j]-x[i],y[j]-y[i]
+        if np.linalg.norm(a)==0 or np.linalg.norm(b)==0:return None
+        angle=math.atan2(b[1],b[0])-math.atan2(a[1],a[0])
+        c,s=math.cos(angle),math.sin(angle)
+        transformed=(x-cx)@np.array([[c,s],[-s,c]])+cy
+        serialized=np.round(transformed,6)
+        distance=float(np.linalg.norm(serialized-y,axis=1).max())
+        if not math.isfinite(distance) or distance>bound_mm:return None
+        record['vertices']=serialized.tolist()
+    return result
+
 def pick_one_kit(data,preview):
     candidate=_first_kit(preview)
     if candidate is None:return None
     verdict=g.judge(data,candidate)
-    return candidate if verdict["valid"] and verdict["n"]==1 else None
+    if verdict['valid'] and verdict['n']==1:return candidate
+    codes={e['code'] for e in verdict['errors']}
+    if not codes or not codes.issubset({'RIGID'}):return None
+    normalized=_proper_pose_from_hint(data,candidate)
+    if normalized is None:return None
+    checked=g.judge(data,normalized)
+    return normalized if checked['valid'] and checked['n']==1 else None
 
 def apply(dataset,archive_path):
     root=Path(dataset);manifest=root/"manifest.jsonl";frozen=manifest.read_bytes()
@@ -62,6 +93,14 @@ def apply(dataset,archive_path):
                                        "revision":VINH_REV,"path":lookup[parent],
                                        "preview_sha256":hashlib.sha256(payload).hexdigest(),
                                        "serialization_decimals":6})
+            original=_first_kit(preview)
+            direct=g.judge(data,original)
+            row['witness_source']['pose_mode']='serialized_upstream_subset' if direct['valid'] else 'bounded_proper_pose_from_serialized_hint'
+            if not direct['valid']:
+                displacements=[float(np.linalg.norm(np.asarray(new['vertices'])-np.asarray(old['vertices']),axis=1).max())
+                               for old,new in zip(original['placements'],serialized['placements']) if 'vertices' in new]
+                row['witness_source']['normalization_bound_mm']=0.001
+                row['witness_source']['max_normalization_displacement_mm']=max(displacements,default=0)
             attempts.append({"id":row["id"],"status":"PROMOTED"})
     if manifest.read_bytes()!=frozen:raise ValueError("Frozen manifest was modified")
     g.check_lineage(rows)
@@ -82,7 +121,7 @@ def apply(dataset,archive_path):
     write_json(root/"WITNESS_ADDENDUM.json",report)
     if (root/"summary.json").exists():
         summary=read_json(root/"summary.json")
-        summary["base_statuses"]=summary["statuses"];summary["statuses"]=report["certified_counts"]
+        summary["base_statuses"]=report["base_counts"];summary["statuses"]=report["certified_counts"]
         summary["certification_manifest"]="manifest_certified.jsonl"
         summary["frozen_benchmark_manifest"]="manifest.jsonl"
         summary["witness_addendum_promoted"]=report["promoted"]

@@ -248,7 +248,7 @@ def report(out,rows,inventory,snapshots,canary,qualification,seen):
         "# Sources and rights\n\nBTC miqua2308/ITHackathon @ "+BTC_REV+
         "\nVinhTg/xep-rap-song-song @ "+VINH_REV+
         "\nFittedGenes GarmentCode-Nesting @ "+FITTED_REV+
-        "\n\nCode of FittedGenes is MIT; inherited GarmentCodeData is attributed to the authors/ETH, CC BY 4.0 record cited by DATASET_PLAN.md. Exact subset chain not independently cleared: do not commit raw or converted upstream datasets into public source repositories. BTC/Vinh inputs fetched from pinned public references at runtime; absence of a source license is not treated as permission to redistribute. Artifacts are evaluation working copies, not a dataset release.\n"
+        "\n\nCode of FittedGenes is MIT; inherited GarmentCodeData is attributed to the authors/ETH, CC BY 4.0 record cited by DATASET_PLAN.md. Exact subset chain not independently cleared: do not commit raw or converted upstream datasets into public source repositories. BTC uses a pinned public snapshot; Vinh uses an authorized private snapshot restored from the encrypted bundle. Absence of a source license is not treated as permission to redistribute. Artifacts are evaluation working copies, not a dataset release.\n"
         "\nNo code/JSON copied from minhkoytech or dpvinh stress repos.\n")
     return summary
 
