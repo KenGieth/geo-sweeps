@@ -1,0 +1,91 @@
+name: mvp-final-audit
+on:
+  workflow_dispatch:
+    inputs:
+      transport:
+        type: choice
+        options: [api, files]
+        default: api
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+      MVP_VINH_ARCHIVE_PATH: _private/vinh_inputs.zip
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2 scipy==1.16.3 svgpathtools==1.7.1 ruff==0.14.9
+      - name: Check critical static errors
+        run: |
+          mkdir -p reports
+          ruff check --select E9,F63,F7,F82 mvp/*.py > reports/static-check.txt
+      - name: Receive sealed public-repository artifacts
+        if: inputs.transport == 'api'
+        run: |
+          mkdir -p mvp/sealed
+          for spec in lenamkhanhh/geo-sweeps:49015185116 KenGieth/geo-sweeps:49015190254 wibulord2k7/geo-sweeps:49015195877; do
+            repo="${spec%:*}"; run="${spec##*:}"
+            for attempt in $(seq 1 20); do
+              state="$(gh run view "$run" -R "$repo" --json status --jq .status)"
+              if [ "$state" = completed ]; then break; fi
+              sleep 30
+            done
+            test "$state" = completed
+            gh run download "$run" -R "$repo" -D "received/$run"
+            for folder in received/"$run"/pilot-block-*; do
+              block="$(basename "$folder")"; block="${block#pilot-block-}"
+              cp "$folder/bench.tar.enc" "mvp/sealed/block-$block.tar.enc"
+            done
+          done
+      - name: Restore authorized working data
+        run: |
+          mkdir -p _private raw
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in mvp/private-source.tar.enc -out source.tar -pass env:MVP_ARTIFACT_KEY
+          tar -xf source.tar -C _private
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in mvp/dataset-v1.tar.enc -out data.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf data.tar.gz
+          for payload in mvp/sealed/block-*.tar.enc; do
+            stem="$(basename "$payload" .tar.enc)"
+            mkdir -p "raw/$stem"
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$payload" -pass env:MVP_ARTIFACT_KEY | tar -xzf - -C "raw/$stem"
+          done
+      - name: Qualify all guards
+        run: |
+          cd mvp
+          python -m coverage run --source=gates,build_dataset,audit_bench,upstream_curves,supplement_witnesses -m pytest -q test_*.py --junitxml=../reports/final-tests.xml
+      - name: Rebuild from pins and complete ledger
+        run: |
+          cd mvp
+          MVP_VINH_ARCHIVE_PATH=../_private/vinh_inputs.zip python -m coverage run --append --source=gates,build_dataset,audit_bench,upstream_curves,supplement_witnesses build_dataset.py --out ../rebuilt
+          python -m coverage run --append --source=gates,build_dataset,audit_bench,upstream_curves,supplement_witnesses supplement_witnesses.py --data ../rebuilt --archive ../_private/vinh_inputs.zip
+      - name: Rejudge every pilot output and recompute paired statistics
+        run: |
+          mkdir -p final
+          cd mvp
+          python -m coverage run --append --source=gates,build_dataset,audit_bench,upstream_curves,supplement_witnesses audit_bench.py --data ../rebuilt --plan BENCH_PLAN.json --raw ../raw --out ../final > ../final/audit.log
+          python -m coverage report --fail-under=80 > ../reports/final-coverage.txt
+          python -m coverage json -o ../reports/final-coverage.json
+          cp BENCH_PLAN.json ../final/BENCH_PLAN.json
+      - name: Seal complete artifact
+        if: always()
+        run: |
+          mkdir -p final
+          tar -czf validated-mvp.tar.gz final rebuilt raw reports
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in validated-mvp.tar.gz -out validated-mvp.tar.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validated-mvp-${{ github.run_id }}
+          path: |
+            validated-mvp.tar.enc
+            reports/
+          retention-days: 30
+
