@@ -1,0 +1,751 @@
+{
+ "purpose": "Holdout sample: 100 inputs, 20 per area quintile, seed 20261212.",
+ "dataset": "source train set",
+ "dataset_commit": "74dc598ba24ae50e4b483cc6d452a932927db66c",
+ "excluded": [
+  "set_000037",
+  "set_000039",
+  "set_000046",
+  "set_000070",
+  "set_000074",
+  "set_000162",
+  "set_000181",
+  "set_000201",
+  "set_000220",
+  "set_000265",
+  "set_000266",
+  "set_000353",
+  "set_000376",
+  "set_000413",
+  "set_000429",
+  "set_000432",
+  "set_000451",
+  "set_000473",
+  "set_000475",
+  "set_000508",
+  "set_000517",
+  "set_000537",
+  "set_000538",
+  "set_000563",
+  "set_000567",
+  "set_000607",
+  "set_000679",
+  "set_000740",
+  "set_000741",
+  "set_000757",
+  "set_000790",
+  "set_000827",
+  "set_000852",
+  "set_000859",
+  "set_000889",
+  "set_000890",
+  "set_000935",
+  "set_000944",
+  "set_000949",
+  "set_000967"
+ ],
+ "budget_seconds": 120,
+ "seed": 42,
+ "cases": [
+  {
+   "id": "set_000014",
+   "stratum": 1,
+   "kit_area": 362638.824963,
+   "bound_tight": 24,
+   "sha256": "691091af8eac57c32575e7ab1cd084199aea9bd776fd105997f906ab887a386d"
+  },
+  {
+   "id": "set_000044",
+   "stratum": 4,
+   "kit_area": 847012.023968,
+   "bound_tight": 10,
+   "sha256": "d5a5574a20d943063669756d0723919df505d5e98d2d5d7e24eeb93db5ecc6e4"
+  },
+  {
+   "id": "set_000051",
+   "stratum": 4,
+   "kit_area": 701917.4045704999,
+   "bound_tight": 12,
+   "sha256": "2cc09c31223721e9c93b18fbcb4d51d1633f28c72a77463f5d471906b0c6913f"
+  },
+  {
+   "id": "set_000056",
+   "stratum": 4,
+   "kit_area": 998024.7628980001,
+   "bound_tight": 8,
+   "sha256": "7a983a98d02162864c8a5364cded89ea93dbacb7c3d84bd8ef3e372973402452"
+  },
+  {
+   "id": "set_000072",
+   "stratum": 0,
+   "kit_area": 236324.19190150002,
+   "bound_tight": 37,
+   "sha256": "01b84c132544db7aa7d779d62f60902bc9bd21fb1fb95c4bca50061e0cc390f8"
+  },
+  {
+   "id": "set_000137",
+   "stratum": 4,
+   "kit_area": 683770.1531405001,
+   "bound_tight": 12,
+   "sha256": "23a2204003813a44a1bb3a186d2f761374ee107414d72eaf8dd03d165cd07c1c"
+  },
+  {
+   "id": "set_000141",
+   "stratum": 3,
+   "kit_area": 536269.2208400001,
+   "bound_tight": 16,
+   "sha256": "cbb12ca0cf495da29c60434b66f0e2d2758e04745d650edd366c6c803b1ac902"
+  },
+  {
+   "id": "set_000144",
+   "stratum": 4,
+   "kit_area": 745136.0631764998,
+   "bound_tight": 11,
+   "sha256": "bc249af98870485b6d882082231c8a13d2a046ca6f10a6713bff0501b261a3e4"
+  },
+  {
+   "id": "set_000151",
+   "stratum": 2,
+   "kit_area": 387976.1437155,
+   "bound_tight": 22,
+   "sha256": "b0ab22aee3fc7e3aea0c10e37e8c1ed5f3d9a064fd98e64e6fced4769fe5be64"
+  },
+  {
+   "id": "set_000154",
+   "stratum": 2,
+   "kit_area": 391778.5114795,
+   "bound_tight": 22,
+   "sha256": "550dfa9b5f9ebd286e87e8f55e42ea8376c5b0697f6a03bf7c54f21024bca36b"
+  },
+  {
+   "id": "set_000163",
+   "stratum": 0,
+   "kit_area": 233337.25182650005,
+   "bound_tight": 37,
+   "sha256": "76b2c9c192d0c762384e172da8251adbeb935a7d8dd45813659dd712e27ebd45"
+  },
+  {
+   "id": "set_000171",
+   "stratum": 3,
+   "kit_area": 613233.6598259999,
+   "bound_tight": 14,
+   "sha256": "089c2c5d4970812d255499148d3befee7a46c670a8e9c4b88e652f1e5484abdd"
+  },
+  {
+   "id": "set_000173",
+   "stratum": 2,
+   "kit_area": 396125.0803345,
+   "bound_tight": 22,
+   "sha256": "af56a6d1146bd32669d992860b45499d9ff110b4720be76d73c0d9989a7d2e0e"
+  },
+  {
+   "id": "set_000176",
+   "stratum": 1,
+   "kit_area": 363825.2230615,
+   "bound_tight": 24,
+   "sha256": "6f66b2b3f88bf702a7a89442d6bb1079bbf008bdde0ae963fb91f3a1d2f1f9e2"
+  },
+  {
+   "id": "set_000185",
+   "stratum": 4,
+   "kit_area": 773655.1809309999,
+   "bound_tight": 11,
+   "sha256": "6638d7f143aefbc3e8fb9d4b2bc7cdf8d0fe7bc99af03c6b1b20492cb57c619e"
+  },
+  {
+   "id": "set_000188",
+   "stratum": 3,
+   "kit_area": 599844.1371695,
+   "bound_tight": 14,
+   "sha256": "c9b8ce3166f89c1e3a66f1d69dee14f2df5ef8d623249b6bd25ff5740083ebe0"
+  },
+  {
+   "id": "set_000198",
+   "stratum": 2,
+   "kit_area": 428921.14802400005,
+   "bound_tight": 20,
+   "sha256": "6b258f652a5b207751a6362f6430dc8c5f1e344956b7cb86e9e1ace376c2898f"
+  },
+  {
+   "id": "set_000204",
+   "stratum": 1,
+   "kit_area": 349498.8894535,
+   "bound_tight": 25,
+   "sha256": "0804a556c453468fbd03d5433b4df4122e7593f4a0bd7bb00f338c132bd816e1"
+  },
+  {
+   "id": "set_000222",
+   "stratum": 4,
+   "kit_area": 733377.1478995001,
+   "bound_tight": 12,
+   "sha256": "32e9b3e7c52b93b88f8bfae5ebd225193fd190072f1376e630040611b711b0f7"
+  },
+  {
+   "id": "set_000240",
+   "stratum": 0,
+   "kit_area": 215617.98277499998,
+   "bound_tight": 40,
+   "sha256": "b47ff24a65551250ef95362dac9f6cdd16aff9874647a3722eb0d1974f912db3"
+  },
+  {
+   "id": "set_000254",
+   "stratum": 3,
+   "kit_area": 483290.92395300005,
+   "bound_tight": 18,
+   "sha256": "4d94c7aae4483af8bbdd99c82a342a52562fa6f0c8715e2b581540c3722ae798"
+  },
+  {
+   "id": "set_000255",
+   "stratum": 1,
+   "kit_area": 316659.50925249996,
+   "bound_tight": 27,
+   "sha256": "91d03bd1975cac2f2d6eb3c6bbbae811cc43f79bb93eaff785cbd5a2dc2dbaab"
+  },
+  {
+   "id": "set_000269",
+   "stratum": 1,
+   "kit_area": 320650.6103355,
+   "bound_tight": 27,
+   "sha256": "06328b9946e0b33430f6ecb9387fee302e4c05556198fb6188f90396ec91f33e"
+  },
+  {
+   "id": "set_000272",
+   "stratum": 3,
+   "kit_area": 483666.55286199995,
+   "bound_tight": 18,
+   "sha256": "8872988d284e93628ad5584bddc91caa0f1d8505a19a5a89c182085c9f4a6ffa"
+  },
+  {
+   "id": "set_000283",
+   "stratum": 2,
+   "kit_area": 452238.11040600005,
+   "bound_tight": 19,
+   "sha256": "d2b5ef96c4138d6278fcd930e018b4c7bb17f89dc107ece4b6dd285569e63acf"
+  },
+  {
+   "id": "set_000289",
+   "stratum": 2,
+   "kit_area": 449084.8674005,
+   "bound_tight": 19,
+   "sha256": "f1a3622dff45617cb2a9729b85886d26d1c7d63d7c372a68a02d54db1003977b"
+  },
+  {
+   "id": "set_000298",
+   "stratum": 2,
+   "kit_area": 465608.7298825,
+   "bound_tight": 19,
+   "sha256": "38d9e31fa44af170c8bfad904f243693f6d676274a595d1f4a1169435c5a0969"
+  },
+  {
+   "id": "set_000303",
+   "stratum": 2,
+   "kit_area": 421219.7304545,
+   "bound_tight": 21,
+   "sha256": "407a3f40dcbae08d90cf36e2738593af5107c7477320ade6086f68dffcf05ec4"
+  },
+  {
+   "id": "set_000312",
+   "stratum": 2,
+   "kit_area": 395595.33937400003,
+   "bound_tight": 22,
+   "sha256": "9941e8f8855d5790e750b2761f2a4fe3e187465628a67f784e6806bd7deaa306"
+  },
+  {
+   "id": "set_000317",
+   "stratum": 0,
+   "kit_area": 228336.76154000006,
+   "bound_tight": 38,
+   "sha256": "c07d3617c08944fa91fe4340ada709deb0e513feaf4d628b2c131b0ee7141e4b"
+  },
+  {
+   "id": "set_000328",
+   "stratum": 3,
+   "kit_area": 563463.009456,
+   "bound_tight": 15,
+   "sha256": "d233d2bf7af37d139d9a2140f1cd9eed30e64fab8777aa51eaa4f57a4d5704d1"
+  },
+  {
+   "id": "set_000360",
+   "stratum": 4,
+   "kit_area": 720193.8221045,
+   "bound_tight": 12,
+   "sha256": "a944a0f86d7f2028362c13c015b3994cc57eaa3bd759e4de578616edc94a5056"
+  },
+  {
+   "id": "set_000365",
+   "stratum": 1,
+   "kit_area": 352382.8895975,
+   "bound_tight": 25,
+   "sha256": "cc49d7f9792a3c6659c373d1e19845e407e70de7ae9f70f9a96a4bc72d14dd2d"
+  },
+  {
+   "id": "set_000374",
+   "stratum": 2,
+   "kit_area": 407495.301573,
+   "bound_tight": 21,
+   "sha256": "4a899732094175101f529cebc6154a6058dc2362fb00cd4c3a4b9fda2f3f5f60"
+  },
+  {
+   "id": "set_000377",
+   "stratum": 4,
+   "kit_area": 670853.2363894997,
+   "bound_tight": 13,
+   "sha256": "2c527e89f6afa85fc4baad58a60feb5986796c01c03e29f64d15c61e2a8a0e1d"
+  },
+  {
+   "id": "set_000380",
+   "stratum": 3,
+   "kit_area": 608113.544359,
+   "bound_tight": 14,
+   "sha256": "3dfacf248c37a5753b50bfb36fe9d642e9e85277049e05bb09d333f06a4a50ac"
+  },
+  {
+   "id": "set_000382",
+   "stratum": 0,
+   "kit_area": 204352.97291349998,
+   "bound_tight": 43,
+   "sha256": "7de11de2c4595b8e59bda854056d364455d60329b04a5fce0fc5c0f6ab4f9b0b"
+  },
+  {
+   "id": "set_000399",
+   "stratum": 3,
+   "kit_area": 554788.2046565,
+   "bound_tight": 16,
+   "sha256": "1114bd96e0a409e5b43b51fe3cf181300f1fd14b81d07e29ce69ca5224bb3ab3"
+  },
+  {
+   "id": "set_000434",
+   "stratum": 4,
+   "kit_area": 693014.0364094999,
+   "bound_tight": 12,
+   "sha256": "4186ad0832be003b39d00739ebb1cbda3afbb9c13da1ba2b8c2ac71c4c5ece45"
+  },
+  {
+   "id": "set_000437",
+   "stratum": 3,
+   "kit_area": 523850.17955599993,
+   "bound_tight": 16,
+   "sha256": "db3a20524ec35f164e72e53c15019b6b5779b7d8e8f1e93b3ad169db68e62fe9"
+  },
+  {
+   "id": "set_000446",
+   "stratum": 3,
+   "kit_area": 537857.9896394998,
+   "bound_tight": 16,
+   "sha256": "47eb558da2a5a642db939f11129b2f84d9d34c2d1d00e677750630e6d187f8f8"
+  },
+  {
+   "id": "set_000497",
+   "stratum": 2,
+   "kit_area": 381470.9085655001,
+   "bound_tight": 23,
+   "sha256": "531614e04e8a87e45949123aad68c563a7dfb330ed23f56e4a0d5a29b78829e1"
+  },
+  {
+   "id": "set_000500",
+   "stratum": 4,
+   "kit_area": 699947.0912685001,
+   "bound_tight": 12,
+   "sha256": "45c9afa5cc6a072c06d234b325749ca0098372b93d8dd3e05e494ce0b0996a8b"
+  },
+  {
+   "id": "set_000503",
+   "stratum": 3,
+   "kit_area": 502331.79510299995,
+   "bound_tight": 17,
+   "sha256": "de5cc73a34e009c584940bdcdb7237efdf3787ff60c869e814405abb11f788ea"
+  },
+  {
+   "id": "set_000514",
+   "stratum": 1,
+   "kit_area": 346157.276464,
+   "bound_tight": 25,
+   "sha256": "20238b21695691aeb859b38b04b6255c0636cbb50269a596f8ce9d6786e83cfe"
+  },
+  {
+   "id": "set_000527",
+   "stratum": 1,
+   "kit_area": 336124.338005,
+   "bound_tight": 26,
+   "sha256": "8dc5ddd7143fe168cd9f1be0cdb4fa057223b00d57e5e250f4e3e2b444ecb886"
+  },
+  {
+   "id": "set_000531",
+   "stratum": 0,
+   "kit_area": 245657.3740435,
+   "bound_tight": 36,
+   "sha256": "63f63599a10dec4be72e4890117db191e7ae3fdb8278b16817dc8ed5c0c1ace5"
+  },
+  {
+   "id": "set_000543",
+   "stratum": 0,
+   "kit_area": 255147.84739200005,
+   "bound_tight": 34,
+   "sha256": "dde0f7432b2f6cb9b9ec7d6fca3de6d595dae55b5e74f09388e07e10a47aca63"
+  },
+  {
+   "id": "set_000552",
+   "stratum": 1,
+   "kit_area": 292710.7154195,
+   "bound_tight": 30,
+   "sha256": "50853ba67af564869023cc5b2a15e59e4126844859c8891b74004b02bf09a8b7"
+  },
+  {
+   "id": "set_000569",
+   "stratum": 4,
+   "kit_area": 795709.820695,
+   "bound_tight": 11,
+   "sha256": "77bed29eb7924c343a8058513b4ddf424d497e1e83b1efb31fe9754f65ab3dc4"
+  },
+  {
+   "id": "set_000573",
+   "stratum": 0,
+   "kit_area": 212532.3711155,
+   "bound_tight": 41,
+   "sha256": "27037d74a7da3bf384929e782cc5234328f2651dc3ec4244c1a50a582d8e06f5"
+  },
+  {
+   "id": "set_000577",
+   "stratum": 4,
+   "kit_area": 654932.350776,
+   "bound_tight": 13,
+   "sha256": "0b851fd8bc4e7f53e8080abcf12c4db00b60e39f70f8f0db33ff95c800db18a1"
+  },
+  {
+   "id": "set_000587",
+   "stratum": 0,
+   "kit_area": 281495.4020105,
+   "bound_tight": 31,
+   "sha256": "59398d11f95504176230e891c2b8e2684031a9cb6728fcab873f16808031c070"
+  },
+  {
+   "id": "set_000589",
+   "stratum": 0,
+   "kit_area": 262578.448946,
+   "bound_tight": 33,
+   "sha256": "ba924e3bc98ab17a0b355e04cf57b48592fb9fa9a475108e1edcff82996731dc"
+  },
+  {
+   "id": "set_000597",
+   "stratum": 2,
+   "kit_area": 452994.1561995001,
+   "bound_tight": 19,
+   "sha256": "a7cf5bcddd9dfdee93e4b75baab01dde045e60af1fa1ba7fa8535d8459298a0a"
+  },
+  {
+   "id": "set_000621",
+   "stratum": 2,
+   "kit_area": 451682.7088945,
+   "bound_tight": 19,
+   "sha256": "09d1a17e1987813ecfb66f9870eb8ec7f6ddde7650a30bac7d909430ea4b66d4"
+  },
+  {
+   "id": "set_000640",
+   "stratum": 4,
+   "kit_area": 701716.1231215,
+   "bound_tight": 12,
+   "sha256": "5585f30672c65030823c284647ba7efec7b675d04e5a19b94890c95e602d2df6"
+  },
+  {
+   "id": "set_000653",
+   "stratum": 4,
+   "kit_area": 791616.5336150001,
+   "bound_tight": 11,
+   "sha256": "a9f73f4193428272214cfb78b8054536b25efe66dc3192ddbda9ead52eb0c70b"
+  },
+  {
+   "id": "set_000673",
+   "stratum": 4,
+   "kit_area": 815611.7159389998,
+   "bound_tight": 10,
+   "sha256": "9e41a85ae796fedef6dce3fe3697cf9c1e78a81e79d5fad9cd76fdbb30c09347"
+  },
+  {
+   "id": "set_000674",
+   "stratum": 0,
+   "kit_area": 272013.8170359999,
+   "bound_tight": 32,
+   "sha256": "30c6de4704bf4f890f5b39b929b63d12b6cf3da7334539b109ef3a68c6f1a10f"
+  },
+  {
+   "id": "set_000687",
+   "stratum": 1,
+   "kit_area": 354824.79906449997,
+   "bound_tight": 24,
+   "sha256": "d4eeecba5b865a23d895102b062e0c0d3177089a37f29515f1c2cb7a125c5176"
+  },
+  {
+   "id": "set_000695",
+   "stratum": 3,
+   "kit_area": 544969.0554475,
+   "bound_tight": 16,
+   "sha256": "838df572f7a57104e204a7ea75bb65fb87c45dddbe6c7242b16be9421c34a95c"
+  },
+  {
+   "id": "set_000700",
+   "stratum": 0,
+   "kit_area": 257306.3867765,
+   "bound_tight": 34,
+   "sha256": "9a7edfec99dab4cffba34e040c629e959c9834966501cd3b41f54b56ea6c36b5"
+  },
+  {
+   "id": "set_000703",
+   "stratum": 2,
+   "kit_area": 404424.45207849995,
+   "bound_tight": 21,
+   "sha256": "26a53664fb47446ce387ca697c1ccd203bd95f6ecc0bdb1b11b056492e9578a7"
+  },
+  {
+   "id": "set_000704",
+   "stratum": 0,
+   "kit_area": 257968.6398565,
+   "bound_tight": 34,
+   "sha256": "bfdd43262c1f52ae0fb647902a6bcc938b620248176cc9036520b244dde41233"
+  },
+  {
+   "id": "set_000711",
+   "stratum": 0,
+   "kit_area": 270044.917011,
+   "bound_tight": 32,
+   "sha256": "962ccccfa2f52d358afc150c00ce104fd93be1aeb2cdcd40dc5138fccf0db265"
+  },
+  {
+   "id": "set_000723",
+   "stratum": 3,
+   "kit_area": 598999.4201695,
+   "bound_tight": 14,
+   "sha256": "1ff27472ff533a989eeb7421a4d21a61d5cfbcb9c1b8ceb9fd444d7856627aac"
+  },
+  {
+   "id": "set_000727",
+   "stratum": 3,
+   "kit_area": 493008.59987800004,
+   "bound_tight": 18,
+   "sha256": "3e2728bfd99157ee5079260dde1ebca39149df8ebe2648e4fae32db0a5ada7c5"
+  },
+  {
+   "id": "set_000732",
+   "stratum": 2,
+   "kit_area": 375140.8803585,
+   "bound_tight": 23,
+   "sha256": "a83cc075bee13ff2bc9e07c2f979bc3973958993cecee05f172b3f5b93bf67b1"
+  },
+  {
+   "id": "set_000747",
+   "stratum": 3,
+   "kit_area": 559788.16918,
+   "bound_tight": 15,
+   "sha256": "550a9e9a21d8a35c2da35316b79471d67d98fa3bb42ed2d71c940fa9eb43dded"
+  },
+  {
+   "id": "set_000749",
+   "stratum": 0,
+   "kit_area": 210781.99736349998,
+   "bound_tight": 41,
+   "sha256": "567b30ae8374959e952121edd09cff192443bb7d9e2661e04b0593ccdd8a5fe5"
+  },
+  {
+   "id": "set_000753",
+   "stratum": 1,
+   "kit_area": 328114.649535,
+   "bound_tight": 27,
+   "sha256": "6e1c29af1aef0c0508c74f022db63f4eb1af31bdbbfeb693f790e41cd5cddbac"
+  },
+  {
+   "id": "set_000761",
+   "stratum": 2,
+   "kit_area": 425207.4170665,
+   "bound_tight": 20,
+   "sha256": "58f2ada4e5a737fc136e7dd90c2957f94dbf495536b51a4e592216f22c948c36"
+  },
+  {
+   "id": "set_000769",
+   "stratum": 1,
+   "kit_area": 343421.0117775,
+   "bound_tight": 25,
+   "sha256": "01e98bd268a5860bdb8695215d695230cb656241d437c7f6773e2c8a7da98503"
+  },
+  {
+   "id": "set_000773",
+   "stratum": 3,
+   "kit_area": 525339.540077,
+   "bound_tight": 16,
+   "sha256": "1d4c80e9c39aa514d6054bc3f5edba485dbaa4a48c06bfe5302c1c4e782f6297"
+  },
+  {
+   "id": "set_000774",
+   "stratum": 1,
+   "kit_area": 316281.9049850001,
+   "bound_tight": 27,
+   "sha256": "1557bba29df8eb9da58104d052d34060c434fa65e36606aabbb2175683ad2d31"
+  },
+  {
+   "id": "set_000800",
+   "stratum": 3,
+   "kit_area": 511889.2211555,
+   "bound_tight": 17,
+   "sha256": "b85295957ce4bc284935faf65e60f903c87b5582ac50d7517f933651665f2e8c"
+  },
+  {
+   "id": "set_000803",
+   "stratum": 2,
+   "kit_area": 376449.86516900006,
+   "bound_tight": 23,
+   "sha256": "0f6944d556a240aaabc1a92016f3b349d4c236223075ee4a6fccaf1316130d6d"
+  },
+  {
+   "id": "set_000817",
+   "stratum": 1,
+   "kit_area": 372798.77540600003,
+   "bound_tight": 23,
+   "sha256": "369fd9e7750ba66d68976e89eb2d6e9b5475d7bc4b93dc0d27eed6646112a66c"
+  },
+  {
+   "id": "set_000826",
+   "stratum": 0,
+   "kit_area": 232120.8039755,
+   "bound_tight": 38,
+   "sha256": "93bb7b1be7df0bcf3a4d722503fba748673a8ed454f0bf42ed6c031698f415a8"
+  },
+  {
+   "id": "set_000831",
+   "stratum": 1,
+   "kit_area": 353535.404073,
+   "bound_tight": 25,
+   "sha256": "e0de56c1a000836e72f54c349269f36c865de4733e03ba9f76b501e3e47c6f68"
+  },
+  {
+   "id": "set_000833",
+   "stratum": 4,
+   "kit_area": 812314.557512,
+   "bound_tight": 10,
+   "sha256": "1012316e712a9825199eff4a93c8a47b4430ad904c836e768b439bf1df1550ed"
+  },
+  {
+   "id": "set_000837",
+   "stratum": 2,
+   "kit_area": 416914.9213605,
+   "bound_tight": 21,
+   "sha256": "c8198a96d916d184eefe3532b97cd46c9b63bf3df9a4d580658c8a0e22f776cd"
+  },
+  {
+   "id": "set_000840",
+   "stratum": 1,
+   "kit_area": 292903.3653135,
+   "bound_tight": 30,
+   "sha256": "cd89cdbc0719fc9943e78c1ff06857f19a5bbf63c63ab9ce0279e633d880fd76"
+  },
+  {
+   "id": "set_000847",
+   "stratum": 2,
+   "kit_area": 386650.86841150007,
+   "bound_tight": 22,
+   "sha256": "1fb43f8850ff9a6959ea13e8f8fb2e42925ff89fa2f84449f4fad2d321fe8ac6"
+  },
+  {
+   "id": "set_000854",
+   "stratum": 4,
+   "kit_area": 1007555.4726999999,
+   "bound_tight": 8,
+   "sha256": "720697cb02e9814b62861e032057ee1ddadc65f7115bfa7f83f8400971ebb207"
+  },
+  {
+   "id": "set_000862",
+   "stratum": 3,
+   "kit_area": 501843.09098299994,
+   "bound_tight": 17,
+   "sha256": "8de14fcd4971a2ef0bbf8c906c8a59ece4e0e1cec3640e83a9d1dd74aa22db7d"
+  },
+  {
+   "id": "set_000871",
+   "stratum": 0,
+   "kit_area": 220750.7642425,
+   "bound_tight": 40,
+   "sha256": "89fb34dfda794106330ab8703d058670c654529a61b37bb17eef49463e184c77"
+  },
+  {
+   "id": "set_000885",
+   "stratum": 1,
+   "kit_area": 371711.00936050003,
+   "bound_tight": 23,
+   "sha256": "11ed275148c24028205b38788eeef86b659d6f7400f5d46ce648560226f2bc2e"
+  },
+  {
+   "id": "set_000896",
+   "stratum": 1,
+   "kit_area": 292933.45224400004,
+   "bound_tight": 30,
+   "sha256": "e1ffd46f256f175e45d9fd4b0946aaab9b7bc8222ac5e9a9471b3031ba1ad1e5"
+  },
+  {
+   "id": "set_000897",
+   "stratum": 0,
+   "kit_area": 282001.62115200004,
+   "bound_tight": 31,
+   "sha256": "c7b866cc066bee8cca372f0b691195afba8fb0a5236f35250826aa2b5c3d4a81"
+  },
+  {
+   "id": "set_000942",
+   "stratum": 1,
+   "kit_area": 362647.1721115,
+   "bound_tight": 24,
+   "sha256": "3dd24fb2400ee8d242db8d868e65df8a0440dbc4f89126dc9ad248d42e85b8c4"
+  },
+  {
+   "id": "set_000957",
+   "stratum": 0,
+   "kit_area": 272618.32582,
+   "bound_tight": 32,
+   "sha256": "71d342f1672da9bfe22d68027e06748a460fb1c5e7aed5f30bf51be4118de4ec"
+  },
+  {
+   "id": "set_000964",
+   "stratum": 4,
+   "kit_area": 643037.518127,
+   "bound_tight": 13,
+   "sha256": "e4652552f4e285c350f0751993e7080d8a95cbcb9e488c4f5b594992e018e24a"
+  },
+  {
+   "id": "set_000970",
+   "stratum": 2,
+   "kit_area": 389734.6501625,
+   "bound_tight": 22,
+   "sha256": "be59ff4a4bc6b35acd5cd821692f61913aee2baa744a042fdaee9ca60591a9dc"
+  },
+  {
+   "id": "set_000972",
+   "stratum": 4,
+   "kit_area": 771117.1291725001,
+   "bound_tight": 11,
+   "sha256": "b6db41b1c3dddad7d6f085556ceb5fb425dc118e8955921901b8a2c5ed03e7e2"
+  },
+  {
+   "id": "set_000973",
+   "stratum": 0,
+   "kit_area": 275425.2025435,
+   "bound_tight": 32,
+   "sha256": "186f25fbce4314c53fbe0dd731266f651a59c5f853fa2d3d48f2ac47b5cd4f1c"
+  },
+  {
+   "id": "set_000980",
+   "stratum": 1,
+   "kit_area": 313935.0086945,
+   "bound_tight": 28,
+   "sha256": "e481638eac45dd20fc95218e0f9f1600bb0c616983bc8e06c8423134efaa202a"
+  },
+  {
+   "id": "set_000981",
+   "stratum": 3,
+   "kit_area": 477964.58905499993,
+   "bound_tight": 18,
+   "sha256": "411a8cb8e9d212de6e4edf3bb33e88bb669f8585a717c5724e2c9ab9ea4e8ae6"
+  },
+  {
+   "id": "set_000992",
+   "stratum": 3,
+   "kit_area": 509842.184984,
+   "bound_tight": 17,
+   "sha256": "5b2c951c8adbc025075f9b90dd4eda4387df5387f7e1251c932d015e6ca21c07"
+  }
+ ]
+}
