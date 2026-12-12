@@ -30,10 +30,27 @@ def write_json(path,obj):
 def read_json(path):
     return g.checker.load_json_text(Path(path).read_text(encoding="utf-8-sig"))
 
-def split_pool(pool,seen,seed=SEED,quotas=None):
+def split_pool(pool,seen,seed=SEED,quotas=None,frozen_selection=None):
     quotas=QUOTAS if quotas is None else quotas
     # One canonical per family; a seen source member marks the whole family.
     seen_families={r["family"] for r in pool if r["id"] in seen}
+    if frozen_selection is not None:
+        byid={r['id']:r for r in pool}
+        selected=[]
+        for locked in frozen_selection:
+            row=byid.get(locked['id'])
+            if row is None or any(row[k]!=locked[k] for k in ('source','family')):
+                raise ValueError('Frozen selection source/family drift')
+            is_seen=row['family'] in seen_families
+            if locked['split']=='test_locked' and is_seen:
+                raise ValueError('Frozen locked family is now seen; create a new dataset version')
+            selected.append({**row,'seen':is_seen,'split':locked['split'],'parent_ids':[]})
+        counts=Counter((r['split'],r['source']) for r in selected)
+        expected=Counter({(split,source):count for split,items in quotas.items() for source,count in items.items()})
+        if counts!=expected or len({r['family'] for r in selected})!=len(selected):
+            raise ValueError('Frozen quota/family mismatch')
+        g.check_lineage(selected)
+        return sorted(selected,key=lambda r:r['id'])
     families=defaultdict(list)
     for row in pool: families[row["family"]].append(row)
     chosen=[]
@@ -61,9 +78,9 @@ def split_pool(pool,seen,seed=SEED,quotas=None):
                 selected.append({**row,"split":split});used.add(row["family"])
     return sorted(selected,key=lambda r:r["id"])
 
-def build_pool(pool,out,seen,quotas=None,rotation_quotas=None,seed=SEED):
+def build_pool(pool,out,seen,quotas=None,rotation_quotas=None,seed=SEED,frozen_selection=None):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
-    selection=split_pool(pool,seen,seed,quotas)
+    selection=split_pool(pool,seen,seed,quotas,frozen_selection)
     manifest=[];byid={}
     def emit(row,kind="canonical",transform=None):
         d=row["input"];g.validate(d)
@@ -245,7 +262,13 @@ def main():
     pool,inventory,snapshots=sources()
     seen=read_json(Path(__file__).with_name("seen_ids.json"))
     seen_ids={r["id"] for r in seen["rows"]}
-    rows=build_pool(pool,out,seen_ids,rotation_quotas=ROTATIONS)
+    selection_path=Path(__file__).with_name('frozen_selection.json')
+    selection=read_json(selection_path) if selection_path.exists() else None
+    rows=build_pool(pool,out,seen_ids,rotation_quotas=ROTATIONS,frozen_selection=selection)
+    if selection is not None:
+        actual=hashlib.sha256((out/'manifest.jsonl').read_bytes()).hexdigest()
+        if actual!='4225f5acdb20e8f8f2a6e6c7ffbac4823d0d2ef6eb57414d91f9c8685d339664':
+            raise ValueError('Frozen MVP manifest drift; do not silently replace evaluated inputs')
     canary=fitted_canary(out)
     summary=report(out,rows,inventory,snapshots,canary,qualification,seen)
     # Freeze input/manifest hashes separately from runtime logs.

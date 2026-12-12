@@ -2325,6 +2325,42 @@
         "IT_Hackathon_2026_HOLDOUT_20261212/rows.jsonl"
       ],
       "policy": "conservative planned-or-observed exclusion"
+    },
+    {
+      "id": "lt_tron_trong_rap_L_023",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json"
+      ],
+      "policy": "structured historical plan audit; uppercase id retained"
+    },
+    {
+      "id": "lt_tron_trong_rap_L_084",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json"
+      ],
+      "policy": "structured historical plan audit; uppercase id retained"
+    },
+    {
+      "id": "lt_tron_trong_rap_L_093",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json"
+      ],
+      "policy": "structured historical plan audit; uppercase id retained"
+    },
+    {
+      "id": "lt_tron_trong_rap_L_095",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json"
+      ],
+      "policy": "structured historical plan audit; uppercase id retained"
+    },
+    {
+      "id": "lt_tron_trong_rap_L_099",
+      "evidence": [
+        "IT_Hackathon_2026_HOLDOUT_20261212/PLAN_PRACTICE.json"
+      ],
+      "policy": "structured historical plan audit; uppercase id retained"
     }
-  ]
+  ],
+  "audit_note": "v1 lexer omitted five uppercase-L IDs; structured plan audit adds them. Independent family audit confirms none occurs in frozen v1 selection. Rebuild uses explicit frozen selection."
 }
