@@ -1,0 +1,43 @@
+name: mvp-data
+run-name: MVP data ${{ inputs.phase }}
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        options: [qualify, build]
+        default: qualify
+      source_revision:
+        type: string
+        default: ""
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2
+      - name: Gate tests first
+        run: |
+          cd mvp
+          python -m coverage run --source=gates -m pytest -q test_gates.py --junitxml=../reports/junit.xml
+          python -m coverage report --fail-under=80 > ../reports/coverage.txt
+          python -m coverage json -o ../reports/coverage.json
+      - name: Build only after gates pass
+        if: inputs.phase == 'build'
+        run: python -u mvp/build_dataset.py --out output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mvp-${{ inputs.phase }}-${{ github.run_id }}
+          path: |
+            reports/
+            output/
+          retention-days: 30
+          if-no-files-found: error
+
