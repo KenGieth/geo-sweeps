@@ -34,6 +34,7 @@ def test_addendum_keeps_frozen_manifest_and_input(tmp_path):
          "input_path":"data/dev/v.json","input_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
          "feasibility_status":"UNKNOWN","witness_path":None,"witness_sha256":None,"witness_min_pair_gap_mm":None}
     frozen=g.canonical_bytes(row);(tmp_path/"manifest.jsonl").write_bytes(frozen)
+    (tmp_path/'summary.json').write_text(json.dumps({'statuses':{'UNKNOWN':1}}))
     archive=tmp_path/"previews.zip"
     with zipfile.ZipFile(archive,"w") as z:z.writestr("luyen-tap/previews/v.json",json.dumps(p))
     report=s.apply(tmp_path,archive)
@@ -44,4 +45,24 @@ def test_addendum_keeps_frozen_manifest_and_input(tmp_path):
     assert certified["feasibility_status"]=="FEASIBLE"
     out=json.loads((tmp_path/certified["witness_path"]).read_text())
     assert g.judge(d,out)["valid"]
+    before=(tmp_path/'manifest_certified.jsonl').read_bytes()
+    s.apply(tmp_path,archive)
+    assert (tmp_path/'manifest_certified.jsonl').read_bytes()==before
+    assert json.loads((tmp_path/'summary.json').read_text())['base_statuses']=={'UNKNOWN':1}
+
+def test_bounded_rigid_pose_from_serialized_hint():
+    d={'L':6000,'W':1500,'pieces':[{'id':'p','quantity':1,'vertices':[[0,0],[40,0],[31,17],[0,23]]}]}
+    placement={'set_id':1,'piece_id':'p','vertices':[[10.00001,10],[50,10],[41,27],[10,33]]}
+    p={'solution':{'placements':[placement]}}
+    assert not g.judge(d,p['solution'])['valid']
+    out=s.pick_one_kit(d,p)
+    assert out is not None and g.judge(d,out)['valid']
+    assert max(abs(a-b) for x,y in zip(out['placements'][0]['vertices'],placement['vertices']) for a,b in zip(x,y))<.001
+    placement['vertices'][0][0]+=1
+    assert s.pick_one_kit(d,p) is None
+
+def test_rigid_hint_normalization_does_not_accept_chiral_mirror():
+    d={'L':6000,'W':1500,'pieces':[{'id':'p','quantity':1,'vertices':[[0,0],[40,0],[31,17],[0,23]]}]}
+    p={'solution':{'placements':[{'set_id':1,'piece_id':'p','vertices':[[60,10],[20,10],[29,27],[60,33]]}]}}
+    assert s.pick_one_kit(d,p) is None
 
