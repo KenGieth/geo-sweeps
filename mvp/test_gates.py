@@ -145,3 +145,17 @@ def test_holes_not_silently_filled():
     p={"panels":{"p":{"vertices":[[0,0],[4,0],[4,4],[0,4]],"holes":[[[1,1],[2,1],[1,2]]],"edges":[]}}}
     with pytest.raises(g.Unsupported):g.convert_pattern(p)
 
+
+def test_fitted_curve_matches_upstream_cartesian_convention():
+    # PatternPathExtractor overrides _flip_y with identity and flips arc sweep;
+    # its public outline then negates global y for every panel.
+    points=g._edge_points([[0,0],[4,0]],{"endpoints":[0,1],"curvature":{"type":"quadratic","params":[[.5,.25]]}},.001)
+    from shapely.geometry import LineString,Point
+    assert Point(20,-5).distance(LineString(points))<.002
+
+def test_fitted_circle_upstream_sweep_and_global_reflection():
+    points=g._edge_points([[0,0],[4,0]],{"endpoints":[0,1],"curvature":{"type":"circle","params":[3,0,1]}},.001)
+    assert max(p[1] for p in points)>7
+    assert min(p[1] for p in points)>=-1e-9
+
+

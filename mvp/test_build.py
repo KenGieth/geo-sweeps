@@ -51,3 +51,9 @@ def test_manifest_build_rejudge_and_hashes(tmp_path):
     (one/rows[0]["input_path"]).write_text(json.dumps(original))
     with pytest.raises(ValueError): b.verify_output(one)
 
+def test_archive_outputs_are_not_invalid_inputs():
+    pool=[];inventory=[]
+    b.add_source(pool,inventory,'Vinh','solution','solution',b'{"placements":[]}','pinned','solutions/a.json')
+    assert inventory[0]['status']=='NOT_INPUT'
+    assert pool==[]
+
