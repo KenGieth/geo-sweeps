@@ -1,4 +1,4 @@
-"""Build the MVP remotely, after qualification. Inputs are pinned public snapshots."""
+"""Build the MVP remotely after qualification, from pinned authorized snapshots."""
 import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -144,7 +144,8 @@ def sources():
             if "/train/" not in member.name or not member.name.endswith(".json") or not member.isfile(): continue
             payload=archive.extractfile(member).read()
             add_source(pool,inventory,"BTC",Path(member.name).stem,"BTC",payload,BTC_REV,member.name)
-    blob=fetch(os.environ["MVP_VINH_ARCHIVE_URL"])
+    archive_path=os.environ.get("MVP_VINH_ARCHIVE_PATH")
+    blob=Path(archive_path).read_bytes() if archive_path else fetch(os.environ["MVP_VINH_ARCHIVE_URL"])
     # Git object hash authenticates the signed download independently of URL.
     blob_git_sha=hashlib.sha1(b'blob '+str(len(blob)).encode()+b'\0'+blob).hexdigest()
     if blob_git_sha!='1850a743ec558880173fcbda1ebdaf501477dfd8':
