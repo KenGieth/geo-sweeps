@@ -57,3 +57,24 @@ def test_archive_outputs_are_not_invalid_inputs():
     assert inventory[0]['status']=='NOT_INPUT'
     assert pool==[]
 
+
+def test_pilot_schedule_balanced_paired_and_fixed_budget():
+    import mvp_bench as bench
+    rows=[]
+    for source in ("BTC","Vinh"):
+        for i in range(25):
+            row={"id":source+str(i),"source":source,"group":str(i%5),"family":source+str(i),"kind":"canonical","split":"dev"}
+            rows.append(row)
+            if i<8: rows.append({**row,"id":row["id"]+"__rot","kind":"rotation","canonical_parent_id":row["id"],"parent_ids":[row["id"]]})
+    plan=bench.make_plan(rows)
+    assert plan["budget_seconds"]==120 and plan["logical_cpus"]==3
+    assert len(plan["canonical_ids"])==40 and len(plan["rotation_ids"])==12
+    assert len(plan["tasks"])==208
+    assert {t["root_seed"] for t in plan["tasks"]}=={42,314159}
+    assert all(t["case_id"] in plan["canonical_ids"]+plan["rotation_ids"] for t in plan["tasks"])
+    byid={r["id"]:r for r in rows}
+    for block in plan["blocks"]:
+        assert len({byid[x]["family"] for x in block["case_ids"]})==1
+    assert plan==bench.make_plan(list(reversed(rows)))
+
+
