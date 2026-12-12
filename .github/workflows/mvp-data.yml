@@ -36,7 +36,9 @@ jobs:
           python -m coverage json -o ../reports/coverage.json
       - name: Build only after gates pass
         if: inputs.phase == 'build'
-        run: python -u mvp/build_dataset.py --out output
+        run: |
+          python -u mvp/build_dataset.py --out output
+          python mvp/mvp_bench.py --data output --freeze --plan output/BENCH_PLAN.json
       - name: Encrypt working data
         if: always() && inputs.phase == 'build'
         run: |

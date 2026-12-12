@@ -30,7 +30,7 @@ def loader():
     child=selected(extractor,"PatternPathExtractor",{"_flip_y","_edge_as_curve"},[ast.Name(id="BasicPattern",ctx=ast.Load())])
     module=ast.fix_missing_locations(ast.Module(body=[parent,child],type_ignores=[]))
     namespace={"np":np,"svgpath":svgpath,
-               "utils":SimpleNamespace(rel_to_abs_2d=relative,list_to_c=lambda points:[complex(*p) for p in points])}
+               "utils":SimpleNamespace(rel_to_abs_2d=relative,list_to_c=lambda points:np.asarray(points)[...,0]+1j*np.asarray(points)[...,1])}
     exec(compile(module,"pinned-upstream-curve-methods","exec"),namespace)
     return namespace["PatternPathExtractor"](),{p:hashlib.sha256(b).hexdigest() for p,b in files.items()}
 
