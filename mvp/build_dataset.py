@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import math
+import os
 from pathlib import Path
 import random
 import tarfile
@@ -132,7 +133,7 @@ def fetch(url):
         try:
             with urllib.request.urlopen(request,timeout=120) as response: return response.read()
         except Exception as exc: last=exc
-    raise RuntimeError(f"Download failed: {url}: {last}")
+    raise RuntimeError(f"Download failed after 3 attempts: {type(last).__name__}") from last
 
 def sources():
     pool=[];inventory=[];snapshots=[]
@@ -143,7 +144,11 @@ def sources():
             if "/train/" not in member.name or not member.name.endswith(".json") or not member.isfile(): continue
             payload=archive.extractfile(member).read()
             add_source(pool,inventory,"BTC",Path(member.name).stem,"BTC",payload,BTC_REV,member.name)
-    blob=fetch(f"https://raw.githubusercontent.com/VinhTg/xep-rap-song-song/{VINH_REV}/Demo_Hackathon/luyen-tap-1000.zip")
+    blob=fetch(os.environ["MVP_VINH_ARCHIVE_URL"])
+    # Git object hash authenticates the signed download independently of URL.
+    blob_git_sha=hashlib.sha1(b'blob '+str(len(blob)).encode()+b'\0'+blob).hexdigest()
+    if blob_git_sha!='1850a743ec558880173fcbda1ebdaf501477dfd8':
+        raise ValueError('Vinh source blob changed')
     snapshots.append({"source":"Vinh","revision":VINH_REV,"archive_sha256":hashlib.sha256(blob).hexdigest()})
     with zipfile.ZipFile(io.BytesIO(blob)) as archive:
         for name in sorted(archive.namelist()):

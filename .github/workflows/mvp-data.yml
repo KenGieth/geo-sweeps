@@ -7,15 +7,15 @@ on:
         type: choice
         options: [qualify, build]
         default: qualify
-      source_revision:
-        type: string
-        default: ""
 permissions:
   contents: read
 jobs:
   pipeline:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      MVP_VINH_ARCHIVE_URL: ${{ secrets.MVP_VINH_ARCHIVE_URL }}
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,13 +31,21 @@ jobs:
       - name: Build only after gates pass
         if: inputs.phase == 'build'
         run: python -u mvp/build_dataset.py --out output
+      - name: Encrypt working data
+        if: always() && inputs.phase == 'build'
+        run: |
+          test -n "$MVP_ARTIFACT_KEY"
+          if [ -d output ]; then
+            tar -czf mvp-output.tar.gz output
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in mvp-output.tar.gz -out mvp-output.tar.enc -pass env:MVP_ARTIFACT_KEY
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mvp-${{ inputs.phase }}-${{ github.run_id }}
           path: |
             reports/
-            output/
+            mvp-output.tar.enc
           retention-days: 30
           if-no-files-found: error
 
