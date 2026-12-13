@@ -35,6 +35,8 @@ def test_grow_keeps_nonoverlapping_block_boxes(tmp_path,monkeypatch):
     doc,log=f.prepare_grow({'L':6000},[{'k':1}],2)
     assert calls[0][0]==0 and calls[0][1]['extra']>=2
     assert log['valid'] and log['width']==6100
+    doc,log=f.prepare_grow({'L':6000},[{'k':1}],2,slide_deadline=123.)
+    assert calls[-1][0]==123. and log['slide']
     monkeypatch.setattr(f.b,'judge',lambda *a:{'valid':False})
     assert f.prepare_grow({'L':6000},[],2)[0] is None
 

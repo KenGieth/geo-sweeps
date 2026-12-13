@@ -21,7 +21,7 @@ def test_v2_keeps_fallback_and_uses_active_contribution(tmp_path,monkeypatch,mod
     monkeypatch.setattr(b,'judge',lambda data,out:dict(valid=True,n=out.get('test_n',9)))
     monkeypatch.setattr(b,'to_output',lambda *a:dict(placements=[],test_n=10))
     width=6500 if mode=='excess' else 6100
-    monkeypatch.setattr(m.fixes,'prepare_grow',lambda *a: (None if mode=='bad_warm' else {'solution':{'strip_width':width}},dict(width=width,valid=mode!='bad_warm')))
+    monkeypatch.setattr(m.fixes,'prepare_grow',lambda *a,**kw: (None if mode=='bad_warm' else {'solution':{'strip_width':width}},dict(width=width,valid=mode!='bad_warm')))
     def run(doc,folder,seconds,*a):
         clock[0]+=seconds
         return {'solution':{'strip_width':6000}},dict(cli_seconds=seconds,returncode=0,hard_killed=False,stop_signal_sent=False)
