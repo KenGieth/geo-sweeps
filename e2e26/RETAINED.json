@@ -1,0 +1,15 @@
+{
+  "engine": "control90",
+  "reason": "No new step passed all acceptance gates",
+  "block_share": 0.9,
+  "max_pieces": 96,
+  "shrink": 0.002,
+  "grow35": false,
+  "SIMD": false,
+  "parallel_cold": false,
+  "tuned_parameters": false,
+  "pair_geometry": false,
+  "window_LNS": false,
+  "checker_unchanged": true,
+  "default_promoted": false
+}
