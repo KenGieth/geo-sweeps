@@ -1,0 +1,927 @@
+{
+  "cohort": "holdout",
+  "cases": [
+    {
+      "id": "set_000014",
+      "file": "set_000014.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000014",
+      "split": "external_nonlocked",
+      "input_sha256": "691091af8eac57c32575e7ab1cd084199aea9bd776fd105997f906ab887a386d"
+    },
+    {
+      "id": "set_000044",
+      "file": "set_000044.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000044",
+      "split": "external_nonlocked",
+      "input_sha256": "d5a5574a20d943063669756d0723919df505d5e98d2d5d7e24eeb93db5ecc6e4"
+    },
+    {
+      "id": "set_000051",
+      "file": "set_000051.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000051",
+      "split": "external_nonlocked",
+      "input_sha256": "2cc09c31223721e9c93b18fbcb4d51d1633f28c72a77463f5d471906b0c6913f"
+    },
+    {
+      "id": "set_000056",
+      "file": "set_000056.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "0a261080b34be4ef9992b92adf29c0de2f54dcf6a42198b4bff973ad03136064",
+      "split": "dev",
+      "input_sha256": "7a983a98d02162864c8a5364cded89ea93dbacb7c3d84bd8ef3e372973402452"
+    },
+    {
+      "id": "set_000072",
+      "file": "set_000072.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000072",
+      "split": "external_nonlocked",
+      "input_sha256": "01b84c132544db7aa7d779d62f60902bc9bd21fb1fb95c4bca50061e0cc390f8"
+    },
+    {
+      "id": "set_000137",
+      "file": "set_000137.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000137",
+      "split": "external_nonlocked",
+      "input_sha256": "23a2204003813a44a1bb3a186d2f761374ee107414d72eaf8dd03d165cd07c1c"
+    },
+    {
+      "id": "set_000141",
+      "file": "set_000141.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000141",
+      "split": "external_nonlocked",
+      "input_sha256": "cbb12ca0cf495da29c60434b66f0e2d2758e04745d650edd366c6c803b1ac902"
+    },
+    {
+      "id": "set_000144",
+      "file": "set_000144.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000144",
+      "split": "external_nonlocked",
+      "input_sha256": "bc249af98870485b6d882082231c8a13d2a046ca6f10a6713bff0501b261a3e4"
+    },
+    {
+      "id": "set_000151",
+      "file": "set_000151.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "0f2e4b03a0b267a71db4bf5e87b5df6665ce632076d5567d8fb344196ba5eda0",
+      "split": "dev",
+      "input_sha256": "b0ab22aee3fc7e3aea0c10e37e8c1ed5f3d9a064fd98e64e6fced4769fe5be64"
+    },
+    {
+      "id": "set_000154",
+      "file": "set_000154.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000154",
+      "split": "external_nonlocked",
+      "input_sha256": "550dfa9b5f9ebd286e87e8f55e42ea8376c5b0697f6a03bf7c54f21024bca36b"
+    },
+    {
+      "id": "set_000163",
+      "file": "set_000163.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000163",
+      "split": "external_nonlocked",
+      "input_sha256": "76b2c9c192d0c762384e172da8251adbeb935a7d8dd45813659dd712e27ebd45"
+    },
+    {
+      "id": "set_000171",
+      "file": "set_000171.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000171",
+      "split": "external_nonlocked",
+      "input_sha256": "089c2c5d4970812d255499148d3befee7a46c670a8e9c4b88e652f1e5484abdd"
+    },
+    {
+      "id": "set_000173",
+      "file": "set_000173.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000173",
+      "split": "external_nonlocked",
+      "input_sha256": "af56a6d1146bd32669d992860b45499d9ff110b4720be76d73c0d9989a7d2e0e"
+    },
+    {
+      "id": "set_000176",
+      "file": "set_000176.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000176",
+      "split": "external_nonlocked",
+      "input_sha256": "6f66b2b3f88bf702a7a89442d6bb1079bbf008bdde0ae963fb91f3a1d2f1f9e2"
+    },
+    {
+      "id": "set_000185",
+      "file": "set_000185.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000185",
+      "split": "external_nonlocked",
+      "input_sha256": "6638d7f143aefbc3e8fb9d4b2bc7cdf8d0fe7bc99af03c6b1b20492cb57c619e"
+    },
+    {
+      "id": "set_000188",
+      "file": "set_000188.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000188",
+      "split": "external_nonlocked",
+      "input_sha256": "c9b8ce3166f89c1e3a66f1d69dee14f2df5ef8d623249b6bd25ff5740083ebe0"
+    },
+    {
+      "id": "set_000198",
+      "file": "set_000198.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "134344b41e8fc80e4263f33d2116021eae335b817d28d63cdf2c4a5be9034770",
+      "split": "val",
+      "input_sha256": "6b258f652a5b207751a6362f6430dc8c5f1e344956b7cb86e9e1ace376c2898f"
+    },
+    {
+      "id": "set_000204",
+      "file": "set_000204.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "297e3b8071051713224a5301922c89e7c7b3601fc73f4851d7c50c0320819976",
+      "split": "dev",
+      "input_sha256": "0804a556c453468fbd03d5433b4df4122e7593f4a0bd7bb00f338c132bd816e1"
+    },
+    {
+      "id": "set_000222",
+      "file": "set_000222.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000222",
+      "split": "external_nonlocked",
+      "input_sha256": "32e9b3e7c52b93b88f8bfae5ebd225193fd190072f1376e630040611b711b0f7"
+    },
+    {
+      "id": "set_000240",
+      "file": "set_000240.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000240",
+      "split": "external_nonlocked",
+      "input_sha256": "b47ff24a65551250ef95362dac9f6cdd16aff9874647a3722eb0d1974f912db3"
+    },
+    {
+      "id": "set_000254",
+      "file": "set_000254.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000254",
+      "split": "external_nonlocked",
+      "input_sha256": "4d94c7aae4483af8bbdd99c82a342a52562fa6f0c8715e2b581540c3722ae798"
+    },
+    {
+      "id": "set_000255",
+      "file": "set_000255.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000255",
+      "split": "external_nonlocked",
+      "input_sha256": "91d03bd1975cac2f2d6eb3c6bbbae811cc43f79bb93eaff785cbd5a2dc2dbaab"
+    },
+    {
+      "id": "set_000269",
+      "file": "set_000269.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000269",
+      "split": "external_nonlocked",
+      "input_sha256": "06328b9946e0b33430f6ecb9387fee302e4c05556198fb6188f90396ec91f33e"
+    },
+    {
+      "id": "set_000272",
+      "file": "set_000272.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000272",
+      "split": "external_nonlocked",
+      "input_sha256": "8872988d284e93628ad5584bddc91caa0f1d8505a19a5a89c182085c9f4a6ffa"
+    },
+    {
+      "id": "set_000283",
+      "file": "set_000283.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000283",
+      "split": "external_nonlocked",
+      "input_sha256": "d2b5ef96c4138d6278fcd930e018b4c7bb17f89dc107ece4b6dd285569e63acf"
+    },
+    {
+      "id": "set_000289",
+      "file": "set_000289.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000289",
+      "split": "external_nonlocked",
+      "input_sha256": "f1a3622dff45617cb2a9729b85886d26d1c7d63d7c372a68a02d54db1003977b"
+    },
+    {
+      "id": "set_000298",
+      "file": "set_000298.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000298",
+      "split": "external_nonlocked",
+      "input_sha256": "38d9e31fa44af170c8bfad904f243693f6d676274a595d1f4a1169435c5a0969"
+    },
+    {
+      "id": "set_000303",
+      "file": "set_000303.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000303",
+      "split": "external_nonlocked",
+      "input_sha256": "407a3f40dcbae08d90cf36e2738593af5107c7477320ade6086f68dffcf05ec4"
+    },
+    {
+      "id": "set_000312",
+      "file": "set_000312.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000312",
+      "split": "external_nonlocked",
+      "input_sha256": "9941e8f8855d5790e750b2761f2a4fe3e187465628a67f784e6806bd7deaa306"
+    },
+    {
+      "id": "set_000317",
+      "file": "set_000317.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000317",
+      "split": "external_nonlocked",
+      "input_sha256": "c07d3617c08944fa91fe4340ada709deb0e513feaf4d628b2c131b0ee7141e4b"
+    },
+    {
+      "id": "set_000328",
+      "file": "set_000328.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000328",
+      "split": "external_nonlocked",
+      "input_sha256": "d233d2bf7af37d139d9a2140f1cd9eed30e64fab8777aa51eaa4f57a4d5704d1"
+    },
+    {
+      "id": "set_000360",
+      "file": "set_000360.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000360",
+      "split": "external_nonlocked",
+      "input_sha256": "a944a0f86d7f2028362c13c015b3994cc57eaa3bd759e4de578616edc94a5056"
+    },
+    {
+      "id": "set_000365",
+      "file": "set_000365.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000365",
+      "split": "external_nonlocked",
+      "input_sha256": "cc49d7f9792a3c6659c373d1e19845e407e70de7ae9f70f9a96a4bc72d14dd2d"
+    },
+    {
+      "id": "set_000374",
+      "file": "set_000374.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000374",
+      "split": "external_nonlocked",
+      "input_sha256": "4a899732094175101f529cebc6154a6058dc2362fb00cd4c3a4b9fda2f3f5f60"
+    },
+    {
+      "id": "set_000377",
+      "file": "set_000377.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000377",
+      "split": "external_nonlocked",
+      "input_sha256": "2c527e89f6afa85fc4baad58a60feb5986796c01c03e29f64d15c61e2a8a0e1d"
+    },
+    {
+      "id": "set_000380",
+      "file": "set_000380.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000380",
+      "split": "external_nonlocked",
+      "input_sha256": "3dfacf248c37a5753b50bfb36fe9d642e9e85277049e05bb09d333f06a4a50ac"
+    },
+    {
+      "id": "set_000382",
+      "file": "set_000382.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000382",
+      "split": "external_nonlocked",
+      "input_sha256": "7de11de2c4595b8e59bda854056d364455d60329b04a5fce0fc5c0f6ab4f9b0b"
+    },
+    {
+      "id": "set_000399",
+      "file": "set_000399.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000399",
+      "split": "external_nonlocked",
+      "input_sha256": "1114bd96e0a409e5b43b51fe3cf181300f1fd14b81d07e29ce69ca5224bb3ab3"
+    },
+    {
+      "id": "set_000434",
+      "file": "set_000434.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000434",
+      "split": "external_nonlocked",
+      "input_sha256": "4186ad0832be003b39d00739ebb1cbda3afbb9c13da1ba2b8c2ac71c4c5ece45"
+    },
+    {
+      "id": "set_000437",
+      "file": "set_000437.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000437",
+      "split": "external_nonlocked",
+      "input_sha256": "db3a20524ec35f164e72e53c15019b6b5779b7d8e8f1e93b3ad169db68e62fe9"
+    },
+    {
+      "id": "set_000446",
+      "file": "set_000446.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000446",
+      "split": "external_nonlocked",
+      "input_sha256": "47eb558da2a5a642db939f11129b2f84d9d34c2d1d00e677750630e6d187f8f8"
+    },
+    {
+      "id": "set_000497",
+      "file": "set_000497.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000497",
+      "split": "external_nonlocked",
+      "input_sha256": "531614e04e8a87e45949123aad68c563a7dfb330ed23f56e4a0d5a29b78829e1"
+    },
+    {
+      "id": "set_000500",
+      "file": "set_000500.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000500",
+      "split": "external_nonlocked",
+      "input_sha256": "45c9afa5cc6a072c06d234b325749ca0098372b93d8dd3e05e494ce0b0996a8b"
+    },
+    {
+      "id": "set_000503",
+      "file": "set_000503.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000503",
+      "split": "external_nonlocked",
+      "input_sha256": "de5cc73a34e009c584940bdcdb7237efdf3787ff60c869e814405abb11f788ea"
+    },
+    {
+      "id": "set_000514",
+      "file": "set_000514.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000514",
+      "split": "external_nonlocked",
+      "input_sha256": "20238b21695691aeb859b38b04b6255c0636cbb50269a596f8ce9d6786e83cfe"
+    },
+    {
+      "id": "set_000527",
+      "file": "set_000527.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000527",
+      "split": "external_nonlocked",
+      "input_sha256": "8dc5ddd7143fe168cd9f1be0cdb4fa057223b00d57e5e250f4e3e2b444ecb886"
+    },
+    {
+      "id": "set_000531",
+      "file": "set_000531.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000531",
+      "split": "external_nonlocked",
+      "input_sha256": "63f63599a10dec4be72e4890117db191e7ae3fdb8278b16817dc8ed5c0c1ace5"
+    },
+    {
+      "id": "set_000543",
+      "file": "set_000543.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000543",
+      "split": "external_nonlocked",
+      "input_sha256": "dde0f7432b2f6cb9b9ec7d6fca3de6d595dae55b5e74f09388e07e10a47aca63"
+    },
+    {
+      "id": "set_000552",
+      "file": "set_000552.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000552",
+      "split": "external_nonlocked",
+      "input_sha256": "50853ba67af564869023cc5b2a15e59e4126844859c8891b74004b02bf09a8b7"
+    },
+    {
+      "id": "set_000569",
+      "file": "set_000569.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000569",
+      "split": "external_nonlocked",
+      "input_sha256": "77bed29eb7924c343a8058513b4ddf424d497e1e83b1efb31fe9754f65ab3dc4"
+    },
+    {
+      "id": "set_000573",
+      "file": "set_000573.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000573",
+      "split": "external_nonlocked",
+      "input_sha256": "27037d74a7da3bf384929e782cc5234328f2651dc3ec4244c1a50a582d8e06f5"
+    },
+    {
+      "id": "set_000577",
+      "file": "set_000577.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000577",
+      "split": "external_nonlocked",
+      "input_sha256": "0b851fd8bc4e7f53e8080abcf12c4db00b60e39f70f8f0db33ff95c800db18a1"
+    },
+    {
+      "id": "set_000587",
+      "file": "set_000587.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000587",
+      "split": "external_nonlocked",
+      "input_sha256": "59398d11f95504176230e891c2b8e2684031a9cb6728fcab873f16808031c070"
+    },
+    {
+      "id": "set_000589",
+      "file": "set_000589.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000589",
+      "split": "external_nonlocked",
+      "input_sha256": "ba924e3bc98ab17a0b355e04cf57b48592fb9fa9a475108e1edcff82996731dc"
+    },
+    {
+      "id": "set_000597",
+      "file": "set_000597.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000597",
+      "split": "external_nonlocked",
+      "input_sha256": "a7cf5bcddd9dfdee93e4b75baab01dde045e60af1fa1ba7fa8535d8459298a0a"
+    },
+    {
+      "id": "set_000621",
+      "file": "set_000621.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000621",
+      "split": "external_nonlocked",
+      "input_sha256": "09d1a17e1987813ecfb66f9870eb8ec7f6ddde7650a30bac7d909430ea4b66d4"
+    },
+    {
+      "id": "set_000640",
+      "file": "set_000640.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000640",
+      "split": "external_nonlocked",
+      "input_sha256": "5585f30672c65030823c284647ba7efec7b675d04e5a19b94890c95e602d2df6"
+    },
+    {
+      "id": "set_000653",
+      "file": "set_000653.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000653",
+      "split": "external_nonlocked",
+      "input_sha256": "a9f73f4193428272214cfb78b8054536b25efe66dc3192ddbda9ead52eb0c70b"
+    },
+    {
+      "id": "set_000673",
+      "file": "set_000673.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "40f21266eda1e1ad3f362d7b24c1710204ad172f93e3cdeb397037ae980a41ad",
+      "split": "dev",
+      "input_sha256": "9e41a85ae796fedef6dce3fe3697cf9c1e78a81e79d5fad9cd76fdbb30c09347"
+    },
+    {
+      "id": "set_000674",
+      "file": "set_000674.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "aa318b9de1cedeac6d506bc1bde5f6cd1dadaa3722afc9cd6f51bab6e1ab7b14",
+      "split": "val",
+      "input_sha256": "30c6de4704bf4f890f5b39b929b63d12b6cf3da7334539b109ef3a68c6f1a10f"
+    },
+    {
+      "id": "set_000687",
+      "file": "set_000687.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000687",
+      "split": "external_nonlocked",
+      "input_sha256": "d4eeecba5b865a23d895102b062e0c0d3177089a37f29515f1c2cb7a125c5176"
+    },
+    {
+      "id": "set_000695",
+      "file": "set_000695.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000695",
+      "split": "external_nonlocked",
+      "input_sha256": "838df572f7a57104e204a7ea75bb65fb87c45dddbe6c7242b16be9421c34a95c"
+    },
+    {
+      "id": "set_000700",
+      "file": "set_000700.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000700",
+      "split": "external_nonlocked",
+      "input_sha256": "9a7edfec99dab4cffba34e040c629e959c9834966501cd3b41f54b56ea6c36b5"
+    },
+    {
+      "id": "set_000703",
+      "file": "set_000703.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000703",
+      "split": "external_nonlocked",
+      "input_sha256": "26a53664fb47446ce387ca697c1ccd203bd95f6ecc0bdb1b11b056492e9578a7"
+    },
+    {
+      "id": "set_000704",
+      "file": "set_000704.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000704",
+      "split": "external_nonlocked",
+      "input_sha256": "bfdd43262c1f52ae0fb647902a6bcc938b620248176cc9036520b244dde41233"
+    },
+    {
+      "id": "set_000711",
+      "file": "set_000711.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000711",
+      "split": "external_nonlocked",
+      "input_sha256": "962ccccfa2f52d358afc150c00ce104fd93be1aeb2cdcd40dc5138fccf0db265"
+    },
+    {
+      "id": "set_000723",
+      "file": "set_000723.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000723",
+      "split": "external_nonlocked",
+      "input_sha256": "1ff27472ff533a989eeb7421a4d21a61d5cfbcb9c1b8ceb9fd444d7856627aac"
+    },
+    {
+      "id": "set_000727",
+      "file": "set_000727.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000727",
+      "split": "external_nonlocked",
+      "input_sha256": "3e2728bfd99157ee5079260dde1ebca39149df8ebe2648e4fae32db0a5ada7c5"
+    },
+    {
+      "id": "set_000732",
+      "file": "set_000732.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000732",
+      "split": "external_nonlocked",
+      "input_sha256": "a83cc075bee13ff2bc9e07c2f979bc3973958993cecee05f172b3f5b93bf67b1"
+    },
+    {
+      "id": "set_000747",
+      "file": "set_000747.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000747",
+      "split": "external_nonlocked",
+      "input_sha256": "550a9e9a21d8a35c2da35316b79471d67d98fa3bb42ed2d71c940fa9eb43dded"
+    },
+    {
+      "id": "set_000749",
+      "file": "set_000749.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "c72403f17dcdfa0a3c33088503544046599d7755aac4f99b21bf0748557e80fe",
+      "split": "val",
+      "input_sha256": "567b30ae8374959e952121edd09cff192443bb7d9e2661e04b0593ccdd8a5fe5"
+    },
+    {
+      "id": "set_000753",
+      "file": "set_000753.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "2dc4de49a14884bcd9051d0c8c0004e91ea440696e406d73f4b4748ea94e5d4b",
+      "split": "dev",
+      "input_sha256": "6e1c29af1aef0c0508c74f022db63f4eb1af31bdbbfeb693f790e41cd5cddbac"
+    },
+    {
+      "id": "set_000761",
+      "file": "set_000761.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000761",
+      "split": "external_nonlocked",
+      "input_sha256": "58f2ada4e5a737fc136e7dd90c2957f94dbf495536b51a4e592216f22c948c36"
+    },
+    {
+      "id": "set_000769",
+      "file": "set_000769.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000769",
+      "split": "external_nonlocked",
+      "input_sha256": "01e98bd268a5860bdb8695215d695230cb656241d437c7f6773e2c8a7da98503"
+    },
+    {
+      "id": "set_000773",
+      "file": "set_000773.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000773",
+      "split": "external_nonlocked",
+      "input_sha256": "1d4c80e9c39aa514d6054bc3f5edba485dbaa4a48c06bfe5302c1c4e782f6297"
+    },
+    {
+      "id": "set_000774",
+      "file": "set_000774.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000774",
+      "split": "external_nonlocked",
+      "input_sha256": "1557bba29df8eb9da58104d052d34060c434fa65e36606aabbb2175683ad2d31"
+    },
+    {
+      "id": "set_000800",
+      "file": "set_000800.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000800",
+      "split": "external_nonlocked",
+      "input_sha256": "b85295957ce4bc284935faf65e60f903c87b5582ac50d7517f933651665f2e8c"
+    },
+    {
+      "id": "set_000803",
+      "file": "set_000803.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000803",
+      "split": "external_nonlocked",
+      "input_sha256": "0f6944d556a240aaabc1a92016f3b349d4c236223075ee4a6fccaf1316130d6d"
+    },
+    {
+      "id": "set_000817",
+      "file": "set_000817.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000817",
+      "split": "external_nonlocked",
+      "input_sha256": "369fd9e7750ba66d68976e89eb2d6e9b5475d7bc4b93dc0d27eed6646112a66c"
+    },
+    {
+      "id": "set_000826",
+      "file": "set_000826.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000826",
+      "split": "external_nonlocked",
+      "input_sha256": "93bb7b1be7df0bcf3a4d722503fba748673a8ed454f0bf42ed6c031698f415a8"
+    },
+    {
+      "id": "set_000831",
+      "file": "set_000831.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "9ea88e8810160bb1c36f71c1ca5d5ec9549ac92d655c7b04391f5147fdb77cc8",
+      "split": "val",
+      "input_sha256": "e0de56c1a000836e72f54c349269f36c865de4733e03ba9f76b501e3e47c6f68"
+    },
+    {
+      "id": "set_000833",
+      "file": "set_000833.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000833",
+      "split": "external_nonlocked",
+      "input_sha256": "1012316e712a9825199eff4a93c8a47b4430ad904c836e768b439bf1df1550ed"
+    },
+    {
+      "id": "set_000837",
+      "file": "set_000837.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000837",
+      "split": "external_nonlocked",
+      "input_sha256": "c8198a96d916d184eefe3532b97cd46c9b63bf3df9a4d580658c8a0e22f776cd"
+    },
+    {
+      "id": "set_000840",
+      "file": "set_000840.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000840",
+      "split": "external_nonlocked",
+      "input_sha256": "cd89cdbc0719fc9943e78c1ff06857f19a5bbf63c63ab9ce0279e633d880fd76"
+    },
+    {
+      "id": "set_000847",
+      "file": "set_000847.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000847",
+      "split": "external_nonlocked",
+      "input_sha256": "1fb43f8850ff9a6959ea13e8f8fb2e42925ff89fa2f84449f4fad2d321fe8ac6"
+    },
+    {
+      "id": "set_000854",
+      "file": "set_000854.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000854",
+      "split": "external_nonlocked",
+      "input_sha256": "720697cb02e9814b62861e032057ee1ddadc65f7115bfa7f83f8400971ebb207"
+    },
+    {
+      "id": "set_000862",
+      "file": "set_000862.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000862",
+      "split": "external_nonlocked",
+      "input_sha256": "8de14fcd4971a2ef0bbf8c906c8a59ece4e0e1cec3640e83a9d1dd74aa22db7d"
+    },
+    {
+      "id": "set_000871",
+      "file": "set_000871.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "8b40c515fab4fe7cd211c166d95e6fdf7d4b2581e2f5f682470fd7ce39feb076",
+      "split": "dev",
+      "input_sha256": "89fb34dfda794106330ab8703d058670c654529a61b37bb17eef49463e184c77"
+    },
+    {
+      "id": "set_000885",
+      "file": "set_000885.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000885",
+      "split": "external_nonlocked",
+      "input_sha256": "11ed275148c24028205b38788eeef86b659d6f7400f5d46ce648560226f2bc2e"
+    },
+    {
+      "id": "set_000896",
+      "file": "set_000896.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000896",
+      "split": "external_nonlocked",
+      "input_sha256": "e1ffd46f256f175e45d9fd4b0946aaab9b7bc8222ac5e9a9471b3031ba1ad1e5"
+    },
+    {
+      "id": "set_000897",
+      "file": "set_000897.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000897",
+      "split": "external_nonlocked",
+      "input_sha256": "c7b866cc066bee8cca372f0b691195afba8fb0a5236f35250826aa2b5c3d4a81"
+    },
+    {
+      "id": "set_000942",
+      "file": "set_000942.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000942",
+      "split": "external_nonlocked",
+      "input_sha256": "3dd24fb2400ee8d242db8d868e65df8a0440dbc4f89126dc9ad248d42e85b8c4"
+    },
+    {
+      "id": "set_000957",
+      "file": "set_000957.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000957",
+      "split": "external_nonlocked",
+      "input_sha256": "71d342f1672da9bfe22d68027e06748a460fb1c5e7aed5f30bf51be4118de4ec"
+    },
+    {
+      "id": "set_000964",
+      "file": "set_000964.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000964",
+      "split": "external_nonlocked",
+      "input_sha256": "e4652552f4e285c350f0751993e7080d8a95cbcb9e488c4f5b594992e018e24a"
+    },
+    {
+      "id": "set_000970",
+      "file": "set_000970.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000970",
+      "split": "external_nonlocked",
+      "input_sha256": "be59ff4a4bc6b35acd5cd821692f61913aee2baa744a042fdaee9ca60591a9dc"
+    },
+    {
+      "id": "set_000972",
+      "file": "set_000972.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000972",
+      "split": "external_nonlocked",
+      "input_sha256": "b6db41b1c3dddad7d6f085556ceb5fb425dc118e8955921901b8a2c5ed03e7e2"
+    },
+    {
+      "id": "set_000973",
+      "file": "set_000973.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000973",
+      "split": "external_nonlocked",
+      "input_sha256": "186f25fbce4314c53fbe0dd731266f651a59c5f853fa2d3d48f2ac47b5cd4f1c"
+    },
+    {
+      "id": "set_000980",
+      "file": "set_000980.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000980",
+      "split": "external_nonlocked",
+      "input_sha256": "e481638eac45dd20fc95218e0f9f1600bb0c616983bc8e06c8423134efaa202a"
+    },
+    {
+      "id": "set_000981",
+      "file": "set_000981.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000981",
+      "split": "external_nonlocked",
+      "input_sha256": "411a8cb8e9d212de6e4edf3bb33e88bb669f8585a717c5724e2c9ab9ea4e8ae6"
+    },
+    {
+      "id": "set_000992",
+      "file": "set_000992.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "set_000992",
+      "split": "external_nonlocked",
+      "input_sha256": "5b2c951c8adbc025075f9b90dd4eda4387df5387f7e1251c932d015e6ca21c07"
+    }
+  ],
+  "seed": 42,
+  "budget_seconds": 120,
+  "cpus": 3,
+  "methods": [
+    "next"
+  ],
+  "repositories": [
+    "lenamkhanhh/geo-sweeps",
+    "wibulord2k7/geo-sweeps",
+    "KenGieth/geo-sweeps"
+  ],
+  "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+  "data_dir": "large_data/holdout",
+  "candidate_locked_reference_reused": false,
+  "default_rerun": false,
+  "dev40_overlap": [
+    "set_000056",
+    "set_000204",
+    "set_000673",
+    "set_000753",
+    "set_000871"
+  ]
+}

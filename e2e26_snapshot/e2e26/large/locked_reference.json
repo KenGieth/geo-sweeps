@@ -1,0 +1,90 @@
+{
+  "cohort": "locked_reference",
+  "cases": [
+    {
+      "id": "set_000150",
+      "file": "set_000150.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "f35cc783651fce885eafd89377180ca29e10b2073e2636d6ea79df640780d6a5",
+      "split": "test_locked",
+      "input_sha256": "b1e170c54152dfb2ca0ffd1b2d26999d92c231399756a17c422f81c7fcf4636a",
+      "canonical_input_sha256": "367931e11fe09ed0e4fce02bc5a7b3efc5fd2c9131fe1e673e6901dec5ffa563"
+    },
+    {
+      "id": "set_000175",
+      "file": "set_000175.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "214b5354672685fbdfa4706de4a41273fce5410df0579ebb0d2d0bb8c1cc1555",
+      "split": "test_locked",
+      "input_sha256": "fd305a55fbdf3823e216286613b6723478006d3a69865fc616d3327dc8286160",
+      "canonical_input_sha256": "0b721a87119ec023ff15548556fd10414fa271de2bf373616a53e67ddc4da1bd"
+    },
+    {
+      "id": "set_000300",
+      "file": "set_000300.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "58aae58ddd0695856952e59cc0e0cb9a90a120a58acbad971882335d379d18d4",
+      "split": "test_locked",
+      "input_sha256": "cf27fb36858438cc654491d0164f939e9608c3d882214c2e976415f2ce18d166",
+      "canonical_input_sha256": "5b47c3d3a13c70c26ebded24bfd6f94ca3fd0897ea565b655944a773fce4e13c"
+    },
+    {
+      "id": "set_000550",
+      "file": "set_000550.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "4746f59f2fb68fae6b56de37b753a65f296d106878229af72903caff8c7158d4",
+      "split": "test_locked",
+      "input_sha256": "901398598b977e83a24c44b6a1cb368a1a713e37d1838fb2c744a6de07009950",
+      "canonical_input_sha256": "751db75dbdaa1099666b8e6ca1f7fef25142030bc7e990a8468368cf701c7aa0"
+    },
+    {
+      "id": "set_000625",
+      "file": "set_000625.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "97f7f6ea5ffa1f1cbacaed676c9b9bae5383ef459128086b030b1a94d27b4396",
+      "split": "test_locked",
+      "input_sha256": "96750ecbfc49723833becb3420fe5aecc9f01fb6e771af5def8e434aa26eebe4",
+      "canonical_input_sha256": "4285f912b2f3a3d3748479233c51cb9b93731aa834feaafb39c886f0bf2dcc95"
+    },
+    {
+      "id": "set_000900",
+      "file": "set_000900.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "f2bfd47a0c69f377b6dc4624efed57156da5207a58efb25dbd3110deb7f9df40",
+      "split": "test_locked",
+      "input_sha256": "172783c881f2a71ac7c8152afde33d019854616122047ddf89da16d8d2a955e0",
+      "canonical_input_sha256": "76553f3381ebb4c9aa38222a320001c4dab2828c5a1079bb4156a3a4952a17e3"
+    },
+    {
+      "id": "set_000975",
+      "file": "set_000975.json",
+      "source": "BTC",
+      "group": "BTC",
+      "family": "3c1f8e3d10f842623111ffc7b4f3ba405abb6ff93a1c87c9b2f6bc858a80e7b5",
+      "split": "test_locked",
+      "input_sha256": "fe7b153a014405166b1269885ec9f8aad795af1fb02b6fa18cfcdcbd3217acf7",
+      "canonical_input_sha256": "c72dbb831897d4f9d50030400c8384d77620192c8bdc122f0268d6eab783f630"
+    }
+  ],
+  "seed": 42,
+  "budget_seconds": 120,
+  "cpus": 3,
+  "methods": [
+    "minh:3"
+  ],
+  "repositories": [
+    "lenamkhanhh/geo-sweeps",
+    "wibulord2k7/geo-sweeps",
+    "KenGieth/geo-sweeps"
+  ],
+  "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
+  "data_dir": "large_data/locked",
+  "candidate_locked_reference_reused": true,
+  "default_rerun": false
+}
