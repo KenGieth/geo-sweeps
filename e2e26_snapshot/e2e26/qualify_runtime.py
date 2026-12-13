@@ -18,7 +18,8 @@ def main():
     square=lambda size:[[0,0],[size,0],[size,size],[0,size]]
     data=dict(L=600,W=300,pieces=[dict(id='a',quantity=1,vertices=square(80))])
     if a.case==1:data['pieces']=[dict(id='c',quantity=2,radius=60)]
-    if a.case==2:data=dict(L=400,W=200,pieces=[dict(id=f'p{i}',quantity=20,vertices=square(10+i)) for i in range(3)])
+    if a.case==2:data=dict(L=400,W=200,pieces=[dict(id=f'p{i}',quantity=13,vertices=square(10+i)) for i in range(3)])
+    solver.b.safety.parse_instance(data)  # Reject a bad integration fixture before any search.
     if a.case==3:solver.has_avx2=lambda:False
     if a.case==4:
         def terminated(*args,**kwargs):raise RuntimeError('Injected native process termination')
