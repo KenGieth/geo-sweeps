@@ -1,2 +1,3 @@
 .coverage
+__pycache__/
 budget31v2/native/sparrow_reference
