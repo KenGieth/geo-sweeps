@@ -1,0 +1,98 @@
+name: minh
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: 'JSON list of shard ids to run here'
+        default: '[0,1,2,3,4,5,6,7,8,9,10,11,12,13]'
+      nshards:
+        default: '40'
+      profiles:
+        default: 'gap102+hybrid,sblocks:0.9:96:0.002,minh:3'
+      plan:
+        default: 'PLAN_MINH40.json'
+
+permissions:
+  contents: read
+
+env:
+  MINH_REPO: minhkoytech/it-hackathon-2026-nesting
+  MINH_REF: eceb083bc320055a578426441c0198373790b264
+  SPARROW_REF: 6186a79
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.MINH_REPO }}
+          ref: ${{ env.MINH_REF }}
+          path: minh
+      - name: Build patched sparrow (plain + SIMD)
+        run: |
+          git clone -q https://github.com/JeroenGar/sparrow.git sp
+          cd sp
+          git checkout -q $SPARROW_REF
+          git apply ../minh/patches/sparrow-target-width.patch
+          cargo build -q --release --features only_final_svg
+          RUSTC_BOOTSTRAP=1 RUSTFLAGS="-C target-cpu=x86-64-v3" CARGO_TARGET_DIR=target-v3 \
+            cargo build -q --release --features only_final_svg,simd
+          mkdir -p ../bins/target/release ../bins/target-v3/release
+          cp target/release/sparrow ../bins/target/release/sparrow.exe
+          cp target-v3/release/sparrow ../bins/target-v3/release/sparrow.exe
+          ../bins/target-v3/release/sparrow.exe --help | grep -E -- '--(tune|windows)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minh-sparrow
+          path: bins
+
+  bench:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: miqua2308/ITHackathon
+          ref: 74dc598ba24ae50e4b483cc6d452a932927db66c
+          path: dataset
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.MINH_REPO }}
+          ref: ${{ env.MINH_REF }}
+          path: minh
+      - uses: actions/download-artifact@v4
+        with:
+          name: minh-sparrow
+          path: minh/engines/sparrow
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install
+        run: |
+          python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 scipy
+          chmod +x lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target \
+            minh/engines/sparrow/target/release/sparrow.exe minh/engines/sparrow/target-v3/release/sparrow.exe
+          grep -c avx2 /proc/cpuinfo | head -1
+      - name: Run
+        env:
+          MINH_DIR: ${{ github.workspace }}/minh
+        run: |
+          python -u lib/m_run/gha_bench.py --plan ${{ inputs.plan }} --data dataset/train \
+            --shard ${{ matrix.shard }} --shards ${{ inputs.nshards }} --profiles "${{ inputs.profiles }}" \
+            --out rows_minh_${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minh-${{ github.run_id }}-${{ matrix.shard }}
+          path: rows_minh_${{ matrix.shard }}.jsonl
+          if-no-files-found: warn
