@@ -17,7 +17,7 @@ def solve(data,budget=120,seed=42,workdir=None,cut=55,gap=None,periodic=False):
     if cut not in (55,65):raise ValueError('Only preregistered cutoffs55/65 allowed')
     start=time.perf_counter();deadline=start+min(105.,budget-1)
     cutoff=start+min(float(cut),min(105.,budget-1)-39.)
-    old_make,old_run=b.make_block,b.run_minimise
+    old_make,old_run,old_solve=b.make_block,b.run_minimise,b.solve
     events=[];found=[False];aborted=[None]
     def abort(reason):
         aborted[0]=time.perf_counter()-start
@@ -42,10 +42,14 @@ def solve(data,budget=120,seed=42,workdir=None,cut=55,gap=None,periodic=False):
         if kept:found[0]=True
         elif not found[0] and cutoff-time.perf_counter()<4.5:abort('Cold slice expired without certified block')
         return value if kept else None
+    def guarded_engine(*args,**kwargs):
+        result=old_solve(*args,**kwargs)
+        if not found[0]:abort('Cold branch ended without a certified block')
+        return result
     try:
-        b.make_block=make;b.run_minimise=run
+        b.make_block=make;b.run_minimise=run;b.solve=guarded_engine
         output,meta=base.solve(data,budget,seed,workdir,engine='control90')
-    finally:b.make_block=old_make;b.run_minimise=old_run
+    finally:b.make_block=old_make;b.run_minimise=old_run;b.solve=old_solve
     fallback=meta.get('fallback_meta') or {}
     requested=fallback.get('requested_budget_seconds',0.)
     meta.update(block_abort_s=aborted[0],fallback_seconds=requested,
