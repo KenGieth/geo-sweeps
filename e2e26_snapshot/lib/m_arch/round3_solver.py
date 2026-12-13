@@ -49,8 +49,8 @@ def supervise(process,deadline,clock=time.perf_counter,sleep=time.sleep,stop=sto
         remaining=deadline-clock()
         if remaining<=0:cut=True;break
         sleep(min(.05,remaining))
-    cleanup=stop(process)
-    return dict(cut=cut,returncode=process.returncode,**cleanup)
+    stop_started=clock();cleanup=stop(process)
+    return dict(cut=cut,returncode=process.returncode,stop_started_at=stop_started,cleanup_seconds=clock()-stop_started,**cleanup)
 
 
 def engine(data,budget,seed,folder,resume=None):
@@ -127,7 +127,7 @@ def solve(data,budget=120,seed=42,workdir=None,branch_fn=None,clock=time.perf_co
     inp=folder/'instance.json';atomic(inp,data)
     estimate=math.floor(data['L']*data['W']/b.core.kit_area(data))
     snapshot,info=branch_fn(inp,folder/'blocks',TOTAL,seed,start+CUT)
-    meta=dict(block_abort_s=clock()-start if info['cut'] else None,abort_stage=info['stage'] if info['cut'] else None,
+    meta=dict(block_abort_s=info.get('stop_started_at',clock())-start if info['cut'] else None,abort_stage=info['stage'] if info['cut'] else None,
         fallback_seconds=0.,fallback_used=False,chosen=None,engine_status=info,default_promoted=False,
         default_estimate=estimate,default_estimate_kind='existing_default_area_upper_bound',
         construction_gap_engine=GAP,paid_default_profile='original_gap102',internal_budget=TOTAL)
