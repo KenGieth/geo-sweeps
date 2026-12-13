@@ -1,0 +1,58 @@
+"""Three frozen methods paired within every case/seed on one three-CPU runner."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import sys
+import psutil
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'lib/m_check'))
+from checker import check_files,parse_instance
+from benchmark_fair import run_process,scored_verdict
+import hashlib
+
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--case',type=int,required=True);p.add_argument('--seed-index',type=int,required=True)
+    a=p.parse_args();protocol=ROOT/'budget31v2'
+    plan=json.loads((protocol/'PLAN.json').read_text())
+    for name,expected in json.loads((protocol/'SOURCES.json').read_text()).items():
+        if sha(ROOT/name)!=expected:raise ValueError('Source drift: '+name)
+    case=plan['cases'][a.case];seed=plan['seeds'][a.seed_index]
+    assert case['split']=='dev'
+    inp=ROOT/'budget31_data'/case['file'];assert sha(inp)==case['input_sha256']
+    cpus=sorted(psutil.Process().cpu_affinity())[:3]
+    if len(cpus)!=3:raise RuntimeError('Three CPUs required')
+    os.environ.update(PS_NATIVE_EXE=str(ROOT/'lib/m_warm/bin/rebuilt_irregular'),
+        SBLOCK_SHRINK='0.002',SPARROW_GROW_EXE=str(ROOT/'budget31v2/native/sparrow_deadline'))
+    methods=plan['methods'];shift=(a.case+a.seed_index)%len(methods)
+    rows=[];out=ROOT/'budget31_out';out.mkdir()
+    for method in methods[shift:]+methods[:shift]:
+        folder=out/f'{case["id"]}_{seed}_{method}';folder.mkdir();output=folder/'output.json'
+        if method=='control90':
+            cmd=[sys.executable,str(ROOT/'lib/m_arch/sblocks.py'),'--block-share','0.9','--max-block-pieces','96']
+        else:
+            script='sblocks_budget.py' if method=='prior525' else 'sblocks_budget_v2.py'
+            cmd=[sys.executable,str(ROOT/'lib/m_arch'/script)]
+        cmd+=['--input',str(inp),'--output',str(output),'--budget','105','--seed',str(seed)]
+        execution=run_process(cmd,120,cpus,folder/'process.log')
+        verdict=check_files(inp,output)
+        score=scored_verdict(parse_instance(json.loads(inp.read_text())),verdict,execution)
+        metric=output.with_suffix('.metrics.json');meta=json.loads(metric.read_text()) if metric.exists() else {}
+        row=dict(case_id=case['id'],family=case['family'],source=case['source'],group=case['group'],split='dev',
+            method=method,seed=seed,**score,execution=execution,checker_errors=verdict['errors'],
+            margin=meta.get('margin'),grow=meta.get('log',{}).get('grow',[]),log=meta.get('log'),
+            solver_source=meta.get('source'),solver_error=meta.get('error'),
+            input_sha256=case['input_sha256'],budget_seconds=120,internal_seconds=105,cpus=cpus,
+            platform=platform.platform(),hostname=platform.node(),repository=os.environ.get('GITHUB_REPOSITORY'),
+            run_id=os.environ.get('GITHUB_RUN_ID'),plan_sha256=sha(protocol/'PLAN.json'),source_manifest_sha256=sha(protocol/'SOURCES.json'))
+        rows.append(row);(folder/'row.json').write_text(json.dumps(row,indent=2))
+        print(json.dumps({k:row[k] for k in ['case_id','method','seed','n','accepted','solver_error']}),flush=True)
+    (out/'rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
+    manifest={path.relative_to(out).as_posix():sha(path) for path in out.rglob('*') if path.is_file()}
+    (out/'manifest.json').write_text(json.dumps(manifest,indent=2))
+    (out/'DONE.json').write_text(json.dumps(dict(rows=len(rows),manifest_sha256=sha(out/'manifest.json'))))
+
+if __name__=='__main__':main()
