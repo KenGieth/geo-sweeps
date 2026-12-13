@@ -196,7 +196,10 @@ def solve(data, budget=105, seed=42, workdir=None, block_share=0.5, max_pieces=6
         remaining = deadline-time.perf_counter()
         res, info = sw.run_cli(sdoc, folder/f'grow_{len(grow)}', int(remaining), seed+100+len(grow), float(data['L']), 3, SHRINK)
         res = st.unnest(res)
-        ev = dict(target=target, start_width=round(width0, 1), seconds=round(info['cli_seconds'], 1), rc=str(info['returncode']),
+        logf = folder/f'grow_{len(grow)}'/'output'/'log.txt'
+        loglines = logf.read_text(errors='replace').splitlines() if logf.exists() else []
+        warn = [l[:160] for l in loglines if 'WARN' in l or 'ERROR' in l or 'warm' in l.lower() or 'initial' in l.lower()][:4]
+        ev = dict(target=target, start_width=round(width0, 1), seconds=round(info['cli_seconds'], 1), rc=str(info['returncode']), log=warn,
                   end_width=round(res['solution']['strip_width'], 1) if res else None)
         if res is None or res['solution']['strip_width'] > data['L']+1e-6:
             ev['fit'] = False
