@@ -755,5 +755,6 @@
     "control90": "Unmodified original sblocks90,max96",
     "tuned_serial": "Same original serial k schedule/time allocation;confirmed6parameter setting;deadline fixes;paid remaining-budget fallback only on failure/empty/unsafe output"
   },
-  "block_metric": "Exact mm/kit reconstructed from native output; pair same case,k,seed; failed/missing pairs reported explicitly"
+  "block_metric": "Exact mm/kit reconstructed from native output; pair same case,k,seed; failed/missing pairs reported explicitly",
+  "infrastructure_revision": 1
 }

@@ -28,6 +28,9 @@ jobs:
           python -m coverage report -m --fail-under=80
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/dev40.tar.enc -out dev40.tar.gz -pass env:MVP_ARTIFACT_KEY
           tar -xzf dev40.tar.gz
+          chmod +x e2e26/tuned-native/sparrow_tuned_plain lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
+          e2e26/tuned-native/sparrow_tuned_plain --help > tuned-help.txt
+          grep -q -- '--tune-file' tuned-help.txt
           python e2e26/preflight.py
   paired:
     needs: qualification
@@ -50,7 +53,7 @@ jobs:
         run: |
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/dev40.tar.enc -out dev40.tar.gz -pass env:MVP_ARTIFACT_KEY
           tar -xzf dev40.tar.gz
-          chmod +x e2e26/native/sparrow_simd lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
+          chmod +x e2e26/tuned-native/sparrow_tuned_plain e2e26/native/sparrow_simd lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
       - name: Two methods on the same runner and CPU set
         run: python -u e2e26/worker.py --case ${{ matrix.case }} --seed-index 0
       - name: Preserve raw evidence
