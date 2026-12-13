@@ -75,3 +75,18 @@ def test_cli_hard_kill_preserves_timeout_status(tmp_path,monkeypatch):
     monkeypatch.setattr(f.subprocess,'Popen',Process)
     doc,info=f.run_cli({},tmp_path/'run',30,42,6000,3,.002)
     assert doc is None and info['returncode']=='timeout' and info['hard_killed']
+
+
+def test_fractional_warm_extent_passes_real_unchanged_checker_schema(monkeypatch):
+    f=importlib.import_module('budget31_fixes')
+    real_judge=f.b.judge;seen=[]
+    monkeypatch.setattr(f.b,'place_blocks',lambda *a,**kw:[])
+    monkeypatch.setattr(f.b.st,'warm_doc',lambda *a:{'solution':{'strip_width':6100.125}})
+    monkeypatch.setattr(f.b,'to_output',lambda *a:{'placements':[]})
+    def judge(data,out):
+        seen.append(data['L'])
+        return real_judge(data,out)
+    monkeypatch.setattr(f.b,'judge',judge)
+    data={'L':6000,'W':1500,'pieces':[{'id':'p','quantity':1,'vertices':[[0,0],[2,0],[0,2]]}]}
+    doc,log=f.prepare_grow(data,[],0)
+    assert doc is not None and log['valid'] and seen==[6102]
