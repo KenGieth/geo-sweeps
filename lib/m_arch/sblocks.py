@@ -29,7 +29,7 @@ import sparrow_tile as st  # noqa: E402
 import safety  # noqa: E402
 
 core, judge = sw.core, sw.judge
-SEP = 1.021
+SEP = float(os.environ.get('SBLOCK_SEP', '1.021'))
 SHRINK = float(os.environ.get('SBLOCK_SHRINK', '1.0'))
 GROW_EXTRA = float(os.environ.get('SBLOCK_EXTRA', '2.0'))
 sw.SEP = SEP
