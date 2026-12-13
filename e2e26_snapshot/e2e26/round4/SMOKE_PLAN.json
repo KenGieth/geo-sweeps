@@ -1,5 +1,5 @@
 {
-  "epoch": "V4_SMOKE_NATIVE_ISA",
+  "epoch": "V4_SMOKE_NATIVE_ISA_HARNESS_FIX",
   "indices": [
     5
   ],
@@ -19,5 +19,6 @@
   "policy": "Only crash/schema fixes; no quality retuning, locked or default changes.",
   "repair_of": 49158577970,
   "qemu_native_ISA": true,
-  "purpose": "Complete missing native no-AVX2 coverage; synthetic only,20s,not a quality evaluation."
+  "purpose": "Complete missing native no-AVX2 coverage; synthetic only,20s,not a quality evaluation.",
+  "harness_repair_of": 49159611827
 }
