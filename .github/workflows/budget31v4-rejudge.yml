@@ -1,0 +1,45 @@
+name: budget31v4-rejudge
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        type: string
+        required: true
+      shard:
+        type: choice
+        options: ['0','1','2']
+        default: '0'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BENCH_RUN: ${{ inputs.run_id }}
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2
+      - run: python -m coverage run --include='*/budget31v4/analyze_partition.py' -m pytest budget31v4/test_partition_analysis.py -q
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          pattern: budget31v4-*
+          path: pilot-artifacts
+      - name: Independently rejudge this repository's48outputs
+        run: |
+          python -m coverage run --append --include='*/budget31v4/analyze_partition.py' budget31v4/analyze_partition.py --artifacts pilot-artifacts --output verified --run-id "$BENCH_RUN"
+          python -m coverage report -m --fail-under=80
+          tar -czf verified.tar.gz verified/receipt.json verified/verified_rows.jsonl
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in verified.tar.gz -out verified.tar.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-${{ inputs.shard }}
+          path: verified.tar.enc
+          retention-days: 30
