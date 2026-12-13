@@ -30,9 +30,18 @@ def worker(index):
     for name in names[shift:]+names[:shift]:
         method=plan['methods'][name];work=ROOT/'round2_work'/case['id']/name;work.mkdir(parents=True)
         output=work/'output.json';folder=out/name;folder.mkdir()
-        command=[sys.executable,str(ROOT/method['script']),'--input',str(inp),'--output',str(output),
-            '--budget',str(method.get('budget',120)),'--seed','42',*method.get('args',[])]
-        execution=run_process(command,120,cpus,work/'process.log')
+        previous_pythonpath=os.environ.get('PYTHONPATH')
+        if method.get('kind')=='minh_blackbox':
+            assert plan['cohort']=='reference' and method['source_commit']=='eceb083bc320055a578426441c0198373790b264'
+            os.environ['PYTHONPATH']=os.environ['MINH_DIR']
+            command=[sys.executable,'-m','nest.solve_sparrow',str(inp),'-o',str(output),'--time','110','--threads','3']
+        else:
+            command=[sys.executable,str(ROOT/method['script']),'--input',str(inp),'--output',str(output),
+                '--budget',str(method.get('budget',120)),'--seed','42',*method.get('args',[])]
+        try:execution=run_process(command,120,cpus,work/'process.log')
+        finally:
+            if previous_pythonpath is None:os.environ.pop('PYTHONPATH',None)
+            else:os.environ['PYTHONPATH']=previous_pythonpath
         for file in [output,output.with_suffix('.metrics.json'),work/'process.log']:
             if file.exists():shutil.copyfile(file,folder/file.name)
         metric=folder/'output.metrics.json'
