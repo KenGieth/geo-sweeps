@@ -64,7 +64,7 @@ def isa_shadow(out):
             "/usr/bin/qemu-x86_64 -cpu Nehalem "+shlex.quote(str(actual))+" \"$@\" 2>> "+shlex.quote(str(stderr))+"\n"+
             "qa_code=$?\nprintf 'EXIT %s %s %s\\n' "+shlex.quote(name)+" \"$$\" \"$qa_code\" >> "+shlex.quote(str(audit))+"\nexit \"$qa_code\"\n")
         target.write_text(program);target.chmod(0o755);actual.chmod(0o755);wrapped.append(name)
-    for name in ['lib/m_warm/bin/rebuilt_irregular','budget31v2/native/sparrow_deadline']:
+    for name in ['budget31v2/native/sparrow_deadline']:
         completed=subprocess.run([str(root/name),'--help'],capture_output=True,text=True,timeout=8)
         probes.append(dict(binary=name,returncode=completed.returncode,help_stdout_sha256=hashlib.sha256(completed.stdout.encode()).hexdigest()))
     return root,dict(cpu_model='Nehalem',AVX=False,AVX2=False,method='qemu-user native subprocess emulation',
@@ -106,10 +106,31 @@ def worker(index):
     process_ok=execution['status']=='OK' or (case.get('kill_launcher_at115') and execution['status']=='TIMEOUT')
     early_ok=bool(seen and seen[0]['valid'] and seen[0]['margin_ok'] and seen[0]['first_seen_s']<10)
     if isa:
+        # Original 20s short-budget solver intentionally skips expensive blocks
+        # (budget-14s divided among4blocks <4s), so explicitly exercise both
+        # native search engines within the remaining same-input20s allowance.
+        import round4_solver as research
+        research.b.sw.EXE=shadow/'budget31v2/native/sparrow_deadline'
+        research.base.default.warm.native.EXE=shadow/'lib/m_warm/bin/rebuilt_irregular'
+        checks={}
+        for name in ['packingsolver','sparrow']:
+            try:
+                if name=='packingsolver':
+                    native=research.base.default.warm.native
+                    with research.b.safety.construction_gap(1.021,native,native.core):
+                        candidate=research.base.default.warm.invoke(case['data'],1,2,42,out/'isa_ps','release')['output']
+                else:
+                    doc=research.b.run_minimise(research.b.sw.instance_doc(case['data'],1),out/'isa_sparrow',5,42,workers=2)
+                    candidate=research.b.to_output(case['data'],doc) if doc else dict(placements=[])
+                path=out/('isa_'+name+'_output.json');path.write_text(json.dumps(candidate,allow_nan=False))
+                v=check_files(inp,path);a=margin_audit(case['data'],json.loads(path.read_text()))
+                checks[name]=dict(valid=v['valid'],n=v['n'],margin_ok=a['margin_ok'],passed=v['valid'] and v['n']>=1 and a['margin_ok'])
+            except Exception as error:checks[name]=dict(passed=False,error=str(error))
+        isa['native_packing_checks']=checks;isa['same_input_execution_seconds']=time.perf_counter()-start
         events=(out/'qemu-invocations.log').read_text();errors=(out/'qemu-stderr.log').read_text()
         isa['invocation_starts']=events.count('START ');isa['pipeline_native_invocations']=isa['invocation_starts']-len(isa['startup_probes'])
         isa['no_illegal_instruction']=not any(x in errors.lower() for x in ['illegal instruction','signal 4','uncaught target signal']) and not any(line.split()[-1]=='132' for line in events.splitlines() if line.startswith('EXIT '))
-        isa['passed']=all(p['returncode']==0 for p in isa['startup_probes']) and isa['pipeline_native_invocations']>0 and isa['no_illegal_instruction']
+        isa['passed']=all(p['returncode']==0 for p in isa['startup_probes']) and isa['pipeline_native_invocations']>0 and isa['no_illegal_instruction'] and all(c['passed'] for c in checks.values()) and isa['same_input_execution_seconds']<=20
     passed=process_ok and verdict['valid'] and verdict['margin_ok'] and expected and (not case.get('kill_launcher_at115') or early_ok) and (isa is None or isa['passed'])
     row=dict(case_id=case['id'],edge_group=case['group'],passed=bool(passed),execution=execution,**verdict,
         early_observation=seen[0] if seen else None,input_sha256=sha(inp),output_sha256=sha(output) if output.exists() else None,
@@ -138,9 +159,18 @@ def verify():
         if row.get('native_ISA_emulation'):
             isa=row['native_ISA_emulation'];assert json.loads((folder/'cpuid.json').read_text())==isa['cpuid']==dict(AVX=0,AVX2=0)
             events=(folder/'qemu-invocations.log').read_text();errors=(folder/'qemu-stderr.log').read_text().lower()
-            assert events.count('START ')-len(isa['startup_probes'])==isa['pipeline_native_invocations']>0
-            assert isa['passed'] and all(p['returncode']==0 for p in isa['startup_probes'])
-            assert not any(x in errors for x in ['illegal instruction','signal 4','uncaught target signal'])
+            assert events.count('START ')-len(isa['startup_probes'])==isa['pipeline_native_invocations']
+            for name,check in isa['native_packing_checks'].items():
+                path=folder/('isa_'+name+'_output.json')
+                if path.exists():
+                    v=check_files(folder/'input.json',path);a=margin_audit(case['data'],json.loads(path.read_text()))
+                    assert check['valid']==v['valid'] and check['n']==v['n'] and check['margin_ok']==a['margin_ok']
+                    assert check['passed']==(v['valid'] and v['n']>=1 and a['margin_ok'])
+                else:assert not check['passed']
+            no_illegal=not any(x in errors for x in ['illegal instruction','signal 4','uncaught target signal']) and not any(line.split()[-1]=='132' for line in events.splitlines() if line.startswith('EXIT '))
+            assert isa['no_illegal_instruction']==no_illegal
+            expected_isa=all(p['returncode']==0 for p in isa['startup_probes']) and isa['pipeline_native_invocations']>0 and no_illegal and all(c['passed'] for c in isa['native_packing_checks'].values()) and isa['same_input_execution_seconds']<=20
+            assert isa['passed']==expected_isa
         rows.append(row)
     plan=json.loads((ROOT/'e2e26/round4/SMOKE_PLAN.json').read_text())
     expected_ids={fixtures()[i]['id'] for i in plan.get('indices',range(len(fixtures())))}
