@@ -11,7 +11,7 @@
   "budget31v2/native/toolchain.txt": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
   "budget31v2/worker.py": "41b184e3325cc844e1ec6144b2d3f1c7d47e93df916c7a418ea82ec4acf75741",
   "lib/m_arch/blocks.py": "f2555cf6ef2558ee9894a09d1440d08e4e68548efafd7ac09849ce88e45b54d5",
-  "lib/m_arch/budget31_fixes.py": "f8f9ee72d0f704a8eed54ef0dfb836d2f30a372c503788d222f6665df1659cf8",
+  "lib/m_arch/budget31_fixes.py": "21a4318a5edf665296b07d3a1ae1ae91b0ad4fec3bc9edce26dbdbf0ae43fa2e",
   "lib/m_arch/safety.py": "ec61c511fefe6d4e1a56dad6475f8df9c1cee79aa0cb33f6e9cfdced1a008c29",
   "lib/m_arch/sblocks.py": "ffcabcec75b37ac12bce38f29bd6cf42e336ce4eea6895e7b59b5e76bff7707d",
   "lib/m_arch/sblocks_budget.py": "92f01cde584001f1c2db6b935fb2014de83d6daba2aa7d3702e81e9466f2e841",
