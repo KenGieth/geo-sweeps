@@ -8,8 +8,12 @@ def test_required_length_matches_integer_composition_and_requires_k4():
     m=importlib.import_module('adaptive_k4')
     blocks=[dict(k=1,length=732.),dict(k=2,length=790.2),dict(k=3,length=868.2),dict(k=4,length=1429.55)]
     r=m.required_length({'L':6000},blocks,20)
-    assert r['max_length']==pytest.approx(1199.04)
-    assert r['copies4']==5 and r['remainder_kits']==0
+    assert r['max_length']==pytest.approx(1260.6)
+    assert r['copies4']==2 and r['remainder_kits']==12
+    blocks[-1]['length']=r['max_length']
+    assert sum(block['k'] for block in m.b.compose({'L':6000},blocks))==20
+    blocks[-1]['length']+=.1
+    assert sum(block['k'] for block in m.b.compose({'L':6000},blocks))==19
     assert m.required_length({'L':6000},blocks,3) is None
 
 
