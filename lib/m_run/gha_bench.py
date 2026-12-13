@@ -87,7 +87,13 @@ def run_profiles(a, plan, cases, cpus, out):
             target = Path(a.work)/case['id']/prof.replace('+', '_').replace(':', '_')
             target.mkdir(parents=True, exist_ok=True)
             output = target/'output.json'
-            if prof.startswith('blocks:'):
+            if prof.startswith('sblocks:'):
+                parts = prof.split(':')
+                cmd = [sys.executable, str(RES/'m_arch'/'sblocks.py'), '--input', str(path), '--output', str(output),
+                       '--budget', '105', '--seed', str(plan['seed']), '--block-share', parts[1]]
+                if len(parts) > 2:
+                    cmd += ['--max-block-pieces', parts[2]]
+            elif prof.startswith('blocks:'):
                 parts = prof.split(':')
                 brot, bsec = parts[1], parts[2]
                 cmd = [sys.executable, str(RES/'m_arch'/'blocks.py'), '--input', str(path), '--output', str(output),
@@ -108,7 +114,7 @@ def run_profiles(a, plan, cases, cpus, out):
             mpath = output.with_suffix('.metrics.json')
             if mpath.exists():
                 m = json.loads(mpath.read_text())
-                row['source'] = (m.get('chosen') or {}).get('source'); row['blocks'] = m.get('blocks')
+                row['source'] = (m.get('chosen') or {}).get('source') or m.get('source'); row['blocks'] = m.get('blocks') or m.get('log')
                 row['min_gap'] = (m.get('margin') or {}).get('minimum_gap_lower_bound_mm'); row['jitter'] = bool(m.get('jitter')); row['margin_fallback'] = bool(m.get('margin_fallback_used'))
             with out.open('a', encoding='utf8') as f:
                 f.write(json.dumps(row)+'\n')

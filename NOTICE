@@ -1,1 +1,2 @@
 Native binary built from fontanf/packingsolver commit b8653b9db56aaf2193118f9ca7dedf0b52f0399c (MIT, see LICENSE-packingsolver).
+lib/m_rot/bin/sparrow_target: JeroenGar/sparrow commit 6186a79 (MIT) with a small patch (sparrow_target.patch), linked with jagua-rs (MPL-2.0).
