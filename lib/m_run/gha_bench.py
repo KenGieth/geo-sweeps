@@ -87,7 +87,13 @@ def run_profiles(a, plan, cases, cpus, out):
             target = Path(a.work)/case['id']/prof.replace('+', '_').replace(':', '_')
             target.mkdir(parents=True, exist_ok=True)
             output = target/'output.json'
-            if prof.startswith('sblocks:'):
+            if prof.startswith('minh:'):
+                # third-party reference solver, cloned at run time (not vendored); same CPUs and checker as ours
+                minh = os.environ['MINH_DIR']
+                os.environ['PYTHONPATH'] = minh
+                cmd = [sys.executable, '-m', 'nest.solve_sparrow', str(path), '-o', str(output),
+                       '--time', '110', '--threads', prof.split(':')[1]]
+            elif prof.startswith('sblocks:'):
                 parts = prof.split(':')
                 cmd = [sys.executable, str(RES/'m_arch'/'sblocks.py'), '--input', str(path), '--output', str(output),
                        '--budget', '105', '--seed', str(plan['seed']), '--block-share', parts[1]]
