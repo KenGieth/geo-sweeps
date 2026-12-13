@@ -93,10 +93,11 @@ def run_profiles(a, plan, cases, cpus, out):
                        '--budget', '105', '--seed', str(plan['seed']), '--block-share', parts[1]]
                 if len(parts) > 2:
                     cmd += ['--max-block-pieces', parts[2]]
-                if len(parts) > 3:
-                    os.environ['SBLOCK_SHRINK'] = parts[3]
-                else:
-                    os.environ.pop('SBLOCK_SHRINK', None)
+                for idx, key in ((3, 'SBLOCK_SHRINK'), (4, 'SBLOCK_SEP')):
+                    if len(parts) > idx:
+                        os.environ[key] = parts[idx]
+                    else:
+                        os.environ.pop(key, None)
             elif prof.startswith('blocks:'):
                 parts = prof.split(':')
                 brot, bsec = parts[1], parts[2]
