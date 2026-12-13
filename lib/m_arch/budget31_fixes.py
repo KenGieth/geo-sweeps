@@ -1,5 +1,6 @@
 """Own deadline and active-composition fixes; shared reference adapters unchanged."""
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -30,7 +31,7 @@ def prepare_grow(data,seq,target):
     items=b.place_blocks(data,seq,0.,extra=b.GROW_EXTRA)
     doc=b.st.warm_doc(data,items,target)
     width=doc['solution']['strip_width']
-    wide=dict(data,L=max(float(data['L']),width+1.))
+    wide=dict(data,L=math.ceil(max(float(data['L']),width+1.)))
     out=b.to_output(wide,doc)
     verdict=b.judge(wide,out)
     margin=b.safety.margin_audit(wide,out) if verdict['valid'] else {'margin_ok':False}

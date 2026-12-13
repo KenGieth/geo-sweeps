@@ -1,5 +1,6 @@
 """Remote read-only geometry audit of the two historical warm starts and replays."""
 import json
+import math
 from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
@@ -29,7 +30,7 @@ for seed in [42,314159]:
         if doc is None:
             rows.append(dict(seed=seed,mode=name,invalid_warm=True));continue
         width=b.sw.extents(data,doc)
-        wide=dict(data,L=max(data['L'],width+1))
+    wide=dict(data,L=math.ceil(max(data['L'],width+1)))
         out=b.to_output(wide,doc);verdict=b.judge(wide,out);audit=b.safety.margin_audit(wide,out)
         row=dict(seed=seed,mode=name,width=width,checker_valid=verdict['valid'],n=verdict['n'],
             errors=verdict['errors'][:5],margin=audit)
