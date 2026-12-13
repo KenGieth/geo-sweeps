@@ -1,0 +1,6 @@
+{
+  "script": "lib/m_arch/e2e_solver.py",
+  "budget": 120,
+  "args": [],
+  "gap": null
+}
