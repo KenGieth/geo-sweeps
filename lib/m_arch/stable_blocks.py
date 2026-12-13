@@ -13,14 +13,14 @@ import time
 import sblocks as b
 
 
-def run_minimise(doc,folder,seconds,seed,workers=3):
+def run_minimise(doc,folder,seconds,seed,workers=3,executable=None):
     if not math.isfinite(seconds) or seconds<4:raise ValueError('Block slice must be at least four seconds')
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=False)
     (folder/'input.json').write_text(json.dumps(doc),encoding='utf8')
     # Same -e/-c split and seeds as the original block runner.
     explore=max(1,int(seconds*.8)-1)
     compress=max(1,int(seconds)-explore-1)
-    exe=os.environ.get('SPARROW_BLOCK_EXE',str(b.sw.EXE))
+    exe=str(executable or os.environ.get('SPARROW_BLOCK_EXE',str(b.sw.EXE)))
     env={k:v for k,v in os.environ.items() if not k.startswith('SPARROW_')}
     cmd=[exe,'-i','input.json','-e',str(explore),'-c',str(compress),'-s',str(seed),'--workers',str(workers)]
     started=time.perf_counter();sent=False;killed=False
@@ -41,9 +41,9 @@ def run_minimise(doc,folder,seconds,seed,workers=3):
         stop_signal_sent=sent,hard_killed=killed,output_exists=out.exists(),error=error)
 
 
-def make_block(data,k,seconds,seed,folder,attempts=None):
+def make_block(data,k,seconds,seed,folder,attempts=None,workers=3,executable=None):
     started=time.perf_counter()
-    result,info=run_minimise(b.sw.instance_doc(data,k),folder,seconds,seed)
+    result,info=run_minimise(b.sw.instance_doc(data,k),folder,seconds,seed,workers=workers,executable=executable)
     event=dict(k=k,seed=seed,folder=Path(folder).name,**info,kept=False)
     if attempts is not None:attempts.append(event)
     result=b.st.unnest(result)

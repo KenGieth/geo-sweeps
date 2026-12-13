@@ -1,0 +1,42 @@
+diff --git a/src/optimizer/explore.rs b/src/optimizer/explore.rs
+index fab6e2e..7855a67 100644
+--- a/src/optimizer/explore.rs
++++ b/src/optimizer/explore.rs
+@@ -24,6 +24,7 @@ pub fn exploration_phase(sep: &mut Separator, sol_listener: &mut impl SolutionLi
+     let start = Instant::now();
+     let initial_eval_count = sep.total_evals;
+     let width_lower_bound = super::strip_width_lower_bound(&sep.prob);
++    let target_width: Option<f32> = std::env::var("SPARROW_TARGET_WIDTH").ok().and_then(|s| s.parse::<f32>().ok());
+     let mut current_width = sep.prob.strip_width();
+     let mut best_width = current_width;
+ 
+@@ -48,7 +49,15 @@ pub fn exploration_phase(sep: &mut Separator, sol_listener: &mut impl SolutionLi
+                 sol_listener.report(ReportType::ExplFeas, &local_best.0);
+             }
+             // Shrink the strip width and clear the infeasible solution pool
+-            let next_width = current_width * (1.0 - config.shrink_step);
++            if let Some(t) = target_width {
++                if current_width <= t {
++                    info!("[EXPL] target width {:.3} reached (width: {:.3})", t, current_width);
++                    break;
++                }
++            }
++            let step = std::env::var("SPARROW_SHRINK_STEP").ok().and_then(|s| s.parse::<f32>().ok()).unwrap_or(config.shrink_step);
++            let mut next_width = current_width * (1.0 - step);
++            if let Some(t) = target_width { next_width = next_width.max(t); }
+             if next_width < width_lower_bound || next_width >= current_width {
+                 info!("[EXPL] stopping at strip width lower bound: {:.3}", width_lower_bound);
+                 break;
+diff --git a/src/optimizer/separator.rs b/src/optimizer/separator.rs
+index 5f1121a..4dabdd7 100644
+--- a/src/optimizer/separator.rs
++++ b/src/optimizer/separator.rs
+@@ -89,7 +89,7 @@ impl Separator {
+             let initial_strike_loss = self.ct.get_total_loss();
+             debug!("[SEP] [s:{n_strikes},i:{n_iter}]     init_l: {}",FMT().fmt2(initial_strike_loss));
+ 
+-            while n_iter_no_improvement < self.config.iter_no_imprv_limit {
++            while n_iter_no_improvement < self.config.iter_no_imprv_limit && !term.kill() {
+                 let (loss_before, w_loss_before) = (self.ct.get_total_loss(), self.ct.get_total_weighted_loss(),);
+                 sep_stats += self.move_items_multi();
+                 let (loss, w_loss) = (self.ct.get_total_loss(), self.ct.get_total_weighted_loss(),);

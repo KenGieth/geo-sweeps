@@ -1,0 +1,4 @@
+source=6186a79ecc33ba74a4b559b74eb68910c830e073
+features=simd
+RUSTC_BOOTSTRAP=1
+RUSTFLAGS=-C target-cpu=x86-64-v3

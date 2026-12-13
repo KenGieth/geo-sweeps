@@ -739,9 +739,9 @@
   ],
   "methods": [
     "control90",
-    "grow35"
+    "simd3"
   ],
-  "step": 1,
+  "step": 2,
   "attempt": 1,
   "repositories": [
     "lenamkhanhh/geo-sweeps",
@@ -752,7 +752,8 @@
   "artifact_rows": 2,
   "partition": "case_index % 3",
   "method_notes": {
-    "control90": "Unmodified old sblocks90 max96",
-    "grow35": "Backwards35s grow reserve; adaptive k4 OFF"
-  }
+    "control90": "Unmodified sblocks90,max96,shrink0.002",
+    "simd3": "SIMD if AVX2;3 concurrent one-worker blocks,24-40pieces;repeated seeds fill idle lanes;paid8s fallback;bounded grow;grow35/adaptive OFF"
+  },
+  "block_metric": "Exact mm/kit reconstructed from native output; pair same case,k,seed; failed/missing pairs reported explicitly"
 }

@@ -1,5 +1,5 @@
 name: e2e26
-run-name: E2E step1 backwards grow reserve shard ${{ inputs.shard }}
+run-name: E2E step2 SIMD parallel blocks shard ${{ inputs.shard }}
 on:
   workflow_dispatch:
     inputs:
@@ -24,7 +24,7 @@ jobs:
       - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2 spyrrow==0.10.0
       - name: Mock contracts and immutable DEV restore
         run: |
-          python -m coverage run --include='*/e2e_grow35.py' -m pytest lib/m_arch/test_e2e_grow35.py e2e26/test_partition_analysis.py -q
+          python -m coverage run --include='*/e2e_parallel.py,*/stable_blocks.py,*/e2e_simd_pipeline.py' -m pytest lib/m_arch/test_e2e_parallel.py lib/m_arch/test_stable_blocks.py lib/m_arch/test_e2e_simd_pipeline.py e2e26/test_block_metrics.py e2e26/test_partition_analysis.py -q
           python -m coverage report -m --fail-under=80
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/dev40.tar.enc -out dev40.tar.gz -pass env:MVP_ARTIFACT_KEY
           tar -xzf dev40.tar.gz
@@ -48,11 +48,11 @@ jobs:
       - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2 spyrrow==0.10.0
       - name: Qualification and data-only restore
         run: |
-          python -m coverage run --include='*/e2e_grow35.py' -m pytest lib/m_arch/test_e2e_grow35.py -q
+          python -m coverage run --include='*/e2e_parallel.py,*/stable_blocks.py,*/e2e_simd_pipeline.py' -m pytest lib/m_arch/test_e2e_parallel.py lib/m_arch/test_stable_blocks.py lib/m_arch/test_e2e_simd_pipeline.py e2e26/test_block_metrics.py -q
           python -m coverage report -m --fail-under=80
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/dev40.tar.enc -out dev40.tar.gz -pass env:MVP_ARTIFACT_KEY
           tar -xzf dev40.tar.gz
-          chmod +x lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
+          chmod +x e2e26/native/sparrow_simd lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
       - name: Two methods on the same runner and CPU set
         run: python -u e2e26/worker.py --case ${{ matrix.case }} --seed-index 0
       - name: Preserve raw evidence
