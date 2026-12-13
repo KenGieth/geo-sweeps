@@ -1,0 +1,64 @@
+name: budget31v2-build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: dtolnay/rust-toolchain@stable
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1
+      - run: python -m pytest lib/m_arch/test_budget31_fixes.py -q
+      - name: Build upstream plus target and own deadline condition
+        run: |
+          git clone https://github.com/JeroenGar/sparrow.git upstream
+          git -C upstream checkout 6186a79ecc33ba74a4b559b74eb68910c830e073
+          git -C upstream apply ../lib/m_rot/bin/sparrow_target.patch
+          python budget31v2/build.py upstream
+          mkdir native
+          rustc --version > native/toolchain.txt
+          cd upstream
+          cargo build --release --locked --bin sparrow
+          cp target/release/sparrow ../native/sparrow_deadline
+          git diff > ../native/combined.patch
+          sha256sum Cargo.lock > ../native/lock.sha256
+          cd ..
+          sha256sum native/sparrow_deadline > native/binary.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sparrow-deadline
+          path: native
+          retention-days: 30
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49072762898'
+          name: budget31-7
+          path: old-artifact
+      - name: Replay both old timeout documents on same runner
+        run: |
+          chmod +x lib/m_rot/bin/sparrow_target native/sparrow_deadline
+          python -u budget31v2/replay.py
+      - name: Preserve diagnostic data only
+        if: always()
+        run: |
+          if [ -d replay ]; then
+            tar -czf replay.tar.gz replay
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in replay.tar.gz -out replay.tar.enc -pass env:MVP_ARTIFACT_KEY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deadline-replay
+          path: replay.tar.enc
+          if-no-files-found: warn
+          retention-days: 30
