@@ -35,3 +35,12 @@ def test_preprocessing_failure_uses_paid_final_equivalent(tmp_path,monkeypatch):
     monkeypatch.setattr(m.base.default,'solve',lambda *a,**kw:(out,{}))
     result,meta=m.solve(dict(L=6000,W=1500,pieces=[dict(id='c',quantity=1,radius=10)]),workdir=tmp_path)
     assert meta['n']==1 and meta['margin']['margin_ok'] and 'geometry failed' in meta['error']
+
+
+def test_cli_serializes_geometry_mode(tmp_path,monkeypatch):
+    import sys
+    m=importlib.import_module('e2e_geometry_pipeline');inp=tmp_path/'in.json';out=tmp_path/'out.json';inp.write_text('{}')
+    monkeypatch.setattr(m,'ROOT',tmp_path)
+    monkeypatch.setattr(m,'solve',lambda *a,**kw:({'placements':[]},{'n':0}))
+    monkeypatch.setattr(sys,'argv',['solver','--input',str(inp),'--output',str(out),'--mode','mrr'])
+    m.main();assert json.loads(out.read_text())=={'placements':[]}
