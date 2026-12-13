@@ -3,8 +3,9 @@ import pytest
 
 
 @pytest.mark.parametrize('mode',['excess','grow','bad_warm','error'])
-def test_v2_keeps_fallback_and_uses_active_contribution(tmp_path,monkeypatch,mode):
-    m=importlib.import_module('sblocks_budget_v2');b=m.b
+@pytest.mark.parametrize('module',['sblocks_budget_v2','sblocks_budget_v3'])
+def test_v2_keeps_fallback_and_uses_active_contribution(tmp_path,monkeypatch,mode,module):
+    m=importlib.import_module(module);b=m.b
     clock=[0.];monkeypatch.setattr(m.time,'perf_counter',lambda:clock[0])
     monkeypatch.setattr(m.default,'solve',lambda *a,**kw:({'placements':[]},{}))
     monkeypatch.setattr(b.core,'kit_area',lambda data:100.)
@@ -13,6 +14,8 @@ def test_v2_keeps_fallback_and_uses_active_contribution(tmp_path,monkeypatch,mod
         clock[0]+=seconds;calls.append(k)
         return dict(k=k,length={1:900.,2:100.,3:150.,4:200.}[k],items=[])
     monkeypatch.setattr(b,'make_block',block)
+    if hasattr(m,'stable'):
+        monkeypatch.setattr(m.stable,'make_block',lambda *args,**kwargs:block(*args))
     def compose(*args):
         if mode=='error':raise RuntimeError('compose failed')
         return []
