@@ -28,13 +28,27 @@ jobs:
           run-id: ${{ inputs.run_id }}
           pattern: budget31v2-*
           path: pilot-artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49072762898'
+          name: budget31-7
+          path: native-diagnostic/old-artifact
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49075290438'
+          name: deadline-replay
+          path: native-diagnostic/replay
       - name: Independent original-checker rejudge and case bootstrap
         run: |
           python -m coverage run --append --include='*/budget31/analyze.py' budget31/analyze.py --artifacts pilot-artifacts --output analysis --run-id "$PILOT_RUN" --protocol budget31v2
           python -m coverage report -m --fail-under=80
+      - name: Audit historical slid and disjoint warm starts
+        run: python budget31v2/diagnose.py
       - name: Preserve verified data-only report
         run: |
-          tar -czf analysis.tar.gz analysis/summary.json analysis/verified_rows.jsonl
+          tar -czf analysis.tar.gz analysis/summary.json analysis/verified_rows.jsonl analysis/diagnostics.json
           openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in analysis.tar.gz -out analysis.tar.enc -pass env:MVP_ARTIFACT_KEY
       - uses: actions/upload-artifact@v4
         with:
