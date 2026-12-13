@@ -2,6 +2,10 @@ name: e2e26-qualify
 run-name: Selected engine runtime qualification
 on:
   workflow_dispatch:
+    inputs:
+      cases:
+        type: string
+        default: '[0,1,2,3,4]'
 permissions:
   contents: read
 jobs:
@@ -24,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [0,1,2,3,4]
+        case: ${{ fromJSON(inputs.cases) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

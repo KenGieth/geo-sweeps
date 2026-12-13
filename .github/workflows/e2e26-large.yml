@@ -1,0 +1,170 @@
+name: e2e26-large
+run-name: Large frozen audit ${{ inputs.cohort }} shard ${{ inputs.shard }}
+on:
+  workflow_dispatch:
+    inputs:
+      cohort:
+        type: choice
+        options: [holdout,reference,btc,locked,locked_reference]
+        required: true
+      shard:
+        type: string
+        required: true
+      batches:
+        type: string
+        required: true
+      solver_commit:
+        type: string
+        default: ''
+      data_run:
+        type: string
+        default: ''
+      minh_run:
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+env:
+  COHORT: ${{ inputs.cohort }}
+  DATA_RUN: ${{ inputs.data_run }}
+  FREEZE_COMMIT: ${{ inputs.solver_commit }}
+  E2E_LOCKED_AUTH: ${{ startsWith(inputs.cohort, 'locked') && inputs.solver_commit != '' && 'frozen_once' || '' }}
+jobs:
+  blackbox:
+    if: ${{ contains(inputs.cohort, 'reference') && inputs.minh_run == '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: minhkoytech/it-hackathon-2026-nesting
+          ref: eceb083bc320055a578426441c0198373790b264
+          path: minh
+      - name: Existing minh.yml build, runtime only, no vendoring
+        run: |
+          git clone -q https://github.com/JeroenGar/sparrow.git "$RUNNER_TEMP/blackbox_sparrow"
+          git -C "$RUNNER_TEMP/blackbox_sparrow" checkout -q 6186a79ecc33ba74a4b559b74eb68910c830e073
+          git -C "$RUNNER_TEMP/blackbox_sparrow" apply "$GITHUB_WORKSPACE/minh/patches/sparrow-target-width.patch"
+          cd "$RUNNER_TEMP/blackbox_sparrow"
+          cargo build -q --release --features only_final_svg
+          RUSTC_BOOTSTRAP=1 RUSTFLAGS="-C target-cpu=x86-64-v3" CARGO_TARGET_DIR=target-v3 cargo build -q --release --features only_final_svg,simd
+          mkdir -p "$GITHUB_WORKSPACE/blackbox_bins/target/release" "$GITHUB_WORKSPACE/blackbox_bins/target-v3/release"
+          cp target/release/sparrow "$GITHUB_WORKSPACE/blackbox_bins/target/release/sparrow.exe"
+          cp target-v3/release/sparrow "$GITHUB_WORKSPACE/blackbox_bins/target-v3/release/sparrow.exe"
+          sha256sum "$GITHUB_WORKSPACE/minh/patches/sparrow-target-width.patch" target/release/sparrow target-v3/release/sparrow > "$GITHUB_WORKSPACE/blackbox_bins/provenance.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minh-sparrow
+          path: blackbox_bins
+          retention-days: 30
+  bench:
+    needs: blackbox
+    if: ${{ !cancelled() && (needs.blackbox.result == 'success' || needs.blackbox.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        batch: ${{ fromJSON(inputs.batches) }}
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+      MINH_DIR: ${{ github.workspace }}/minh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.solver_commit || github.sha }}
+      - uses: actions/checkout@v4
+        if: ${{ contains(inputs.cohort, 'reference') }}
+        with:
+          repository: minhkoytech/it-hackathon-2026-nesting
+          ref: eceb083bc320055a578426441c0198373790b264
+          path: minh
+      - uses: actions/download-artifact@v4
+        if: ${{ contains(inputs.cohort, 'reference') && inputs.minh_run == '' }}
+        with:
+          name: minh-sparrow
+          path: minh/engines/sparrow
+      - uses: actions/download-artifact@v4
+        if: ${{ contains(inputs.cohort, 'reference') && inputs.minh_run != '' }}
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.minh_run }}
+          name: minh-sparrow
+          path: minh/engines/sparrow
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.data_run != '' }}
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.data_run }}
+          name: large-inputs
+          path: large-inputs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0 scipy==1.16.3
+      - name: Restore only the allowed cohort; run pinned layouts
+        run: |
+          archive="e2e26/large/$COHORT.tar.enc"
+          if [ -n "$DATA_RUN" ]; then archive="large-inputs/payload.tar.enc"; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$archive" -out inputs.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf inputs.tar.gz
+          chmod +x lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
+          if [[ "$COHORT" == *reference* ]]; then chmod +x "$MINH_DIR/engines/sparrow/target/release/sparrow.exe" "$MINH_DIR/engines/sparrow/target-v3/release/sparrow.exe"; fi
+          python -u e2e26/large_bench.py worker --cohort "$COHORT" --shard ${{ inputs.shard }} --batch ${{ matrix.batch }}
+      - name: Preserve only final layouts and provenance
+        if: always()
+        run: |
+          if [ -d large_out ]; then
+            tar -czf evidence.tar.gz large_out
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in evidence.tar.gz -out evidence.tar.enc -pass env:MVP_ARTIFACT_KEY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: large-${{ inputs.cohort }}-${{ matrix.batch }}
+          path: evidence.tar.enc
+          if-no-files-found: warn
+          retention-days: 30
+  rejudge:
+    needs: bench
+    if: ${{ !cancelled() && needs.bench.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.solver_commit || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: large-${{ inputs.cohort }}-*
+          path: large-artifacts
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.data_run != '' }}
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.data_run }}
+          name: large-inputs
+          path: large-inputs
+      - name: Independent unchanged checker and margin audit
+        run: |
+          archive="e2e26/large/$COHORT.tar.enc"
+          if [ -n "$DATA_RUN" ]; then archive="large-inputs/payload.tar.enc"; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$archive" -out inputs.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf inputs.tar.gz
+          python e2e26/large_bench.py verify --cohort "$COHORT" --shard ${{ inputs.shard }}
+          tar -czf verified.tar.gz large_verified/receipt.json large_verified/rows.jsonl
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in verified.tar.gz -out verified.tar.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: large-verified-${{ inputs.cohort }}-${{ inputs.shard }}
+          path: verified.tar.enc
+          retention-days: 30
