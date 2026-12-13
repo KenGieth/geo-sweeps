@@ -1,0 +1,133 @@
+{
+  "version": "BUDGET31_STABLE_BLOCKS_V3",
+  "cases": [
+    {
+      "id": "set_000422",
+      "family": "4531275f411fe5f828f2fed688a092409773177936f8c66862744585de3a2910",
+      "source": "BTC",
+      "group": "BTC",
+      "split": "dev",
+      "input_sha256": "582f6ee1362e3a9e4d10f1e86520a78220c16a8fb64395546eda730d03d6e869",
+      "file": "set_000422.json"
+    },
+    {
+      "id": "set_000871",
+      "family": "8b40c515fab4fe7cd211c166d95e6fdf7d4b2581e2f5f682470fd7ce39feb076",
+      "source": "BTC",
+      "group": "BTC",
+      "split": "dev",
+      "input_sha256": "291ea1f60a757e60777aa7a17942666b242093551b2682de6e516d531676bec6",
+      "file": "set_000871.json"
+    },
+    {
+      "id": "set_000155",
+      "family": "d23293fc858423b3a563639779ecf23189ec7c67d1ce4c3cb87b997ba56a152e",
+      "source": "BTC",
+      "group": "BTC",
+      "split": "dev",
+      "input_sha256": "24783bdda1ab4c452e3855c2d3a0591b6933efa0cbb2bdc4e0cc6c6ef5957630",
+      "file": "set_000155.json"
+    },
+    {
+      "id": "set_000264",
+      "family": "e64eee035edebd6482e89a9c6a986fd18715bc9ce6a5bca8d04224ab702c66ae",
+      "source": "BTC",
+      "group": "BTC",
+      "split": "dev",
+      "input_sha256": "4e21be0da5a686727328d0e9c2e851a9d2965c491349f86fb7b43459fa90976f",
+      "file": "set_000264.json"
+    },
+    {
+      "id": "lt_dinh_thang_hang_056",
+      "family": "b4a931d5cd51b12df5686598515d58125a4c7993c1347b787a7916dcdd3ab180",
+      "source": "Vinh",
+      "group": "lt_dinh_thang_hang",
+      "split": "dev",
+      "input_sha256": "244f50e58407ee2c9ed2f250d5ce71407788fdd7db9820fc7b0e8c6d0689d37a",
+      "file": "lt_dinh_thang_hang_056.json"
+    },
+    {
+      "id": "lt_rap_trai_phai_063",
+      "family": "42ff00ee7d165c92015ec08be576140bcc7a3063621fa259dd246483a0a725be",
+      "source": "Vinh",
+      "group": "lt_rap_trai_phai",
+      "split": "dev",
+      "input_sha256": "225457e8e7df4c711ce8a5dfe64eecd96429943c449ec5b5ba3109b8a61b31a4",
+      "file": "lt_rap_trai_phai_063.json"
+    },
+    {
+      "id": "lt_luoi_tron_076",
+      "family": "6b23960323378f59b8ce4da10d7cc05c768f96a96cef947795e1329574f5401c",
+      "source": "Vinh",
+      "group": "lt_luoi_tron",
+      "split": "dev",
+      "input_sha256": "88146f1adf453e4364cb259a08cf608377b4978820c7f5f7cefd549d252281e2",
+      "file": "lt_luoi_tron_076.json"
+    },
+    {
+      "id": "lt_chenh_kich_thuoc_040",
+      "family": "4fd523e5518832b380388830dd08a6fd4a268c2dc3e948a84c5091db8df12def",
+      "source": "Vinh",
+      "group": "lt_chenh_kich_thuoc",
+      "split": "dev",
+      "input_sha256": "bd6be380b94975243620704057d84a64e606b1a2ceddae9508b3a8905a9b74ce",
+      "file": "lt_chenh_kich_thuoc_040.json"
+    }
+  ],
+  "seeds": [
+    42,
+    314159,
+    7,
+    2026,
+    20261213,
+    271828
+  ],
+  "methods": [
+    "control90",
+    "stable525"
+  ],
+  "budget_seconds": 120,
+  "internal_budget_seconds": 105,
+  "cpus": 3,
+  "block_share": 0.525,
+  "max_pieces": 96,
+  "shrink": 0.002,
+  "max_excess": 0.04,
+  "selection": "Round robin over input groups/source, hash order; fixed before outcomes; dev canonical only",
+  "default_fallback_budget_seconds": 8,
+  "main_grow_gate": ">=90% of all cases with >=25s observed grow; also report eligibility, skip and early-fit counts separately",
+  "default_promoted": false,
+  "candidate": "stable525",
+  "references": [
+    "control90"
+  ],
+  "artifact_count": 48,
+  "artifact_rows": 2,
+  "data_archive": "budget31/dev8.tar.enc",
+  "pairing": "Both methods within each case-seed on one runner and the same three-CPU affinity",
+  "order": "Alternate with (case_index + seed_index) modulo 2",
+  "changes": [
+    "Retain all v2 grow timeout and active-refinement fixes",
+    "Candidate cold blocks and refinement now use the same existing deadline-patched binary",
+    "Keep original 80/20 exploration/compression flags, seeds, k selection, max96 and52.5% block allocation",
+    "Bound each block slice with one-second graceful flush reserve instead of silently losing JSON at timeout",
+    "Keep only complete k-kit blocks passing unchanged checker and1.0001 margin at widened integer length",
+    "Log requested/actual block time, return code, output presence and certification"
+  ],
+  "hypotheses": {
+    "primary": "stable525 vs unchanged control90",
+    "success": "positive kit delta and case-bootstrap WA CI strictly below zero; all candidate runs valid/margin, max wall<=110s, worst paired kit delta>=-1",
+    "targeted_case": "lt_chenh_kich_thuoc_040: all six seeds >=19 kits, no loss over one kit to paired old baseline",
+    "mechanism": "reduce missing block output and hard timeouts; retain feasible k3 for seed7",
+    "bootstrap": "10000 case resamples; mean across six seeds within each of eight cases; seed20261213; failures retained",
+    "limitation": "Dev cases used for diagnosis; no locked/val/holdout evaluation or default promotion"
+  },
+  "build_run": "49075290438",
+  "upstream": "6186a79ecc33ba74a4b559b74eb68910c830e073",
+  "revision": "Missing feasible k3 JSON is the targeted cause; no random restart, SIMD, seed or heuristic-constant tuning",
+  "grow_binary_sha256": "6e6de7de4a9f98fcffefa8c2e36a33c24292ba76521768c4d8bdc5db13b3b206",
+  "preflight_run": "49081273522",
+  "prior_invalidated_run": "49075813188",
+  "prior_invalidation_reason": "Warm audit passed fractional sheet dimension to unchanged checker, forcing error fallback; entire cohort excluded before score analysis",
+  "block_binary_sha256": "6e6de7de4a9f98fcffefa8c2e36a33c24292ba76521768c4d8bdc5db13b3b206"
+}
