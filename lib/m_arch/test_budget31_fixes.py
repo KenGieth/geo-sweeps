@@ -27,7 +27,10 @@ def test_grow_keeps_nonoverlapping_block_boxes(tmp_path,monkeypatch):
     monkeypatch.setattr(f.b,'place_blocks',lambda data,seq,deadline,**kw:calls.append((deadline,kw)) or [])
     monkeypatch.setattr(f.b.st,'warm_doc',lambda *a:{'solution':{'strip_width':6100}})
     monkeypatch.setattr(f.b,'to_output',lambda *a:{'placements':[]})
-    monkeypatch.setattr(f.b,'judge',lambda *a:{'valid':True})
+    def judge(data,out):
+        assert type(data['L']) is int, 'Unchanged checker schema requires integer sheet dimensions'
+        return {'valid':True}
+    monkeypatch.setattr(f.b,'judge',judge)
     monkeypatch.setattr(f.b.safety,'margin_audit',lambda *a:{'margin_ok':True})
     doc,log=f.prepare_grow({'L':6000},[{'k':1}],2)
     assert calls[0][0]==0 and calls[0][1]['extra']>=2
