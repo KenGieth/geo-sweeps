@@ -8,3 +8,9 @@ budget31v4 and adaptive_k4.py: independently authored online k4 continuation sch
 E2E grow35 controller: original project code atop Sparrow MIT commit
 6186a79ecc33ba74a4b559b74eb68910c830e073 and jagua-rs MPL-2.0.
 No minhkoytech source, patches or tuned constants are incorporated.
+
+Round2 R1 early cold-abort, R2 scoped construction clearance and R3 periodic
+strip replication are independently authored project controllers on the same
+MIT Sparrow 6186a79 and MPL-2.0 jagua-rs adapters. No minhkoytech or ChiThanh-07
+source, patches or parameter tables are read or copied. Competition checker,
+margin threshold and the original paid default fallback remain unchanged.
