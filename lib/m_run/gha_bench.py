@@ -84,13 +84,18 @@ def run_profiles(a, plan, cases, cpus, out):
             raise ValueError(f'input drift {case["id"]}')
         shift = (a.shard+ci) % len(profiles)
         for prof in profiles[shift:]+profiles[:shift]:
-            target = Path(a.work)/case['id']/prof.replace('+', '_')
+            target = Path(a.work)/case['id']/prof.replace('+', '_').replace(':', '_')
             target.mkdir(parents=True, exist_ok=True)
             output = target/'output.json'
-            base, _, mode = prof.partition('+')
-            budget = '120' if base == 'reference120' else '105'
-            cmd = [sys.executable, str(v2), '--input', str(path), '--output', str(output), '--profile', base,
-                   '--budget', budget, '--seed', str(plan['seed']), '--threads', '3']+(['--rot-mode', mode] if mode else [])
+            if prof.startswith('blocks:'):
+                _, brot, bsec = prof.split(':')
+                cmd = [sys.executable, str(RES/'m_arch'/'blocks.py'), '--input', str(path), '--output', str(output),
+                       '--budget', '105', '--seed', str(plan['seed']), '--block-rot', brot, '--block-seconds', bsec]
+            else:
+                base, _, mode = prof.partition('+')
+                budget = '120' if base == 'reference120' else '105'
+                cmd = [sys.executable, str(v2), '--input', str(path), '--output', str(output), '--profile', base,
+                       '--budget', budget, '--seed', str(plan['seed']), '--threads', '3']+(['--rot-mode', mode] if mode else [])
             execution = run_process(cmd, 120, cpus, target/'process.log')
             verdict = check_files(str(path), output)
             instance = parse_instance(load_json_text(path.read_text()))
@@ -100,6 +105,7 @@ def run_profiles(a, plan, cases, cpus, out):
             mpath = output.with_suffix('.metrics.json')
             if mpath.exists():
                 m = json.loads(mpath.read_text())
+                row['source'] = (m.get('chosen') or {}).get('source'); row['blocks'] = m.get('blocks')
                 row['min_gap'] = (m.get('margin') or {}).get('minimum_gap_lower_bound_mm'); row['jitter'] = bool(m.get('jitter')); row['margin_fallback'] = bool(m.get('margin_fallback_used'))
             with out.open('a', encoding='utf8') as f:
                 f.write(json.dumps(row)+'\n')
