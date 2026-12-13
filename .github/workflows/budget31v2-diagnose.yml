@@ -1,0 +1,43 @@
+name: budget31v2-diagnose
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  warm-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49072762898'
+          name: budget31-7
+          path: native-diagnostic/old-artifact
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49075290438'
+          name: deadline-replay
+          path: native-diagnostic/replay
+      - name: Geometry diagnosis only, no solver invocation
+        run: |
+          mkdir -p analysis/inputs
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in budget31/dev8.tar.enc -out dev8.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf dev8.tar.gz -C analysis/inputs
+          python budget31v2/diagnose.py
+          tar -czf warm.tar.gz analysis/diagnostics.json
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in warm.tar.gz -out warm.tar.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: warm-diagnostic
+          path: warm.tar.enc
+          retention-days: 30
