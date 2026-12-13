@@ -18,6 +18,9 @@ import psutil
 def partition(cases,shard):return [c for i,c in enumerate(cases) if i%3==shard]
 
 
+def batch_size(cohort):return 1 if cohort in ['reference','locked_reference'] else 2
+
+
 def load(cohort):
     for name,digest in json.loads((ROOT/'e2e26/SOURCES.json').read_text()).items():
         assert sha(ROOT/name)==digest,'Runtime drift:'+name
@@ -43,7 +46,7 @@ def regrade(plan,case,folder,execution):
 
 def worker(cohort,shard,batch):
     plan=load(cohort);repo=os.environ['GITHUB_REPOSITORY'];assert repo==plan['repositories'][shard]
-    cases=partition(plan['cases'],shard)[batch*2:batch*2+2];assert cases
+    size=batch_size(cohort);cases=partition(plan['cases'],shard)[batch*size:batch*size+size];assert cases
     cpus=sorted(psutil.Process().cpu_affinity())[:3];assert len(cpus)==3
     os.environ.update(PS_NATIVE_EXE=str(ROOT/'lib/m_warm/bin/rebuilt_irregular'),SBLOCK_SHRINK='.002',
         SPARROW_BLOCK_EXE=str(ROOT/'budget31v2/native/sparrow_deadline'),SPARROW_GROW_EXE=str(ROOT/'budget31v2/native/sparrow_deadline'))
@@ -80,7 +83,7 @@ def verify(cohort,shard):
     plan=load(cohort);repo=os.environ['GITHUB_REPOSITORY'];assert repo==plan['repositories'][shard]
     cases={c['id']:c for c in partition(plan['cases'],shard)};rows=[]
     archives=sorted((ROOT/'large-artifacts').glob('large-'+cohort+'-*/evidence.tar.enc'))
-    assert len(archives)==math.ceil(len(cases)/2)
+    assert len(archives)==math.ceil(len(cases)/batch_size(cohort))
     for archive in archives:
         dest=ROOT/'large_verified/raw'/archive.parent.name;decrypt(archive,dest)
         folder=dest/'large_out'

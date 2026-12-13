@@ -33,10 +33,13 @@ def test_mock_process_pairs_and_independent_evidence_regrade(tmp_path,monkeypatc
         log.write_text('mock process; no solver execution')
         return dict(status='OK',wall_seconds=.5)
     monkeypatch.setattr(m,'run_process',process)
-    m.worker('reference',0,0)
-    artifacts=tmp_path/'large-artifacts/large-reference-0';artifacts.mkdir(parents=True)
-    (artifacts/'evidence.tar.enc').write_bytes(b'mock encrypted artifact')
-    monkeypatch.setattr(m,'decrypt',lambda archive,dest:shutil.copytree(tmp_path/'large_out',dest/'large_out'))
+    saved={}
+    for batch in [0,1]:
+        m.worker('reference',0,batch)
+        saved[str(batch)]=tmp_path/f'saved_{batch}';shutil.move(tmp_path/'large_out',saved[str(batch)])
+        artifacts=tmp_path/f'large-artifacts/large-reference-{batch}';artifacts.mkdir(parents=True)
+        (artifacts/'evidence.tar.enc').write_bytes(b'mock encrypted artifact')
+    monkeypatch.setattr(m,'decrypt',lambda archive,dest:shutil.copytree(saved[archive.parent.name.split('-')[-1]],dest/'large_out'))
     m.verify('reference',0)
     rows=[json.loads(s) for s in (tmp_path/'large_verified/rows.jsonl').read_text().splitlines()]
     assert len(rows)==4 and all(r['accepted']==valid for r in rows)
