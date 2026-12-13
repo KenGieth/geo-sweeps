@@ -20,3 +20,19 @@ Benchmark: same eight canonical DEV inputs as the prior pilot; six predefined se
 Frozen protocol: `PLAN.json`, runtime hashes: `SOURCES.json`. Initial run49075813188 was canceled and fully excluded for a fractional-sheet schema bug before score analysis; all artifacts retained. A corrected schema regression test uses the unchanged checker. The final paired run is recorded in the results report.
 
 Qualification:24mock/analyzer tests passed locally; revised controller plus helpers82% statement coverage. Native build, replay, solvers and independent geometry judging run on Actions, not the laptop.
+
+## Completed paired result
+
+Final run: https://github.com/lenamkhanhh/geo-sweeps/actions/runs/49077221409 (source `2c071ddcfb6a12d900d3e21ff5fd22f04c8a4cc9`). Independent144-output rejudge and six historical geometry audits: https://github.com/lenamkhanhh/geo-sweeps/actions/runs/49078608986 (analyzer93% coverage).
+
+| Method | Kits over48runs | Accepted | Margin pass | Max wall |
+|---|---:|---:|---:|---:|
+| Old90% blocks |1495|48/48|42/48|97.32s|
+| Previous52.5% |1501|48/48|48/48|97.67s|
+| Revised52.5% |1500|48/48|48/48|97.42s|
+
+Candidate is+5kits (+0.33%) over old blocks, paired W/T/L4/41/3, but worst loss is5kits and case-bootstrap WA-delta CI95% is[-54,152.50;0]mm². It is-1kit versus the previous52.5% version. No stable winner or default promotion; no val/locked evaluation.
+
+Native-grow timeouts: old8/29attempts, previous11/35, revised0/32; revised has no hard kills or controller errors. Growth did not add a kit in the revised cohort. Active-block refinement ran16times and improved one incumbent from23to24kits (`lt_rap_trai_phai_063`, seed7). This does not attribute all aggregate improvement to that change.
+
+All48encrypted raw artifacts and3,525manifested files are archived locally with hashes and144scores matched to the independently rejudged rows. Full rows, diagnostics, invalidation history and command log are in the private team report under `docs/khanh/2026-12-13-buoc31-v2.md`.
