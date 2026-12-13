@@ -1,0 +1,47 @@
+name: e2e26-lnsprep
+run-name: Prepare frozen DEV n+1 strips shard ${{ inputs.shard }}
+on:
+  workflow_dispatch:
+    inputs:
+      shard:
+        type: choice
+        options: ['0','1','2']
+        default: '0'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    defaults:
+      run:
+        working-directory: e2e26_snapshot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+      SOURCE_RUN: ${{ inputs.shard == '0' && '49090811657' || inputs.shard == '1' && '49090817228' || '49090823067' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2
+      - name: Restore frozen DEV inputs only
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/dev40.tar.enc -out dev40.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf dev40.tar.gz
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.SOURCE_RUN }}
+          pattern: e2e26-*
+          path: e2e26_snapshot/source-artifacts
+      - name: Reconstruct and independently certify fixed strips
+        run: |
+          python e2e26/prepare_lns_data.py --shard ${{ inputs.shard }} --source-run "$SOURCE_RUN"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in lns-inputs.tar.gz -out lns-inputs.tar.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lns-inputs-${{ inputs.shard }}
+          path: e2e26_snapshot/lns-inputs.tar.enc
+          retention-days: 30
