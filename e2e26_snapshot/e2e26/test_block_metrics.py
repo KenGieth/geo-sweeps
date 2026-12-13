@@ -1,10 +1,12 @@
 import importlib,json
+import pytest
 
 
-def test_block_length_is_reconstructed_from_native_coordinates(tmp_path):
+@pytest.mark.parametrize('nested',[False,True])
+def test_block_length_is_reconstructed_from_native_coordinates(tmp_path,nested):
     m=importlib.import_module('block_metrics')
     data=dict(L=6000,W=1500,pieces=[dict(id='p',quantity=1,vertices=[[0,0],[10,0],[10,10],[0,10]])])
-    native=tmp_path/'work/block_1';out=native/'output';out.mkdir(parents=True)
+    native=tmp_path/('work/engine/block_1' if nested else 'work/block_1');out=native/'output';out.mkdir(parents=True)
     (native/'input.json').write_text(json.dumps(dict(items=[dict(demand=1)])))
     result=dict(solution=dict(strip_width=10,layout=dict(placed_items=[dict(item_id=0,transformation=dict(rotation=0,translation=[0,0]))])))
     (out/'final_kit.json').write_text(json.dumps(result))

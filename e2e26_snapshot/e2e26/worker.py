@@ -37,7 +37,7 @@ def main():
         if method=='control90':
             cmd=[sys.executable,str(ROOT/'lib/m_arch/sblocks.py'),'--block-share','0.9','--max-block-pieces','96']
         else:
-            script='e2e_grow35.py' if method=='grow35' else 'e2e_simd_pipeline.py'
+            script={'grow35':'e2e_grow35.py','simd3':'e2e_simd_pipeline.py','tuned_serial':'e2e_tuned_pipeline.py'}[method]
             cmd=[sys.executable,str(ROOT/'lib/m_arch'/script)]
         cmd+=['--input',str(inp),'--output',str(output),'--budget','105','--seed',str(seed)]
         execution=run_process(cmd,120,cpus,folder/'process.log')
