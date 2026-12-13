@@ -1,0 +1,10 @@
+{
+  "use_tuned": false,
+  "baseline": "control90",
+  "pair_seconds": 8,
+  "density_min": 0.85,
+  "gain_min": 0.02,
+  "internal_gap": 1.025,
+  "paired_choice": "lower certified mm/kit per block",
+  "proxy": "conservative convex hull"
+}
