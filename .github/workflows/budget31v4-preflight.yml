@@ -28,6 +28,7 @@ jobs:
         run: |
           python -m coverage run --include='*/adaptive_k4.py,*/sblocks_budget_v4.py' -m pytest lib/m_arch/test_adaptive_k4.py lib/m_arch/test_budget31_v4.py lib/m_arch/test_budget31_v2.py -q
           python -m coverage report -m --fail-under=80
+          python -m pytest budget31v4/test_partition_analysis.py -q
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in budget31/dev8.tar.enc -out dev8.tar.gz -pass env:MVP_ARTIFACT_KEY
           tar -xzf dev8.tar.gz
           chmod +x lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
