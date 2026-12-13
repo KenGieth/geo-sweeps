@@ -65,6 +65,7 @@
   "e2e26/round3/PLAN.json": "8ad1f2d0e4a786b62a8fd5edc018f1991f0e0192bcefa724366b8457e7e33048",
   "e2e26/round3/runner.py": "e47e16065b0b9e04c088a8f657a455d23043895a9d10e07285ca5f233925411b",
   "e2e26/round4/PLAN.json": "baef15de84cd10f235b36fad21423b16a51b07ade50ab8d097ab8c11d2bd7475",
+  "e2e26/round4/SMOKE_PLAN.json": "731104f3687b17ff35e425ec71fac21cf1cf8a4bf79b6a46446c9be328ae9048",
   "e2e26/round4/runner.py": "ed53d57036124083af1d6329761db1a0d7338638cd192bb8f5e25f8f22c6d811",
   "e2e26/round4/smoke.py": "4a571df1a107469bfc0c628d0aa2ddaa616f90bcf4cb28b36927a9f8045ebdeb",
   "e2e26/solve_next.py": "eacd1c64646afd3f96db5687fb64867753a6785b485ff9168b8d6bb7112aedbe",
