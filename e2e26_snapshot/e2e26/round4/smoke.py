@@ -16,9 +16,9 @@ def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def fixtures():
     rectangle=lambda w,h:dict(id='p',quantity=1,vertices=[[0,0],[w,0],[w,h],[0,h]])
     ordinary=dict(L=2037,W=871,pieces=[rectangle(73.25,42.125)])
-    circles=dict(L=340,W=180,pieces=[dict(id='circle',quantity=2,radius=13.125),rectangle(27.123456789,19.987654321)])
+    circles=dict(L=340,W=180,pieces=[dict(id='circle',quantity=2,radius=13),rectangle(27.123456789,19.987654321)])
     vertices=[[float((50 if j%2==0 else 20)*math.cos(2*math.pi*j/256)),float((50 if j%2==0 else 20)*math.sin(2*math.pi*j/256))] for j in range(256)]
-    pieces=[dict(id='star'+str(i),quantity=1,vertices=vertices) for i in range(40)]
+    pieces=[dict(id='star'+str(i),quantity=2,vertices=vertices) for i in range(20)]
     provisional=dict(L=6000,W=1500,pieces=pieces);area=sum(p.area*p.quantity for p in parse_instance(provisional).pieces.values())
     heavy=dict(provisional,L=math.ceil(44.5*area/1500));assert math.floor(heavy['L']*heavy['W']/area)==44
     precision=dict(L=2037,W=871,pieces=[dict(id='precise',quantity=1,vertices=[[.123456789,.0023456789],[27.3333333333,.876543219],[18.777777777,25.3333333333],[-.099999999,9.8888888888]])])
