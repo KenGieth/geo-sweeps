@@ -3,7 +3,7 @@ import pytest
 
 
 @pytest.mark.parametrize('mode',['excess','grow','bad_warm','error'])
-@pytest.mark.parametrize('module',['sblocks_budget_v2','sblocks_budget_v3'])
+@pytest.mark.parametrize('module',['sblocks_budget_v2','sblocks_budget_v3','sblocks_budget_v4'])
 def test_v2_keeps_fallback_and_uses_active_contribution(tmp_path,monkeypatch,mode,module):
     m=importlib.import_module(module);b=m.b
     clock=[0.];monkeypatch.setattr(m.time,'perf_counter',lambda:clock[0])
