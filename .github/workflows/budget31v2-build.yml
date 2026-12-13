@@ -23,7 +23,7 @@ jobs:
           git clone https://github.com/JeroenGar/sparrow.git upstream
           git -C upstream checkout 6186a79ecc33ba74a4b559b74eb68910c830e073
           git -C upstream apply ../lib/m_rot/bin/sparrow_target.patch
-          mkdir native
+          mkdir -p native
           rustc --version > native/toolchain.txt
           cd upstream
           cargo generate-lockfile

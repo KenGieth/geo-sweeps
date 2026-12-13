@@ -1,0 +1,47 @@
+name: budget31v2
+run-name: Revised grow and active-block refinement on six seeds
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        case: [0,1,2,3,4,5,6,7]
+        seed: [0,1,2,3,4,5]
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2 spyrrow==0.10.0
+      - name: Mock qualification and data-only restore
+        run: |
+          python -m coverage run --include='*/sblocks_budget_v2.py,*/budget31_fixes.py' -m pytest lib/m_arch/test_budget31_fixes.py lib/m_arch/test_budget31_v2.py -q
+          python -m coverage report -m --fail-under=80
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in budget31/dev8.tar.enc -out dev8.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf dev8.tar.gz
+          chmod +x lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
+      - name: Same-runner paired triple
+        run: python -u budget31v2/worker.py --case ${{ matrix.case }} --seed-index ${{ matrix.seed }}
+      - name: Preserve raw evidence
+        if: always()
+        run: |
+          if [ -d budget31_out ]; then
+            tar -czf evidence.tar.gz budget31_out
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in evidence.tar.gz -out evidence.tar.enc -pass env:MVP_ARTIFACT_KEY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: budget31v2-${{ matrix.case }}-${{ matrix.seed }}
+          path: evidence.tar.enc
+          if-no-files-found: warn
+          retention-days: 30
