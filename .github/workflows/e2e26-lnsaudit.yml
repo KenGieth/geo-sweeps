@@ -1,0 +1,52 @@
+name: e2e26-lnsaudit
+run-name: Data-only LNS regrade source ${{ inputs.source_run }}
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        required: true
+        type: string
+      source_commit:
+        required: true
+        type: string
+      shard:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  regrade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+      SOURCE_RUN: ${{ inputs.source_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp e2e26/lns_audit.py "$RUNNER_TEMP/lns_audit.py"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_commit }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+          pattern: lns-probe-*
+          path: probe-artifacts
+      - name: Same frozen solver source and inputs, unchanged checker
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/lns.tar.enc -out lns.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf lns.tar.gz
+          GITHUB_RUN_ID="$SOURCE_RUN" python "$RUNNER_TEMP/lns_audit.py"
+          tar -czf verified.tar.gz verified/receipt.json verified/rows.jsonl verified/numeric_differences.json
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in verified.tar.gz -out verified.tar.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lns-verified-${{ inputs.shard }}
+          path: verified.tar.enc
+          retention-days: 30
