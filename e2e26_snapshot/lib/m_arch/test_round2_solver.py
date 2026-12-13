@@ -40,3 +40,24 @@ def test_hooks_restore_when_outer_controller_raises(tmp_path,monkeypatch):
     monkeypatch.setattr(m.base,'solve',lambda *a,**k:(_ for _ in ()).throw(RuntimeError('failure')))
     with pytest.raises(RuntimeError):m.solve({},workdir=tmp_path)
     assert m.b.make_block is make and m.b.run_minimise is run
+
+
+def test_finished_empty_cold_branch_forces_fallback_even_for_valid_shelf(tmp_path,monkeypatch):
+    m=importlib.import_module('round2_solver');old=m.b.solve
+    monkeypatch.setattr(m.b,'solve',lambda *a,**k:({'placements':[]},{}))
+    def controller(*a,**k):
+        with pytest.raises(m.ColdAbort):m.b.solve({},105,42,tmp_path)
+        return dict(placements=[]),dict(source='timed_original_default',fallback_meta=dict(requested_budget_seconds=100))
+    monkeypatch.setattr(m.base,'solve',controller)
+    _,meta=m.solve({},workdir=tmp_path)
+    assert meta['fallback_used'] and meta['block_abort_s'] is not None
+
+
+def test_cli_saves_original_checker_and_margin(tmp_path,monkeypatch):
+    import json,sys
+    m=importlib.import_module('round2_solver');inp=tmp_path/'in.json';out=tmp_path/'out.json'
+    inp.write_text(json.dumps(dict(L=100,W=100,pieces=[dict(id='c',quantity=1,radius=10)])))
+    monkeypatch.setattr(m,'solve',lambda *a,**k:(dict(placements=[]),dict(fallback_used=False)))
+    monkeypatch.setattr(sys,'argv',['solve','--input',str(inp),'--output',str(out),'--cut','55'])
+    m.main();metric=json.loads(out.with_suffix('.metrics.json').read_text())
+    assert metric['valid'] and metric['margin']['margin_ok']
