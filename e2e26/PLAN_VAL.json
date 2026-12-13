@@ -1,5 +1,5 @@
 {
-  "version": "E2E_STEP3_VAL49",
+  "version": "E2E_STEP4_VAL49",
   "seed": 42,
   "cases": [
     {
@@ -901,10 +901,10 @@
   ],
   "methods": [
     "control90",
-    "tuned_serial"
+    "paired"
   ],
-  "step": 3,
-  "attempt": 2,
+  "step": 4,
+  "attempt": 1,
   "repositories": [
     "lenamkhanhh/geo-sweeps",
     "wibulord2k7/geo-sweeps",
@@ -914,11 +914,11 @@
   "artifact_rows": 2,
   "partition": "case_index % 3",
   "method_notes": {
-    "control90": "Unmodified original sblocks90,max96",
-    "tuned_serial": "Same original serial k schedule/time allocation;confirmed6parameter setting;deadline fixes;paid remaining-budget fallback only on failure/empty/unsafe output"
+    "mrr_only": "MRR rigid normalization, same original quantities, full cold block slices",
+    "paired": "MRR+grid/refine convex-hull proxies;gap1.025,density>=.85,bbox gain>=.02;equal-budget MRR alternative per block;short raw refinement"
   },
   "block_metric": "Exact mm/kit reconstructed from native output; pair same case,k,seed; failed/missing pairs reported explicitly",
-  "data_dir": "val49_data",
   "cohort": "val",
+  "data_dir": "val49_data",
   "one_use": true
 }
