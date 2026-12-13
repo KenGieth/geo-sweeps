@@ -1,0 +1,43 @@
+name: budget31v3-analyze
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+      PILOT_RUN: ${{ inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2
+      - run: python -m coverage run --include='*/budget31/analyze.py' -m pytest budget31/test_analyze.py budget31v3/test_stability_analysis.py -q
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          pattern: budget31v3-*
+          path: pilot-artifacts
+      - name: Independent unchanged-checker rejudge and case bootstrap
+        run: |
+          python -m coverage run --append --include='*/budget31/analyze.py' budget31/analyze.py --artifacts pilot-artifacts --output analysis --run-id "$PILOT_RUN" --protocol budget31v3
+          python -m coverage report -m --fail-under=80
+      - name: Preserve verified data-only report
+        run: |
+          tar -czf analysis.tar.gz analysis/summary.json analysis/verified_rows.jsonl
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in analysis.tar.gz -out analysis.tar.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: budget31v3-analysis
+          path: analysis.tar.enc
+          retention-days: 30
