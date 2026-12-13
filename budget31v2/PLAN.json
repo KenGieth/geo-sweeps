@@ -111,7 +111,7 @@
   "changes": [
     "grow-only inner separator deadline check",
     "bounded graceful interrupt then hard kill with raw logs",
-    "grow from disjoint block boxes, independently audited at extended width",
+    "preserve original grow sliding; audit warm layout at extended integer sheet length",
     "refine active n+1 block maximizing copies times length; skip unused blocks"
   ],
   "hypotheses": {
@@ -124,5 +124,8 @@
   },
   "build_run": "49075290438",
   "upstream": "6186a79ecc33ba74a4b559b74eb68910c830e073",
+  "invalidated_run": "49075813188",
+  "invalidation_reason": "Warm audit passed fractional sheet dimension to unchanged checker, forcing error fallback; entire cohort excluded before score analysis",
+  "revision": "Corrected integer audit; keep original slide after historical geometry verification",
   "grow_binary_sha256": "6e6de7de4a9f98fcffefa8c2e36a33c24292ba76521768c4d8bdc5db13b3b206"
 }
