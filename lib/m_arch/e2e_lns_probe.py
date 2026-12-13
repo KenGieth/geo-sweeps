@@ -30,6 +30,9 @@ def solve(data,doc,method,seconds,seed,folder,target_width):
         raw,info=fixes.run_cli(doc,folder,seconds,seed,target_width,3,.002)
     elif method=='windows':
         raw,info=lns.repair(data,doc,seconds,seed,folder)
+    elif method=='hybrid':
+        from e2e_lns_hybrid import repair
+        raw,info=repair(data,doc,seconds,seed,folder,target_width)
     else:raise ValueError('Unknown probe method')
     candidate=certify(data,b.st.unnest(raw),n) if raw else None
     keep=bool(candidate and candidate['length']<=initial['length'])

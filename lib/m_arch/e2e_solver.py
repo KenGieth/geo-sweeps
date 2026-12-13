@@ -78,7 +78,9 @@ def main():
     p.add_argument('--budget',type=float,default=120);p.add_argument('--seed',type=int,default=42)
     a=p.parse_args();output=Path(a.output);output.parent.mkdir(parents=True,exist_ok=True)
     path=ROOT/'e2e26/RETAINED.json';config=json.loads(path.read_text()) if path.exists() else dict(engine='control90')
-    result,meta=solve(json.loads(Path(a.input).read_text(encoding='utf-8-sig')),a.budget,a.seed,output.parent/'work',config['engine'])
+    data=json.loads(Path(a.input).read_text(encoding='utf-8-sig'))
+    result,meta=solve(data,a.budget,a.seed,output.parent/'work',config['engine'])
+    meta.update(b.judge(data,result),margin=b.safety.margin_audit(data,result))
     output.write_text(json.dumps(result,allow_nan=False),encoding='utf8')
     output.with_suffix('.metrics.json').write_text(json.dumps(meta,indent=2),encoding='utf8')
 

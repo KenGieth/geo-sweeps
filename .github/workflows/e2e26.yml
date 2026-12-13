@@ -1,5 +1,5 @@
 name: e2e26
-run-name: E2E step4 MRR and paired geometry shard ${{ inputs.shard }}
+run-name: E2E step5 MRR and paired geometry shard ${{ inputs.shard }}
 on:
   workflow_dispatch:
     inputs:
