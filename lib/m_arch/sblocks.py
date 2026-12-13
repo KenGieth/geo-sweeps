@@ -159,10 +159,12 @@ def solve(data, budget=105, seed=42, workdir=None, block_share=0.5, max_pieces=6
     npk = sum(p['quantity'] for p in data['pieces'])
     ub = math.floor(data['L']*data['W']/core.kit_area(data))
     ks = [k for k in range(1, 13) if k*npk <= max_pieces and k <= ub][:4] or [1]
-    per = max(4.0, (budget*block_share)/len(ks))
+    block_end = start+min(budget*block_share, budget-14)
     blocks, log = [], dict(ks=ks)
     for i, k in enumerate(ks):
-        if deadline-time.perf_counter() < per+10:
+        left = block_end-time.perf_counter()
+        per = left/(len(ks)-i)
+        if per < 4:
             break
         b = make_block(data, k, per, seed+i, folder/f'block_{k}')
         if b:
