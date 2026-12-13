@@ -73,7 +73,8 @@ def replicate(tile, tile_w, H, per_row, rows, gap=TILE_GAP):
 def warm_doc(data, placed_items, n):
     """Sparrow warm-start document (instance fields + solution) for n kits laid out as placed_items."""
     doc = sw.instance_doc(data, n)
-    doc['solution'] = dict(strip_width=0.0, layout=dict(container_id=0, placed_items=placed_items))
+    doc['solution'] = dict(strip_width=0.0, layout=dict(container_id=0, placed_items=placed_items, density=0.0),
+                           density=0.0, run_time_sec=0)
     doc['solution']['strip_width'] = float(sw.extents(data, doc))
     return doc
 
