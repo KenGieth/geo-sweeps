@@ -31,6 +31,7 @@ import safety  # noqa: E402
 core, judge = sw.core, sw.judge
 SEP = 1.021
 SHRINK = float(os.environ.get('SBLOCK_SHRINK', '1.0'))
+GROW_EXTRA = float(os.environ.get('SBLOCK_EXTRA', '2.0'))
 sw.SEP = SEP
 sw.APPEND_GAP = 3.0
 
@@ -108,7 +109,7 @@ def compose_exact(blocks, m):
     return sorted(seq, key=lambda b: -b['length'])
 
 
-def place_blocks(data, seq, slide_deadline):
+def place_blocks(data, seq, slide_deadline, extra=0.01):
     """Lay blocks left to right; slide each block left until clearance to placed pieces reaches SEP."""
     placed, shapes = [], []
     x = 0.0
@@ -142,7 +143,7 @@ def place_blocks(data, seq, slide_deadline):
                 dx -= shift
         placed.extend(moved)
         shapes.extend(shape_at(data, it) for it in moved)
-        x = dx+b['length']+SEP+0.01
+        x = dx+b['length']+SEP+extra
     return placed
 
 
@@ -189,7 +190,7 @@ def solve(data, budget=105, seed=42, workdir=None, block_share=0.5, max_pieces=6
         seq = compose_exact(blocks, target)
         if seq is None:
             break
-        items = place_blocks(data, seq, deadline-5)
+        items = place_blocks(data, seq, 0.0, extra=GROW_EXTRA)  # no slide: keep the start feasible for sparrow's own shapes
         sdoc = st.warm_doc(data, items, target)
         width0 = sw.extents(data, sdoc)
         remaining = deadline-time.perf_counter()
