@@ -1,6 +1,6 @@
 {
-  "epoch": "R1_DEV1",
-  "step": "R1",
+  "epoch": "R2_DEV1",
+  "step": "R2",
   "cohort": "dev",
   "attempt": 1,
   "cases": [
@@ -727,36 +727,32 @@
   ],
   "methods": {
     "control": {
-      "script": "lib/m_arch/e2e_solver.py",
+      "script": "lib/m_arch/round2_gap.py",
       "budget": 120,
       "args": []
     },
-    "default": {
-      "script": "lib/m_arch/solver_v2.py",
-      "budget": 105,
-      "args": [
-        "--profile",
-        "gap102",
-        "--rot-mode",
-        "hybrid",
-        "--threads",
-        "3"
-      ]
-    },
-    "cut55": {
-      "script": "lib/m_arch/round2_solver.py",
+    "gap102": {
+      "script": "lib/m_arch/round2_gap.py",
       "budget": 120,
       "args": [
-        "--cut",
-        "55"
+        "--gap",
+        "1.02"
       ]
     },
-    "cut65": {
-      "script": "lib/m_arch/round2_solver.py",
+    "gap101": {
+      "script": "lib/m_arch/round2_gap.py",
       "budget": 120,
       "args": [
-        "--cut",
-        "65"
+        "--gap",
+        "1.01"
+      ]
+    },
+    "gap1006": {
+      "script": "lib/m_arch/round2_gap.py",
+      "budget": 120,
+      "args": [
+        "--gap",
+        "1.006"
       ]
     }
   },
@@ -814,6 +810,8 @@
     2,
     0
   ],
-  "selection": "Two cutoffs55/65 prespecified before outcomes; select minimal meanWA among eligible; no further cutoff values",
-  "gates": "candidate allvalid+margin,maxwall<=110,total>=control,BTC>control,no case vsdefault<-1;fallback onabort>=35s"
+  "selection": "One prespecified sweep; leastmeanWA amongeligible; prefer1.01 if1.006 needsmorejitterrepairs",
+  "gates": "valid+margin,maxwall110,total>=control,BTC>control; marginfallback count no increase",
+  "arc_rule": "Explicit radius or polygon>=12vertices conservatively treated as arc: candidategap1.010",
+  "gap_scope": "cold construction only,original PS fallback gap102 unchanged"
 }
