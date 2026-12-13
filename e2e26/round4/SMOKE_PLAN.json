@@ -1,5 +1,5 @@
 {
-  "epoch": "V4_SMOKE1",
+  "epoch": "V4_SMOKE1_FIXTURE_REPAIR",
   "indices": [
     0,
     1,
@@ -24,5 +24,6 @@
     "No AVX2 is forced plain-branch selection, not CPU instruction emulation.",
     "Atomic persistence uses a deliberately sleeping launcher killed at115s; solver budget20s."
   ],
-  "policy": "Only crash/schema fixes; no quality retuning, locked or default changes."
+  "policy": "Only crash/schema fixes; no quality retuning, locked or default changes.",
+  "repair_of": 49158577970
 }
