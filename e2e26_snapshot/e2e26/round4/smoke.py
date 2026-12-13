@@ -1,5 +1,5 @@
 """Explicit synthetic edgeQA only; no contest/locked input is loaded."""
-import argparse,hashlib,json,math,os,subprocess,sys,threading,time
+import argparse,hashlib,json,math,os,shlex,shutil,subprocess,sys,threading,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'lib/m_check'),str(ROOT/'lib/m_arch'),str(ROOT/'e2e26')]
@@ -40,6 +40,38 @@ def grade(case,folder):
     return dict(valid=verdict['valid'],n=verdict['n'],margin_ok=audit['margin_ok'],margin=audit,errors=verdict['errors'])
 
 
+def isa_shadow(out):
+    """Test-only copy: execute native subprocesses under a CPU without AVX/AVX2.
+
+    Original sources/checker/binaries remain byte-identical. Host Python geometry
+    is not CPU-emulated; every repository native executable is wrapped explicitly.
+    """
+    root=ROOT/'isa_shadow';root.mkdir();wrapped=[];probes=[]
+    audit=out/'qemu-invocations.log';stderr=out/'qemu-stderr.log'
+    probe_source=out/'cpuid.c';probe_binary=out/'cpuid'
+    probe_source.write_text('#include <cpuid.h>\n#include <stdio.h>\nint main(){unsigned a,b,c,d,avx=0,avx2=0,m;__cpuid(0,m,b,c,d);__cpuid(1,a,b,c,d);avx=(c>>28)&1;if(m>=7){__cpuid_count(7,0,a,b,c,d);avx2=(b>>5)&1;}printf("{\\"AVX\\":%u,\\"AVX2\\":%u}\\n",avx,avx2);return 0;}\n')
+    subprocess.run(['cc','-O0','-march=x86-64',str(probe_source),'-o',str(probe_binary)],check=True,capture_output=True)
+    cpuid=json.loads(subprocess.check_output(['/usr/bin/qemu-x86_64','-cpu','Nehalem',str(probe_binary)]));assert cpuid==dict(AVX=0,AVX2=0)
+    (out/'cpuid.json').write_text(json.dumps(cpuid))
+    for name in json.loads((ROOT/'e2e26/SOURCES.json').read_text()):
+        if name.endswith('.enc'):continue
+        source=ROOT/name;target=root/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
+        with source.open('rb') as stream:elf=stream.read(4)==b'\x7fELF'
+        if not elf or name.endswith('.so'):continue
+        actual=target.with_name(target.name+'.original-elf');target.rename(actual)
+        program=("#!/bin/sh\n"+
+            "printf 'START %s %s\\n' "+shlex.quote(name)+" \"$$\" >> "+shlex.quote(str(audit))+"\n"+
+            "/usr/bin/qemu-x86_64 -cpu Nehalem "+shlex.quote(str(actual))+" \"$@\" 2>> "+shlex.quote(str(stderr))+"\n"+
+            "qa_code=$?\nprintf 'EXIT %s %s %s\\n' "+shlex.quote(name)+" \"$$\" \"$qa_code\" >> "+shlex.quote(str(audit))+"\nexit \"$qa_code\"\n")
+        target.write_text(program);target.chmod(0o755);actual.chmod(0o755);wrapped.append(name)
+    for name in ['lib/m_warm/bin/rebuilt_irregular','budget31v2/native/sparrow_deadline']:
+        completed=subprocess.run([str(root/name),'--help'],capture_output=True,text=True,timeout=8)
+        probes.append(dict(binary=name,returncode=completed.returncode,help_stdout_sha256=hashlib.sha256(completed.stdout.encode()).hexdigest()))
+    return root,dict(cpu_model='Nehalem',AVX=False,AVX2=False,method='qemu-user native subprocess emulation',
+        host_python_emulated=False,cpuid=cpuid,wrapped_binaries=wrapped,startup_probes=probes,
+        qemu_version=subprocess.check_output(['/usr/bin/qemu-x86_64','--version'],text=True).splitlines()[0])
+
+
 def worker(index):
     plan=json.loads((ROOT/'e2e26/round4/SMOKE_PLAN.json').read_text());case=fixtures()[index]
     for name,digest in json.loads((ROOT/'e2e26/SOURCES.json').read_text()).items():assert sha(ROOT/name)==digest
@@ -51,6 +83,11 @@ def worker(index):
     if case.get('force_no_avx2'):os.environ['ROUND4_FORCE_NO_AVX2']='1'
     command=[sys.executable,str(ROOT/'lib/m_arch/round4_solver.py'),'--input',str(inp),'--output',str(output),
         '--budget',str(case['budget']),'--seed','42','--flags',json.dumps(plan['flags'],separators=(',',':'))]
+    isa=None
+    if case.get('force_no_avx2') and plan.get('qemu_native_ISA'):
+        shadow,isa=isa_shadow(out);command[1]=str(shadow/'lib/m_arch/round4_solver.py')
+        os.environ.update(PS_NATIVE_EXE=str(shadow/'lib/m_warm/bin/rebuilt_irregular'),
+            SPARROW_BLOCK_EXE=str(shadow/'budget31v2/native/sparrow_deadline'),SPARROW_GROW_EXE=str(shadow/'budget31v2/native/sparrow_deadline'))
     # This deliberately hung launcher runs the solver for20s,then only sleeps.
     # Killing the launcher at115s tests persistence without extending solverbudget.
     if case.get('kill_launcher_at115'):
@@ -68,11 +105,16 @@ def worker(index):
     verdict=grade(case,out);expected=(verdict['n']==0) if case.get('expect_empty') else verdict['n']>=1
     process_ok=execution['status']=='OK' or (case.get('kill_launcher_at115') and execution['status']=='TIMEOUT')
     early_ok=bool(seen and seen[0]['valid'] and seen[0]['margin_ok'] and seen[0]['first_seen_s']<10)
-    passed=process_ok and verdict['valid'] and verdict['margin_ok'] and expected and (not case.get('kill_launcher_at115') or early_ok)
+    if isa:
+        events=(out/'qemu-invocations.log').read_text();errors=(out/'qemu-stderr.log').read_text()
+        isa['invocation_starts']=events.count('START ');isa['pipeline_native_invocations']=isa['invocation_starts']-len(isa['startup_probes'])
+        isa['no_illegal_instruction']=not any(x in errors.lower() for x in ['illegal instruction','signal 4','uncaught target signal']) and not any(line.split()[-1]=='132' for line in events.splitlines() if line.startswith('EXIT '))
+        isa['passed']=all(p['returncode']==0 for p in isa['startup_probes']) and isa['pipeline_native_invocations']>0 and isa['no_illegal_instruction']
+    passed=process_ok and verdict['valid'] and verdict['margin_ok'] and expected and (not case.get('kill_launcher_at115') or early_ok) and (isa is None or isa['passed'])
     row=dict(case_id=case['id'],edge_group=case['group'],passed=bool(passed),execution=execution,**verdict,
         early_observation=seen[0] if seen else None,input_sha256=sha(inp),output_sha256=sha(output) if output.exists() else None,
         solver_budget_seconds=case['budget'],launcher_kill_seconds=115 if case.get('kill_launcher_at115') else None,
-        noAVX2_simulated_branch=case.get('force_no_avx2',False),flags=plan['flags'],
+        noAVX2_simulated_branch=case.get('force_no_avx2',False) and isa is None,native_ISA_emulation=isa,flags=plan['flags'],
         synthetic_only=True,source_manifest_sha256=sha(ROOT/'e2e26/SOURCES.json'),repository=os.environ['GITHUB_REPOSITORY'],run_id=os.environ['GITHUB_RUN_ID'],
         fixture_properties={k:v for k,v in case.items() if k not in ['data']})
     (out/'row.json').write_text(json.dumps(row,indent=2));manifest={f.name:sha(f) for f in out.iterdir() if f.is_file()}
@@ -93,6 +135,12 @@ def verify():
         expected=grade(case,folder);assert all(repro_equal(row[k],v) for k,v in expected.items())
         assert sha(folder/'input.json')==row['input_sha256'] and sha(folder/'output.json')==row['output_sha256']
         assert repro_equal(json.loads((folder/'input.json').read_text()),case['data'])
+        if row.get('native_ISA_emulation'):
+            isa=row['native_ISA_emulation'];assert json.loads((folder/'cpuid.json').read_text())==isa['cpuid']==dict(AVX=0,AVX2=0)
+            events=(folder/'qemu-invocations.log').read_text();errors=(folder/'qemu-stderr.log').read_text().lower()
+            assert events.count('START ')-len(isa['startup_probes'])==isa['pipeline_native_invocations']>0
+            assert isa['passed'] and all(p['returncode']==0 for p in isa['startup_probes'])
+            assert not any(x in errors for x in ['illegal instruction','signal 4','uncaught target signal'])
         rows.append(row)
     plan=json.loads((ROOT/'e2e26/round4/SMOKE_PLAN.json').read_text())
     expected_ids={fixtures()[i]['id'] for i in plan.get('indices',range(len(fixtures())))}
