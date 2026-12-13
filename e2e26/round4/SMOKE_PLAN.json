@@ -1,14 +1,7 @@
 {
-  "epoch": "V4_SMOKE1_FIXTURE_REPAIR",
+  "epoch": "V4_SMOKE_NATIVE_ISA",
   "indices": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
+    5
   ],
   "flags": {
     "watchdog": false,
@@ -21,9 +14,10 @@
   "solver_budget_seconds": 20,
   "seed": 42,
   "caveats": [
-    "No AVX2 is forced plain-branch selection, not CPU instruction emulation.",
-    "Atomic persistence uses a deliberately sleeping launcher killed at115s; solver budget20s."
+    "Native subprocesses emulated as Nehalem; host Python geometry remains on runner CPU."
   ],
   "policy": "Only crash/schema fixes; no quality retuning, locked or default changes.",
-  "repair_of": 49158577970
+  "repair_of": 49158577970,
+  "qemu_native_ISA": true,
+  "purpose": "Complete missing native no-AVX2 coverage; synthetic only,20s,not a quality evaluation."
 }
