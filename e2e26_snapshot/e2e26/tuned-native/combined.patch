@@ -1,0 +1,360 @@
+diff --git a/cli/src/args.rs b/cli/src/args.rs
+index 60ae266..ad05b96 100644
+--- a/cli/src/args.rs
++++ b/cli/src/args.rs
+@@ -31,11 +31,16 @@ pub struct MainCli {
+     /// Number of worker threads used by the separator
+     #[arg(long)]
+     pub workers: Option<NonZeroUsize>,
++
++    /// JSON overrides of E2E research parameters; empty object keeps upstream defaults.
++    #[arg(long)]
++    pub tune_file: Option<String>,
+ }
+ 
+ impl MainCli {
+     /// Applies optional CLI values that override the default optimizer configuration.
+     pub fn apply_config_overrides(&self, config: &mut SparrowConfig) {
++        if let Some(path) = &self.tune_file { sparrow::e2e_tune::apply_file(path, config).expect("invalid E2E CLI tuning"); }
+         if let Some(rng_seed) = self.rng_seed {
+             warn!("[MAIN] overriding RNG seed: {rng_seed}");
+             config.rng_seed = Some(rng_seed as usize);
+diff --git a/src/e2e_tune.rs b/src/e2e_tune.rs
+new file mode 100644
+index 0000000..de31e2b
+--- /dev/null
++++ b/src/e2e_tune.rs
+@@ -0,0 +1,217 @@
++//! Original E2E tuning adapter. Gap policy and final checker are unchanged.
++use std::sync::OnceLock;
++use crate::config::SparrowConfig;
++#[derive(Debug, Clone, Copy)]
++pub struct Tuning {
++    pub expl_patience: usize,
++    pub expl_strikes: usize,
++    pub expl_samples: usize,
++    pub expl_focused: usize,
++    pub expl_descents: usize,
++    pub cmpr_patience: usize,
++    pub cmpr_strikes: usize,
++    pub cmpr_samples: usize,
++    pub cmpr_focused: usize,
++    pub cmpr_descents: usize,
++    pub shrink_step: f32,
++    pub cmpr_shrink_max: f32,
++    pub cmpr_shrink_min: f32,
++    pub pool_stddev: f32,
++    pub large_cutoff: f32,
++    pub poles0: usize,
++    pub poles1: usize,
++    pub poles2: usize,
++    pub pole_area: f32,
++    pub proxy_epsilon: f32,
++    pub gls_max_inc: f32,
++    pub gls_min_inc: f32,
++    pub gls_decay: f32,
++}
++pub const DEFAULT: Tuning = Tuning {
++    expl_patience: 200,
++    expl_strikes: 3,
++    expl_samples: 50,
++    expl_focused: 25,
++    expl_descents: 3,
++    cmpr_patience: 100,
++    cmpr_strikes: 5,
++    cmpr_samples: 50,
++    cmpr_focused: 25,
++    cmpr_descents: 3,
++    shrink_step: 0.001f32,
++    cmpr_shrink_max: 0.0005f32,
++    cmpr_shrink_min: 1e-05f32,
++    pool_stddev: 0.25f32,
++    large_cutoff: 0.75f32,
++    poles0: 64,
++    poles1: 16,
++    poles2: 8,
++    pole_area: 0.5f32,
++    proxy_epsilon: 0.01f32,
++    gls_max_inc: 2.0f32,
++    gls_min_inc: 1.2f32,
++    gls_decay: 0.95f32,
++};
++static TUNING: OnceLock<Tuning> = OnceLock::new();
++#[inline]
++pub fn get() -> &'static Tuning { TUNING.get().unwrap_or(&DEFAULT) }
++pub fn parse_json(text: &str) -> anyhow::Result<Tuning> {
++    let value: serde_json::Value = serde_json::from_str(text)?;
++    let values = value.as_object().ok_or_else(|| anyhow::anyhow!("tuning must be an object"))?;
++    let known = ["expl_patience", "expl_strikes", "expl_samples", "expl_focused", "expl_descents", "cmpr_patience", "cmpr_strikes", "cmpr_samples", "cmpr_focused", "cmpr_descents", "shrink_step", "cmpr_shrink_max", "cmpr_shrink_min", "pool_stddev", "large_cutoff", "poles0", "poles1", "poles2", "pole_area", "proxy_epsilon", "gls_max_inc", "gls_min_inc", "gls_decay"];
++    anyhow::ensure!(values.keys().all(|k| known.contains(&k.as_str())), "unknown tuning parameter");
++    let mut result = DEFAULT;
++    if let Some(value) = values.get("expl_patience") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric expl_patience"))?;
++        anyhow::ensure!(x.is_finite() && x >= 20.0f64 && x <= 800.0f64 && x.fract() == 0.0, "out of range expl_patience");
++        result.expl_patience = x as usize;
++    }
++    if let Some(value) = values.get("expl_strikes") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric expl_strikes"))?;
++        anyhow::ensure!(x.is_finite() && x >= 1.0f64 && x <= 10.0f64 && x.fract() == 0.0, "out of range expl_strikes");
++        result.expl_strikes = x as usize;
++    }
++    if let Some(value) = values.get("expl_samples") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric expl_samples"))?;
++        anyhow::ensure!(x.is_finite() && x >= 8.0f64 && x <= 200.0f64 && x.fract() == 0.0, "out of range expl_samples");
++        result.expl_samples = x as usize;
++    }
++    if let Some(value) = values.get("expl_focused") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric expl_focused"))?;
++        anyhow::ensure!(x.is_finite() && x >= 4.0f64 && x <= 100.0f64 && x.fract() == 0.0, "out of range expl_focused");
++        result.expl_focused = x as usize;
++    }
++    if let Some(value) = values.get("expl_descents") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric expl_descents"))?;
++        anyhow::ensure!(x.is_finite() && x >= 1.0f64 && x <= 8.0f64 && x.fract() == 0.0, "out of range expl_descents");
++        result.expl_descents = x as usize;
++    }
++    if let Some(value) = values.get("cmpr_patience") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric cmpr_patience"))?;
++        anyhow::ensure!(x.is_finite() && x >= 20.0f64 && x <= 500.0f64 && x.fract() == 0.0, "out of range cmpr_patience");
++        result.cmpr_patience = x as usize;
++    }
++    if let Some(value) = values.get("cmpr_strikes") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric cmpr_strikes"))?;
++        anyhow::ensure!(x.is_finite() && x >= 1.0f64 && x <= 10.0f64 && x.fract() == 0.0, "out of range cmpr_strikes");
++        result.cmpr_strikes = x as usize;
++    }
++    if let Some(value) = values.get("cmpr_samples") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric cmpr_samples"))?;
++        anyhow::ensure!(x.is_finite() && x >= 8.0f64 && x <= 200.0f64 && x.fract() == 0.0, "out of range cmpr_samples");
++        result.cmpr_samples = x as usize;
++    }
++    if let Some(value) = values.get("cmpr_focused") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric cmpr_focused"))?;
++        anyhow::ensure!(x.is_finite() && x >= 4.0f64 && x <= 100.0f64 && x.fract() == 0.0, "out of range cmpr_focused");
++        result.cmpr_focused = x as usize;
++    }
++    if let Some(value) = values.get("cmpr_descents") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric cmpr_descents"))?;
++        anyhow::ensure!(x.is_finite() && x >= 1.0f64 && x <= 8.0f64 && x.fract() == 0.0, "out of range cmpr_descents");
++        result.cmpr_descents = x as usize;
++    }
++    if let Some(value) = values.get("shrink_step") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric shrink_step"))?;
++        anyhow::ensure!(x.is_finite() && x >= 0.0001f64 && x <= 0.005f64, "out of range shrink_step");
++        result.shrink_step = x as f32;
++    }
++    if let Some(value) = values.get("cmpr_shrink_max") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric cmpr_shrink_max"))?;
++        anyhow::ensure!(x.is_finite() && x >= 0.0001f64 && x <= 0.005f64, "out of range cmpr_shrink_max");
++        result.cmpr_shrink_max = x as f32;
++    }
++    if let Some(value) = values.get("cmpr_shrink_min") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric cmpr_shrink_min"))?;
++        anyhow::ensure!(x.is_finite() && x >= 1e-06f64 && x <= 0.0001f64, "out of range cmpr_shrink_min");
++        result.cmpr_shrink_min = x as f32;
++    }
++    if let Some(value) = values.get("pool_stddev") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric pool_stddev"))?;
++        anyhow::ensure!(x.is_finite() && x >= 0.05f64 && x <= 1.0f64, "out of range pool_stddev");
++        result.pool_stddev = x as f32;
++    }
++    if let Some(value) = values.get("large_cutoff") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric large_cutoff"))?;
++        anyhow::ensure!(x.is_finite() && x >= 0.4f64 && x <= 0.95f64, "out of range large_cutoff");
++        result.large_cutoff = x as f32;
++    }
++    if let Some(value) = values.get("poles0") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric poles0"))?;
++        anyhow::ensure!(x.is_finite() && x >= 16.0f64 && x <= 128.0f64 && x.fract() == 0.0, "out of range poles0");
++        result.poles0 = x as usize;
++    }
++    if let Some(value) = values.get("poles1") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric poles1"))?;
++        anyhow::ensure!(x.is_finite() && x >= 4.0f64 && x <= 64.0f64 && x.fract() == 0.0, "out of range poles1");
++        result.poles1 = x as usize;
++    }
++    if let Some(value) = values.get("poles2") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric poles2"))?;
++        anyhow::ensure!(x.is_finite() && x >= 2.0f64 && x <= 32.0f64 && x.fract() == 0.0, "out of range poles2");
++        result.poles2 = x as usize;
++    }
++    if let Some(value) = values.get("pole_area") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric pole_area"))?;
++        anyhow::ensure!(x.is_finite() && x >= 0.3f64 && x <= 0.8f64, "out of range pole_area");
++        result.pole_area = x as f32;
++    }
++    if let Some(value) = values.get("proxy_epsilon") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric proxy_epsilon"))?;
++        anyhow::ensure!(x.is_finite() && x >= 0.0025f64 && x <= 0.04f64, "out of range proxy_epsilon");
++        result.proxy_epsilon = x as f32;
++    }
++    if let Some(value) = values.get("gls_max_inc") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric gls_max_inc"))?;
++        anyhow::ensure!(x.is_finite() && x >= 1.3f64 && x <= 3.0f64, "out of range gls_max_inc");
++        result.gls_max_inc = x as f32;
++    }
++    if let Some(value) = values.get("gls_min_inc") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric gls_min_inc"))?;
++        anyhow::ensure!(x.is_finite() && x >= 1.01f64 && x <= 1.5f64, "out of range gls_min_inc");
++        result.gls_min_inc = x as f32;
++    }
++    if let Some(value) = values.get("gls_decay") {
++        let x = value.as_f64().ok_or_else(|| anyhow::anyhow!("non-numeric gls_decay"))?;
++        anyhow::ensure!(x.is_finite() && x >= 0.8f64 && x <= 0.999f64, "out of range gls_decay");
++        result.gls_decay = x as f32;
++    }
++    anyhow::ensure!(result.cmpr_shrink_min <= result.cmpr_shrink_max, "inverted shrink range");
++    anyhow::ensure!(result.poles0 >= result.poles1 && result.poles1 >= result.poles2, "non-monotone poles");
++    anyhow::ensure!(result.gls_max_inc >= result.gls_min_inc, "inverted GLS multipliers");
++    Ok(result)
++}
++pub fn apply_file(path: &str, config: &mut SparrowConfig) -> anyhow::Result<()> {
++    let t = parse_json(&std::fs::read_to_string(path)?)?;
++    TUNING.set(t).map_err(|_| anyhow::anyhow!("tuning already initialized"))?;
++    config.expl_cfg.separator_config.iter_no_imprv_limit = t.expl_patience;
++    config.expl_cfg.separator_config.strike_limit = t.expl_strikes;
++    config.expl_cfg.separator_config.sample_config.n_container_samples = t.expl_samples;
++    config.expl_cfg.separator_config.sample_config.n_focussed_samples = t.expl_focused;
++    config.expl_cfg.separator_config.sample_config.n_coord_descents = t.expl_descents;
++    config.cmpr_cfg.separator_config.iter_no_imprv_limit = t.cmpr_patience;
++    config.cmpr_cfg.separator_config.strike_limit = t.cmpr_strikes;
++    config.cmpr_cfg.separator_config.sample_config.n_container_samples = t.cmpr_samples;
++    config.cmpr_cfg.separator_config.sample_config.n_focussed_samples = t.cmpr_focused;
++    config.cmpr_cfg.separator_config.sample_config.n_coord_descents = t.cmpr_descents;
++    config.expl_cfg.shrink_step = t.shrink_step;
++    config.cmpr_cfg.shrink_range.0 = t.cmpr_shrink_max;
++    config.cmpr_cfg.shrink_range.1 = t.cmpr_shrink_min;
++    config.expl_cfg.solution_pool_distribution_stddev = t.pool_stddev;
++    config.expl_cfg.large_item_ch_area_cutoff_percentile = t.large_cutoff;
++    config.cde_config.item_surrogate_config.n_pole_limits[0].0 = t.poles0;
++    config.cde_config.item_surrogate_config.n_pole_limits[1].0 = t.poles1;
++    config.cde_config.item_surrogate_config.n_pole_limits[2].0 = t.poles2;
++    config.cde_config.item_surrogate_config.ff_pole_area_ratio = t.pole_area;
++    log::info!("[E2E] CLI tuning: {:?}", t);
++    Ok(())
++}
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test] fn defaults_match_upstream() { let t=parse_json("{}").unwrap(); assert_eq!(t.expl_patience,200); assert_eq!(t.proxy_epsilon,0.01); }
++    #[test] fn rejects_unknown_key() { assert!(parse_json(r#"{"unknown":1}"#).is_err()); }
++    #[test] fn rejects_fractional_count() { assert!(parse_json(r#"{"poles0":64.5}"#).is_err()); }
++    #[test] fn rejects_invalid_ranges() { assert!(parse_json(r#"{"gls_decay":2}"#).is_err()); assert!(parse_json(r#"{"poles0":16,"poles1":32}"#).is_err()); }
++    #[test] fn accepts_valid_override() { let t=parse_json(r#"{"expl_patience":100,"gls_decay":0.9}"#).unwrap(); assert_eq!(t.expl_patience,100); assert_eq!(t.gls_decay,0.9); }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 4941f07..0a4b44d 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -36,4 +36,5 @@ pub const EXPORT_ONLY_FINAL_SVG: bool = true;
+ pub const EXPORT_ONLY_FINAL_SVG: bool = false;
+ 
+ #[cfg(all(feature = "live_svg", feature = "only_final_svg"))]
+-compile_error!("The features `live_svg` and `only_final_svg` are mutually exclusive.");
+\ No newline at end of file
++compile_error!("The features `live_svg` and `only_final_svg` are mutually exclusive.");
++pub mod e2e_tune;
+diff --git a/src/optimizer/explore.rs b/src/optimizer/explore.rs
+index fab6e2e..7855a67 100644
+--- a/src/optimizer/explore.rs
++++ b/src/optimizer/explore.rs
+@@ -24,6 +24,7 @@ pub fn exploration_phase(sep: &mut Separator, sol_listener: &mut impl SolutionLi
+     let start = Instant::now();
+     let initial_eval_count = sep.total_evals;
+     let width_lower_bound = super::strip_width_lower_bound(&sep.prob);
++    let target_width: Option<f32> = std::env::var("SPARROW_TARGET_WIDTH").ok().and_then(|s| s.parse::<f32>().ok());
+     let mut current_width = sep.prob.strip_width();
+     let mut best_width = current_width;
+ 
+@@ -48,7 +49,15 @@ pub fn exploration_phase(sep: &mut Separator, sol_listener: &mut impl SolutionLi
+                 sol_listener.report(ReportType::ExplFeas, &local_best.0);
+             }
+             // Shrink the strip width and clear the infeasible solution pool
+-            let next_width = current_width * (1.0 - config.shrink_step);
++            if let Some(t) = target_width {
++                if current_width <= t {
++                    info!("[EXPL] target width {:.3} reached (width: {:.3})", t, current_width);
++                    break;
++                }
++            }
++            let step = std::env::var("SPARROW_SHRINK_STEP").ok().and_then(|s| s.parse::<f32>().ok()).unwrap_or(config.shrink_step);
++            let mut next_width = current_width * (1.0 - step);
++            if let Some(t) = target_width { next_width = next_width.max(t); }
+             if next_width < width_lower_bound || next_width >= current_width {
+                 info!("[EXPL] stopping at strip width lower bound: {:.3}", width_lower_bound);
+                 break;
+diff --git a/src/optimizer/separator.rs b/src/optimizer/separator.rs
+index 5f1121a..4dabdd7 100644
+--- a/src/optimizer/separator.rs
++++ b/src/optimizer/separator.rs
+@@ -89,7 +89,7 @@ impl Separator {
+             let initial_strike_loss = self.ct.get_total_loss();
+             debug!("[SEP] [s:{n_strikes},i:{n_iter}]     init_l: {}",FMT().fmt2(initial_strike_loss));
+ 
+-            while n_iter_no_improvement < self.config.iter_no_imprv_limit {
++            while n_iter_no_improvement < self.config.iter_no_imprv_limit && !term.kill() {
+                 let (loss_before, w_loss_before) = (self.ct.get_total_loss(), self.ct.get_total_weighted_loss(),);
+                 sep_stats += self.move_items_multi();
+                 let (loss, w_loss) = (self.ct.get_total_loss(), self.ct.get_total_weighted_loss(),);
+diff --git a/src/quantify/mod.rs b/src/quantify/mod.rs
+index 492bc88..58cf92f 100644
+--- a/src/quantify/mod.rs
++++ b/src/quantify/mod.rs
+@@ -1,4 +1,4 @@
+-use crate::consts::OVERLAP_PROXY_EPSILON_DIAM_RATIO;
++
+ use crate::quantify::overlap_proxy::overlap_area_proxy;
+ use jagua_rs::geometry::geo_traits::DistanceTo;
+ use jagua_rs::geometry::primitives::{Rect, SPolygon};
+@@ -13,7 +13,7 @@ pub mod simd;
+ /// Algorithm 4 from https://doi.org/10.48550/arXiv.2509.13329
+ #[inline(always)]
+ pub fn quantify_collision_poly_poly(s1: &SPolygon, s2: &SPolygon) -> f32 {
+-    let epsilon = f32::max(s1.diameter(), s2.diameter()) * OVERLAP_PROXY_EPSILON_DIAM_RATIO;
++    let epsilon = f32::max(s1.diameter(), s2.diameter()) * crate::e2e_tune::get().proxy_epsilon;
+ 
+     let overlap_proxy = overlap_area_proxy(s1.surrogate(), s2.surrogate(), epsilon) + epsilon.powi(2);
+ 
+diff --git a/src/quantify/simd/mod.rs b/src/quantify/simd/mod.rs
+index 121dfa3..615740a 100644
+--- a/src/quantify/simd/mod.rs
++++ b/src/quantify/simd/mod.rs
+@@ -1,4 +1,4 @@
+-use crate::consts::OVERLAP_PROXY_EPSILON_DIAM_RATIO;
++
+ use crate::quantify::calc_shape_penalty;
+ use crate::quantify::simd::circles_soa::CirclesSoA;
+ use crate::quantify::simd::overlap_proxy_simd::poles_overlap_area_proxy_simd_bounded;
+@@ -22,7 +22,7 @@ pub fn quantify_collision_poly_poly_simd_bounded(
+     poles2: &CirclesSoA,
+     max_loss: f32,
+ ) -> Option<f32> {
+-    let epsilon = f32::max(s1.diameter(), s2.diameter()) * OVERLAP_PROXY_EPSILON_DIAM_RATIO;
++    let epsilon = f32::max(s1.diameter(), s2.diameter()) * crate::e2e_tune::get().proxy_epsilon;
+     let epsilon_sq = epsilon * epsilon;
+     let penalty = calc_shape_penalty(s1, s2);
+     let max_unscaled_overlap = {
+diff --git a/src/quantify/tracker.rs b/src/quantify/tracker.rs
+index aeef915..63f213b 100644
+--- a/src/quantify/tracker.rs
++++ b/src/quantify/tracker.rs
+@@ -1,4 +1,4 @@
+-use crate::consts::{GLS_WEIGHT_DECAY, GLS_WEIGHT_MAX, GLS_WEIGHT_MAX_INC_RATIO, GLS_WEIGHT_MIN_INC_RATIO};
++use crate::consts::GLS_WEIGHT_MAX;
+ use crate::quantify::pair_matrix::PairMatrix;
+ use crate::quantify::{quantify_collision_poly_container, quantify_collision_poly_poly};
+ use crate::util::assertions::tracker_matches_layout;
+@@ -124,11 +124,11 @@ impl CollisionTracker {
+             let multiplier = match e.loss == 0.0 {
+                 true => {
+                     // No collision at the moment, slowly decay the weight back to 1.0
+-                    GLS_WEIGHT_DECAY
++                    crate::e2e_tune::get().gls_decay
+                 },
+                 false => {
+                     // Collision detected, increase the weight based on 'how bad' the collision is relative to the worst collision
+-                    GLS_WEIGHT_MIN_INC_RATIO + (GLS_WEIGHT_MAX_INC_RATIO - GLS_WEIGHT_MIN_INC_RATIO) * (e.loss / max_loss)
++                    crate::e2e_tune::get().gls_min_inc + (crate::e2e_tune::get().gls_max_inc - crate::e2e_tune::get().gls_min_inc) * (e.loss / max_loss)
+                 },
+             };
+             e.weight = (e.weight * multiplier).clamp(1.0, GLS_WEIGHT_MAX);

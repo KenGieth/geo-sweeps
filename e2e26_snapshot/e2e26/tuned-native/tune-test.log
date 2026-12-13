@@ -1,0 +1,10 @@
+
+running 5 tests
+test e2e_tune::tests::accepts_valid_override ... ok
+test e2e_tune::tests::defaults_match_upstream ... ok
+test e2e_tune::tests::rejects_fractional_count ... ok
+test e2e_tune::tests::rejects_invalid_ranges ... ok
+test e2e_tune::tests::rejects_unknown_key ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

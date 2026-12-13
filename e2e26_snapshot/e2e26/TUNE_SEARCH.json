@@ -1,0 +1,1353 @@
+{
+  "version": "E2E_STEP3_SEARCH1",
+  "mode": "search",
+  "step": 3,
+  "attempt": 1,
+  "cases": [
+    {
+      "id": "lt_bien_nhieu_dinh_075",
+      "family": "5ba80c4dc3af86896c83f3f16b6a8ce2df87ac23fbe8ab107dc839becbcc91eb",
+      "source": "Vinh",
+      "group": "lt_bien_nhieu_dinh",
+      "input_sha256": "669f6b682e98e6bb41a16664f30165a59d33c4eee980e09913ed1817ecd8905f",
+      "features": {
+        "area_upper_bound": 71,
+        "circle_type_fraction": 0.3333333333333333,
+        "convexity_min": 0.6323517775919438,
+        "kit_area_mm2": 126357.73424557647,
+        "pieces_per_kit": 27,
+        "types": 12,
+        "vertices_max": 256
+      },
+      "file": "lt_bien_nhieu_dinh_075.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000372",
+      "family": "c291d1218a75f586bcc0924613f831f3eb469416a8440b3fa0bb2354c0ab8a90",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "dbf861487f16a1be1e094d55e4a29b77022c267f760446838bf18329496f6e5f",
+      "features": {
+        "area_upper_bound": 21,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8498929165905355,
+        "kit_area_mm2": 416015.5650055,
+        "pieces_per_kit": 27,
+        "types": 13,
+        "vertices_max": 89
+      },
+      "file": "set_000372.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000153",
+      "family": "309c160beb5d090711198209c4cf3560786b26ecae96ac71a438d678c19ac110",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "fb27f042e79f4a77e94eeb76494765d634d2604a12ed1f838339f5878fda0778",
+      "features": {
+        "area_upper_bound": 33,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4174617252320166,
+        "kit_area_mm2": 265980.23330699996,
+        "pieces_per_kit": 16,
+        "types": 8,
+        "vertices_max": 89
+      },
+      "file": "set_000153.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000203",
+      "family": "24fd11a0cadf6b8962994e4a00b18995510200d68ddb6806200f3296d5619733",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "cc09c5ecae56aebcf3d354838331e904a5651d00a02873407851d73b7a819b00",
+      "features": {
+        "area_upper_bound": 27,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8600428741897916,
+        "kit_area_mm2": 326549.779153,
+        "pieces_per_kit": 19,
+        "types": 8,
+        "vertices_max": 73
+      },
+      "file": "set_000203.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_tron_khe_1mm_010",
+      "family": "e122a9dbd0f9f43766b560b82705d2320961dceaa08e45052593fcd894c4c8ea",
+      "source": "Vinh",
+      "group": "lt_tron_khe_1mm",
+      "input_sha256": "484ba19cad95d6379ac7a3752e4d5bebe47b353b22357712dfa2dfd83694d8fb",
+      "features": {
+        "area_upper_bound": 3,
+        "circle_type_fraction": 1.0,
+        "convexity_min": 1,
+        "kit_area_mm2": 2300845.9108213997,
+        "pieces_per_kit": 3,
+        "types": 3,
+        "vertices_max": 0
+      },
+      "file": "lt_tron_khe_1mm_010.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000633",
+      "family": "1edb40dddf1b4f3c16cdc25a443d343a57d186c47eb73da6ca73c93cba407618",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "bdae586ed822ca8b52e5aed07f978804b96c5c9cec78e3eb63e6797008ba09fa",
+      "features": {
+        "area_upper_bound": 19,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8600431344784271,
+        "kit_area_mm2": 465108.276866,
+        "pieces_per_kit": 22,
+        "types": 10,
+        "vertices_max": 81
+      },
+      "file": "set_000633.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_rang_long_014",
+      "family": "abe45e83293970f2e1ab2c94e4d46bedbce9a6b327f50cd948390f5246c9bbf8",
+      "source": "Vinh",
+      "group": "lt_rang_long",
+      "input_sha256": "c0c322511a518b71914f4424870f3ad28624e8305a710cdafc80fd629aaaaab0",
+      "features": {
+        "area_upper_bound": 29,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.7660944206008584,
+        "kit_area_mm2": 301065.0,
+        "pieces_per_kit": 10,
+        "types": 2,
+        "vertices_max": 8
+      },
+      "file": "lt_rang_long_014.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000056",
+      "family": "0a261080b34be4ef9992b92adf29c0de2f54dcf6a42198b4bff973ad03136064",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "70ad5a0ae0c4ccf1d931b65a262c63ee072bdeeec102aca533f252acd4fec9b9",
+      "features": {
+        "area_upper_bound": 9,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.41746026101036204,
+        "kit_area_mm2": 998024.7628980001,
+        "pieces_per_kit": 33,
+        "types": 15,
+        "vertices_max": 89
+      },
+      "file": "set_000056.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000871",
+      "family": "8b40c515fab4fe7cd211c166d95e6fdf7d4b2581e2f5f682470fd7ce39feb076",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "291ea1f60a757e60777aa7a17942666b242093551b2682de6e516d531676bec6",
+      "features": {
+        "area_upper_bound": 40,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8770725186268761,
+        "kit_area_mm2": 220750.7642425,
+        "pieces_per_kit": 13,
+        "types": 6,
+        "vertices_max": 74
+      },
+      "file": "set_000871.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000454",
+      "family": "74842be0e6982e61753c94b576ded6152e2e0cab209cce5c2bbc1835ad699d39",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "a5b65ab7a6f2934f273062818e653fca0b7d217ec4a001d416ff531374a27143",
+      "features": {
+        "area_upper_bound": 23,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8284671525141009,
+        "kit_area_mm2": 380406.57491,
+        "pieces_per_kit": 16,
+        "types": 7,
+        "vertices_max": 75
+      },
+      "file": "set_000454.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000765",
+      "family": "a14698196eadc493396a90b74059811e5fb3f9f4cbca9986ff8c946d43b29e1c",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "9bb23fd99cffbbb8d0c8bd455ef87ec664df4912352ac07b972f525987103c9b",
+      "features": {
+        "area_upper_bound": 32,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.41727091429646995,
+        "kit_area_mm2": 274828.90021449997,
+        "pieces_per_kit": 29,
+        "types": 15,
+        "vertices_max": 96
+      },
+      "file": "set_000765.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000669",
+      "family": "1e1c049a2916c547acf45e09fe86ca11a8e8ab1cd92af263cd65af9da0198c44",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "9ce1101bc9f67d5f5dc958c03689697df53044c682ef431e6dca00487eb9559d",
+      "features": {
+        "area_upper_bound": 9,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8764919558072685,
+        "kit_area_mm2": 919782.629189,
+        "pieces_per_kit": 28,
+        "types": 14,
+        "vertices_max": 89
+      },
+      "file": "set_000669.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000591",
+      "family": "afbabba3afb3aa35cafc84c6fc73da46949107928ea8392f34d4f05a540a552b",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "6744a8726a71b9b616f3b3bcb0f607df84a4bbba4a6045bd1f3356356725b95e",
+      "features": {
+        "area_upper_bound": 24,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8764909340844858,
+        "kit_area_mm2": 369620.5512695,
+        "pieces_per_kit": 19,
+        "types": 11,
+        "vertices_max": 75
+      },
+      "file": "set_000591.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000893",
+      "family": "83c01aca1e2df0a4a936b8d298cb6e616f245ca24046dc78d8034a6282f0bce6",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "7c100a2a68b0c0e83523917708af7566e013b40901c8035fc67f37d5cad2bfcf",
+      "features": {
+        "area_upper_bound": 13,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8765580068386195,
+        "kit_area_mm2": 682106.5482925,
+        "pieces_per_kit": 32,
+        "types": 15,
+        "vertices_max": 89
+      },
+      "file": "set_000893.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000836",
+      "family": "ca0384af3856306ef7239808cbf615f56b1c8d68270a9b9284e81e7bfd7736fb",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "80619e759bda6dea0833f93085ef1038a4e26ac8d90a4d10503d98c497d08483",
+      "features": {
+        "area_upper_bound": 37,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8770712798489222,
+        "kit_area_mm2": 238821.39439149993,
+        "pieces_per_kit": 15,
+        "types": 6,
+        "vertices_max": 74
+      },
+      "file": "set_000836.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000174",
+      "family": "848b494563016a6b329bffa695a89e7aa10a819c152306190dad6bbb4ee3d391",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "19a6d8945bed533f67cc4209903e54c629d80b58d1f30b8507e267cbe4663401",
+      "features": {
+        "area_upper_bound": 22,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8770678681518527,
+        "kit_area_mm2": 395985.2710585,
+        "pieces_per_kit": 31,
+        "types": 13,
+        "vertices_max": 89
+      },
+      "file": "set_000174.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_bien_nhieu_dinh_088",
+      "family": "e803e4cd4bb44908d25237421fc3f5ea7bf2f3c7eb5eb30de161b09064c0a556",
+      "source": "Vinh",
+      "group": "lt_bien_nhieu_dinh",
+      "input_sha256": "25bf9243de6627e04d2447124850322af829a898180261a708b33e9484664b8a",
+      "features": {
+        "area_upper_bound": 59,
+        "circle_type_fraction": 0.5,
+        "convexity_min": 0.6211679930515154,
+        "kit_area_mm2": 151401.8042391805,
+        "pieces_per_kit": 31,
+        "types": 14,
+        "vertices_max": 256
+      },
+      "file": "lt_bien_nhieu_dinh_088.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_dinh_thang_hang_026",
+      "family": "b256e3a6f2a68d6b01f8fed90529893968a0a095535d3df046bf683c613f354f",
+      "source": "Vinh",
+      "group": "lt_dinh_thang_hang",
+      "input_sha256": "de4b3700df304edc2c108dbf973ba10cb761d64918af81327e31fd1bcebaff39",
+      "features": {
+        "area_upper_bound": 101,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.999999994047619,
+        "kit_area_mm2": 88452.0,
+        "pieces_per_kit": 6,
+        "types": 2,
+        "vertices_max": 7
+      },
+      "file": "lt_dinh_thang_hang_026.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000422",
+      "family": "4531275f411fe5f828f2fed688a092409773177936f8c66862744585de3a2910",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "582f6ee1362e3a9e4d10f1e86520a78220c16a8fb64395546eda730d03d6e869",
+      "features": {
+        "area_upper_bound": 16,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.41726803881700114,
+        "kit_area_mm2": 562305.746672,
+        "pieces_per_kit": 37,
+        "types": 16,
+        "vertices_max": 96
+      },
+      "file": "set_000422.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000753",
+      "family": "2dc4de49a14884bcd9051d0c8c0004e91ea440696e406d73f4b4748ea94e5d4b",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "1f4ec8d116c17256155f28e18ba1fbb0ce529861d0b367cb19ae4f672a00e577",
+      "features": {
+        "area_upper_bound": 27,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4174553036919625,
+        "kit_area_mm2": 328114.649535,
+        "pieces_per_kit": 20,
+        "types": 10,
+        "vertices_max": 89
+      },
+      "file": "set_000753.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000624",
+      "family": "3a6abac42147521d12ac8570965c03e66d2f12df909a6790c670ac7782496f33",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "46bdcc7faafcb4b21569aeeaa4979ddc1a3d57d36d4042e698ffbfea3f4da62b",
+      "features": {
+        "area_upper_bound": 35,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.417460169919257,
+        "kit_area_mm2": 254953.74240850005,
+        "pieces_per_kit": 15,
+        "types": 7,
+        "vertices_max": 89
+      },
+      "file": "set_000624.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_nhieu_loai_002",
+      "family": "82cf81fd88bcb2f09f37598a444c66d83e7917616578b4a8bdcd46e7a4ebceb7",
+      "source": "Vinh",
+      "group": "lt_nhieu_loai",
+      "input_sha256": "7f7a46da8c5593deff536dfdd5431b67326efc54a378105b88a77c60f76460b3",
+      "features": {
+        "area_upper_bound": 77,
+        "circle_type_fraction": 0.5,
+        "convexity_min": 0.818421052631579,
+        "kit_area_mm2": 116740.50750199507,
+        "pieces_per_kit": 40,
+        "types": 2,
+        "vertices_max": 5
+      },
+      "file": "lt_nhieu_loai_002.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000845",
+      "family": "fefa014b0a24658bd299b2260b9e68a71913d5188b361ea6b074991ff408fd9e",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "1f7f545a1ef4fa0afec2df75163125d14d2e36452ed57f4a3ded6fd81dba7657",
+      "features": {
+        "area_upper_bound": 25,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8770379527258063,
+        "kit_area_mm2": 357687.2017730001,
+        "pieces_per_kit": 18,
+        "types": 6,
+        "vertices_max": 74
+      },
+      "file": "set_000845.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000907",
+      "family": "0dfbb6b3614a64751169e0a42fa077d92a1e33ddcadda634218f8bb77b6c4471",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "0b1f79df9ef32ed45e2c47664e7d207fbd560e9e445eb81f09ebf44e65b7c810",
+      "features": {
+        "area_upper_bound": 14,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8770388651094378,
+        "kit_area_mm2": 624484.73932,
+        "pieces_per_kit": 35,
+        "types": 14,
+        "vertices_max": 75
+      },
+      "file": "set_000907.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000405",
+      "family": "7c1a21fd76240d5a40ba1fe3e79ecf1910c96e4be525a4d07a74a16c71a60784",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "50cfc8b13265b50006a9f2b65ba2fad3d3b0746f6670e9ebabbd92a9fcfc2ef8",
+      "features": {
+        "area_upper_bound": 16,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8600396922983099,
+        "kit_area_mm2": 558615.30666,
+        "pieces_per_kit": 37,
+        "types": 15,
+        "vertices_max": 89
+      },
+      "file": "set_000405.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000155",
+      "family": "d23293fc858423b3a563639779ecf23189ec7c67d1ce4c3cb87b997ba56a152e",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "24783bdda1ab4c452e3855c2d3a0591b6933efa0cbb2bdc4e0cc6c6ef5957630",
+      "features": {
+        "area_upper_bound": 25,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8408789814682575,
+        "kit_area_mm2": 355290.6700975001,
+        "pieces_per_kit": 28,
+        "types": 15,
+        "vertices_max": 81
+      },
+      "file": "set_000155.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_rap_trai_phai_008",
+      "family": "67a79a336c38645bc5ca76046fbe8ff10765d1cd52dac344a7cbc899a1dfcfc3",
+      "source": "Vinh",
+      "group": "lt_rap_trai_phai",
+      "input_sha256": "07a4cafbb9d0ee8103a9e47fc90999b997698e9db77cc0b97350752969af3dd2",
+      "features": {
+        "area_upper_bound": 143,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.9133050016345211,
+        "kit_area_mm2": 62860.5,
+        "pieces_per_kit": 3,
+        "types": 2,
+        "vertices_max": 6
+      },
+      "file": "lt_rap_trai_phai_008.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_xoay_cheo_010",
+      "family": "308406cd518067327ef00b44460d50ed66e7b6212e6f934f8cd6901a45852409",
+      "source": "Vinh",
+      "group": "lt_xoay_cheo",
+      "input_sha256": "4533237d14ae18700bfb912bed30cd74d56b657fac19297d309a25a894c21a60",
+      "features": {
+        "area_upper_bound": 2,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 1.0,
+        "kit_area_mm2": 4087499.9904333963,
+        "pieces_per_kit": 1,
+        "types": 1,
+        "vertices_max": 4
+      },
+      "file": "lt_xoay_cheo_010.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000094",
+      "family": "1ac3b20a28027634112cdd89d09d5c396666e797c730c2754896d5533e113a2b",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "2d96b60f751f19efc2013531de3b240e3a1a75fc37facc2fbb61658fd87a399a",
+      "features": {
+        "area_upper_bound": 22,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4174604432209183,
+        "kit_area_mm2": 407743.92213849997,
+        "pieces_per_kit": 32,
+        "types": 15,
+        "vertices_max": 89
+      },
+      "file": "set_000094.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000138",
+      "family": "a95b3d81ead0ebef2caeef1d729a9d0226c240e94abc1e66de7bb488aa6ddf27",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "d58c2fe607b6402f2cc7f488de4b11857d89c70b78e219ee6c07c143e5d5a600",
+      "features": {
+        "area_upper_bound": 27,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8765650442450557,
+        "kit_area_mm2": 332171.27644600003,
+        "pieces_per_kit": 24,
+        "types": 13,
+        "vertices_max": 81
+      },
+      "file": "set_000138.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_xoay_cheo_026",
+      "family": "e7914ce9a2503768e75d39121ca16b439db63c3fd04ad5753e0a46ec04f43f4e",
+      "source": "Vinh",
+      "group": "lt_xoay_cheo",
+      "input_sha256": "787c43dcf5afba577912917eedec3d1e18e72eb1b8c7e3aef7f33ed3d263c502",
+      "features": {
+        "area_upper_bound": 2,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 1.0,
+        "kit_area_mm2": 4318499.992378906,
+        "pieces_per_kit": 1,
+        "types": 1,
+        "vertices_max": 4
+      },
+      "file": "lt_xoay_cheo_026.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000673",
+      "family": "40f21266eda1e1ad3f362d7b24c1710204ad172f93e3cdeb397037ae980a41ad",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "c6d928f26ead4c5e9e6b5af7f4d86df986e4e203f697259de9a405ef417a50f0",
+      "features": {
+        "area_upper_bound": 11,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8284677117198012,
+        "kit_area_mm2": 815611.7159389998,
+        "pieces_per_kit": 26,
+        "types": 11,
+        "vertices_max": 81
+      },
+      "file": "set_000673.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000974",
+      "family": "05136ebf05318c0be908e87478980ae685d10220903b8d0106fc41da46259d37",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "e6e9a6c055f0dcda890d0c6186afc8e1722f67eda1b1268b1e468f94f3b5125a",
+      "features": {
+        "area_upper_bound": 13,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4174589860326048,
+        "kit_area_mm2": 691717.2124255002,
+        "pieces_per_kit": 35,
+        "types": 15,
+        "vertices_max": 89
+      },
+      "file": "set_000974.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000164",
+      "family": "2afa187552b1966a536d1222b81909d3232d444158ef8641d049985c6faf6629",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "ddb0d19cbd447e6d900280b959772f67399f7bc2c34ce38b42defa8abea69dd1",
+      "features": {
+        "area_upper_bound": 38,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8317579592044272,
+        "kit_area_mm2": 234036.10325,
+        "pieces_per_kit": 24,
+        "types": 11,
+        "vertices_max": 75
+      },
+      "file": "set_000164.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000018",
+      "family": "dca35ad23383321b78e961aba4b988f7db7a07ffedfc874b2e3fa2466030c463",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "37d7925d6fa843926dfeb9746a31235d0d4061762e671b446670deeb3fda1fd3",
+      "features": {
+        "area_upper_bound": 19,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8408789322547376,
+        "kit_area_mm2": 466995.401389,
+        "pieces_per_kit": 23,
+        "types": 11,
+        "vertices_max": 76
+      },
+      "file": "set_000018.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_luoi_tron_042",
+      "family": "a26ea003a9346bbbf48735725e4bd1651a42dbdda62eb775b8f4573568ca13a3",
+      "source": "Vinh",
+      "group": "lt_luoi_tron",
+      "input_sha256": "d618def24d1432ace15679dac004b725810e5fa9c800137748376813c90fa17f",
+      "features": {
+        "area_upper_bound": 20,
+        "circle_type_fraction": 1.0,
+        "convexity_min": 1,
+        "kit_area_mm2": 444880.9356748506,
+        "pieces_per_kit": 28,
+        "types": 2,
+        "vertices_max": 0
+      },
+      "file": "lt_luoi_tron_042.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000179",
+      "family": "6c3ab78afce6ff8a2b186f077a212ee88e9c1b82bf71f73e78ead495c78260a7",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "9b6470be0cbf6c11a4558be23c7f643a3e6e251a9d7526157a919e90618b6d6a",
+      "features": {
+        "area_upper_bound": 17,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4174576725340759,
+        "kit_area_mm2": 513500.74216200004,
+        "pieces_per_kit": 30,
+        "types": 13,
+        "vertices_max": 89
+      },
+      "file": "set_000179.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_chenh_kich_thuoc_040",
+      "family": "4fd523e5518832b380388830dd08a6fd4a268c2dc3e948a84c5091db8df12def",
+      "source": "Vinh",
+      "group": "lt_chenh_kich_thuoc",
+      "input_sha256": "bd6be380b94975243620704057d84a64e606b1a2ceddae9508b3a8905a9b74ce",
+      "features": {
+        "area_upper_bound": 70,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.1989782428042608,
+        "kit_area_mm2": 127313.3865,
+        "pieces_per_kit": 10,
+        "types": 2,
+        "vertices_max": 8
+      },
+      "file": "lt_chenh_kich_thuoc_040.json",
+      "split": "dev"
+    },
+    {
+      "id": "lt_tron_trong_rap_L_004",
+      "family": "af118172df094d6d40b084593431efd2523a57a0490e0bee66cdbcb58b7faf85",
+      "source": "Vinh",
+      "group": "lt_tron_trong_rap_L",
+      "input_sha256": "529feee7b1f21173c7122637c6726a14a72cafcba297d18e85fb1a13ae69a79c",
+      "features": {
+        "area_upper_bound": 33,
+        "circle_type_fraction": 0.5,
+        "convexity_min": 0.3066845793689773,
+        "kit_area_mm2": 269422.55238590215,
+        "pieces_per_kit": 3,
+        "types": 2,
+        "vertices_max": 8
+      },
+      "file": "lt_tron_trong_rap_L_004.json",
+      "split": "dev"
+    },
+    {
+      "id": "set_000204",
+      "family": "297e3b8071051713224a5301922c89e7c7b3601fc73f4851d7c50c0320819976",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "9aaed7bb9d77b535f508b5a99fff5de1b50c661132030578cdc05c8720872d33",
+      "features": {
+        "area_upper_bound": 25,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4174613937561757,
+        "kit_area_mm2": 349498.8894535,
+        "pieces_per_kit": 31,
+        "types": 16,
+        "vertices_max": 89
+      },
+      "file": "set_000204.json",
+      "split": "dev"
+    }
+  ],
+  "blocks": [
+    {
+      "case_id": "lt_bien_nhieu_dinh_075",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case00_setting1.json",
+        "e2e26/tune_configs/case00_setting2.json",
+        "e2e26/tune_configs/case00_setting3.json",
+        "e2e26/tune_configs/case00_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000372",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case01_setting1.json",
+        "e2e26/tune_configs/case01_setting2.json",
+        "e2e26/tune_configs/case01_setting3.json",
+        "e2e26/tune_configs/case01_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000153",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case02_setting1.json",
+        "e2e26/tune_configs/case02_setting2.json",
+        "e2e26/tune_configs/case02_setting3.json",
+        "e2e26/tune_configs/case02_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000203",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case03_setting1.json",
+        "e2e26/tune_configs/case03_setting2.json",
+        "e2e26/tune_configs/case03_setting3.json",
+        "e2e26/tune_configs/case03_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_tron_khe_1mm_010",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case04_setting1.json",
+        "e2e26/tune_configs/case04_setting2.json",
+        "e2e26/tune_configs/case04_setting3.json",
+        "e2e26/tune_configs/case04_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000633",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case05_setting1.json",
+        "e2e26/tune_configs/case05_setting2.json",
+        "e2e26/tune_configs/case05_setting3.json",
+        "e2e26/tune_configs/case05_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_rang_long_014",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case06_setting1.json",
+        "e2e26/tune_configs/case06_setting2.json",
+        "e2e26/tune_configs/case06_setting3.json",
+        "e2e26/tune_configs/case06_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000056",
+      "k": 2,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case07_setting1.json",
+        "e2e26/tune_configs/case07_setting2.json",
+        "e2e26/tune_configs/case07_setting3.json",
+        "e2e26/tune_configs/case07_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000871",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case08_setting1.json",
+        "e2e26/tune_configs/case08_setting2.json",
+        "e2e26/tune_configs/case08_setting3.json",
+        "e2e26/tune_configs/case08_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000454",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case09_setting1.json",
+        "e2e26/tune_configs/case09_setting2.json",
+        "e2e26/tune_configs/case09_setting3.json",
+        "e2e26/tune_configs/case09_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000765",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case10_setting1.json",
+        "e2e26/tune_configs/case10_setting2.json",
+        "e2e26/tune_configs/case10_setting3.json",
+        "e2e26/tune_configs/case10_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000669",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case11_setting1.json",
+        "e2e26/tune_configs/case11_setting2.json",
+        "e2e26/tune_configs/case11_setting3.json",
+        "e2e26/tune_configs/case11_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000591",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case12_setting1.json",
+        "e2e26/tune_configs/case12_setting2.json",
+        "e2e26/tune_configs/case12_setting3.json",
+        "e2e26/tune_configs/case12_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000893",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case13_setting1.json",
+        "e2e26/tune_configs/case13_setting2.json",
+        "e2e26/tune_configs/case13_setting3.json",
+        "e2e26/tune_configs/case13_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000836",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case14_setting1.json",
+        "e2e26/tune_configs/case14_setting2.json",
+        "e2e26/tune_configs/case14_setting3.json",
+        "e2e26/tune_configs/case14_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000174",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case15_setting1.json",
+        "e2e26/tune_configs/case15_setting2.json",
+        "e2e26/tune_configs/case15_setting3.json",
+        "e2e26/tune_configs/case15_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_bien_nhieu_dinh_088",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case16_setting1.json",
+        "e2e26/tune_configs/case16_setting2.json",
+        "e2e26/tune_configs/case16_setting3.json",
+        "e2e26/tune_configs/case16_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_dinh_thang_hang_026",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case17_setting1.json",
+        "e2e26/tune_configs/case17_setting2.json",
+        "e2e26/tune_configs/case17_setting3.json",
+        "e2e26/tune_configs/case17_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000422",
+      "k": 2,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case18_setting1.json",
+        "e2e26/tune_configs/case18_setting2.json",
+        "e2e26/tune_configs/case18_setting3.json",
+        "e2e26/tune_configs/case18_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000753",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case19_setting1.json",
+        "e2e26/tune_configs/case19_setting2.json",
+        "e2e26/tune_configs/case19_setting3.json",
+        "e2e26/tune_configs/case19_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000624",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case20_setting1.json",
+        "e2e26/tune_configs/case20_setting2.json",
+        "e2e26/tune_configs/case20_setting3.json",
+        "e2e26/tune_configs/case20_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_nhieu_loai_002",
+      "k": 2,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case21_setting1.json",
+        "e2e26/tune_configs/case21_setting2.json",
+        "e2e26/tune_configs/case21_setting3.json",
+        "e2e26/tune_configs/case21_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000845",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case22_setting1.json",
+        "e2e26/tune_configs/case22_setting2.json",
+        "e2e26/tune_configs/case22_setting3.json",
+        "e2e26/tune_configs/case22_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000907",
+      "k": 2,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case23_setting1.json",
+        "e2e26/tune_configs/case23_setting2.json",
+        "e2e26/tune_configs/case23_setting3.json",
+        "e2e26/tune_configs/case23_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000405",
+      "k": 2,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case24_setting1.json",
+        "e2e26/tune_configs/case24_setting2.json",
+        "e2e26/tune_configs/case24_setting3.json",
+        "e2e26/tune_configs/case24_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000155",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case25_setting1.json",
+        "e2e26/tune_configs/case25_setting2.json",
+        "e2e26/tune_configs/case25_setting3.json",
+        "e2e26/tune_configs/case25_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_rap_trai_phai_008",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case26_setting1.json",
+        "e2e26/tune_configs/case26_setting2.json",
+        "e2e26/tune_configs/case26_setting3.json",
+        "e2e26/tune_configs/case26_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_xoay_cheo_010",
+      "k": 2,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case27_setting1.json",
+        "e2e26/tune_configs/case27_setting2.json",
+        "e2e26/tune_configs/case27_setting3.json",
+        "e2e26/tune_configs/case27_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000094",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case28_setting1.json",
+        "e2e26/tune_configs/case28_setting2.json",
+        "e2e26/tune_configs/case28_setting3.json",
+        "e2e26/tune_configs/case28_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000138",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case29_setting1.json",
+        "e2e26/tune_configs/case29_setting2.json",
+        "e2e26/tune_configs/case29_setting3.json",
+        "e2e26/tune_configs/case29_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_xoay_cheo_026",
+      "k": 2,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case30_setting1.json",
+        "e2e26/tune_configs/case30_setting2.json",
+        "e2e26/tune_configs/case30_setting3.json",
+        "e2e26/tune_configs/case30_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000673",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case31_setting1.json",
+        "e2e26/tune_configs/case31_setting2.json",
+        "e2e26/tune_configs/case31_setting3.json",
+        "e2e26/tune_configs/case31_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000974",
+      "k": 2,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case32_setting1.json",
+        "e2e26/tune_configs/case32_setting2.json",
+        "e2e26/tune_configs/case32_setting3.json",
+        "e2e26/tune_configs/case32_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000164",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case33_setting1.json",
+        "e2e26/tune_configs/case33_setting2.json",
+        "e2e26/tune_configs/case33_setting3.json",
+        "e2e26/tune_configs/case33_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000018",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case34_setting1.json",
+        "e2e26/tune_configs/case34_setting2.json",
+        "e2e26/tune_configs/case34_setting3.json",
+        "e2e26/tune_configs/case34_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_luoi_tron_042",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case35_setting1.json",
+        "e2e26/tune_configs/case35_setting2.json",
+        "e2e26/tune_configs/case35_setting3.json",
+        "e2e26/tune_configs/case35_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000179",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case36_setting1.json",
+        "e2e26/tune_configs/case36_setting2.json",
+        "e2e26/tune_configs/case36_setting3.json",
+        "e2e26/tune_configs/case36_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_chenh_kich_thuoc_040",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case37_setting1.json",
+        "e2e26/tune_configs/case37_setting2.json",
+        "e2e26/tune_configs/case37_setting3.json",
+        "e2e26/tune_configs/case37_setting4.json"
+      ]
+    },
+    {
+      "case_id": "lt_tron_trong_rap_L_004",
+      "k": 4,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case38_setting1.json",
+        "e2e26/tune_configs/case38_setting2.json",
+        "e2e26/tune_configs/case38_setting3.json",
+        "e2e26/tune_configs/case38_setting4.json"
+      ]
+    },
+    {
+      "case_id": "set_000204",
+      "k": 3,
+      "configs": [
+        "e2e26/tune_configs/default.json",
+        "e2e26/tune_configs/case39_setting1.json",
+        "e2e26/tune_configs/case39_setting2.json",
+        "e2e26/tune_configs/case39_setting3.json",
+        "e2e26/tune_configs/case39_setting4.json"
+      ]
+    }
+  ],
+  "repositories": [
+    "lenamkhanhh/geo-sweeps",
+    "wibulord2k7/geo-sweeps",
+    "KenGieth/geo-sweeps"
+  ],
+  "seed": 42,
+  "variants": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "sampler_seed": 2026121303,
+  "parameters": [
+    {
+      "name": "expl_patience",
+      "upstream_default": 200,
+      "low": 20,
+      "high": 800,
+      "integer": true
+    },
+    {
+      "name": "expl_strikes",
+      "upstream_default": 3,
+      "low": 1,
+      "high": 10,
+      "integer": true
+    },
+    {
+      "name": "expl_samples",
+      "upstream_default": 50,
+      "low": 8,
+      "high": 200,
+      "integer": true
+    },
+    {
+      "name": "expl_focused",
+      "upstream_default": 25,
+      "low": 4,
+      "high": 100,
+      "integer": true
+    },
+    {
+      "name": "expl_descents",
+      "upstream_default": 3,
+      "low": 1,
+      "high": 8,
+      "integer": true
+    },
+    {
+      "name": "cmpr_patience",
+      "upstream_default": 100,
+      "low": 20,
+      "high": 500,
+      "integer": true
+    },
+    {
+      "name": "cmpr_strikes",
+      "upstream_default": 5,
+      "low": 1,
+      "high": 10,
+      "integer": true
+    },
+    {
+      "name": "cmpr_samples",
+      "upstream_default": 50,
+      "low": 8,
+      "high": 200,
+      "integer": true
+    },
+    {
+      "name": "cmpr_focused",
+      "upstream_default": 25,
+      "low": 4,
+      "high": 100,
+      "integer": true
+    },
+    {
+      "name": "cmpr_descents",
+      "upstream_default": 3,
+      "low": 1,
+      "high": 8,
+      "integer": true
+    },
+    {
+      "name": "shrink_step",
+      "upstream_default": 0.001,
+      "low": 0.0001,
+      "high": 0.005,
+      "integer": false
+    },
+    {
+      "name": "cmpr_shrink_max",
+      "upstream_default": 0.0005,
+      "low": 0.0001,
+      "high": 0.005,
+      "integer": false
+    },
+    {
+      "name": "cmpr_shrink_min",
+      "upstream_default": 1e-05,
+      "low": 1e-06,
+      "high": 0.0001,
+      "integer": false
+    },
+    {
+      "name": "pool_stddev",
+      "upstream_default": 0.25,
+      "low": 0.05,
+      "high": 1.0,
+      "integer": false
+    },
+    {
+      "name": "large_cutoff",
+      "upstream_default": 0.75,
+      "low": 0.4,
+      "high": 0.95,
+      "integer": false
+    },
+    {
+      "name": "poles0",
+      "upstream_default": 64,
+      "low": 16,
+      "high": 128,
+      "integer": true
+    },
+    {
+      "name": "poles1",
+      "upstream_default": 16,
+      "low": 4,
+      "high": 64,
+      "integer": true
+    },
+    {
+      "name": "poles2",
+      "upstream_default": 8,
+      "low": 2,
+      "high": 32,
+      "integer": true
+    },
+    {
+      "name": "pole_area",
+      "upstream_default": 0.5,
+      "low": 0.3,
+      "high": 0.8,
+      "integer": false
+    },
+    {
+      "name": "proxy_epsilon",
+      "upstream_default": 0.01,
+      "low": 0.0025,
+      "high": 0.04,
+      "integer": false
+    },
+    {
+      "name": "gls_max_inc",
+      "upstream_default": 2.0,
+      "low": 1.3,
+      "high": 3.0,
+      "integer": false
+    },
+    {
+      "name": "gls_min_inc",
+      "upstream_default": 1.2,
+      "low": 1.01,
+      "high": 1.5,
+      "integer": false
+    },
+    {
+      "name": "gls_decay",
+      "upstream_default": 0.95,
+      "low": 0.8,
+      "high": 0.999,
+      "integer": false
+    }
+  ],
+  "native_seconds": 40,
+  "per_method_hard_seconds": 50,
+  "pair_hard_seconds": 120,
+  "cpus": 3,
+  "design": "Default+4randomsettings per frozen DEV case. Each trial paired with default on same runner/3CPU. Four setting jobs concurrent; default rerun for pairing. Case-cluster inference; not160independent cases.",
+  "objective": "Certified mm/kit; 40-60s native tuning, not a final120s solver quality claim",
+  "reference": "Same tuned portable binary with empty overrides isolates parameters; new-seed confirmation uses existing deadline-only binary; SIMD/parallel OFF"
+}
