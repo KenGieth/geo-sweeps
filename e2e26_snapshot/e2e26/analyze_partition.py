@@ -9,6 +9,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'budget31'),str(ROOT/'lib/m_check'),str(ROOT/'lib/m_arch')]
 from analyze import sha,decrypt,verify_manifest
+from block_metrics import observe_blocks
 
 
 def validate_partition(plan,rows,repo,run_id,plan_sha,sources_sha):
@@ -63,6 +64,10 @@ def main():
             if any(score[k]!=row[k] for k in score):raise ValueError('Independent score mismatch')
             audit=margin_audit(data,json.loads(out.read_text())) if out.exists() else {'margin_ok':False}
             if row.get('margin') and row['margin']['margin_ok']!=audit['margin_ok']:raise ValueError('Margin mismatch')
+            output_folder=out.parent;metric=out.with_suffix('.metrics.json')
+            meta=json.loads(metric.read_text()) if metric.exists() else {}
+            if observe_blocks(data,output_folder,meta,row['seed'])!=row['block_observations']:
+                raise ValueError('Block length provenance mismatch')
             row['margin']=audit;rows.append(row)
     validate_partition(plan,rows,repo,a.run_id,sha(proto/'PLAN.json'),sha(proto/'SOURCES.json'))
     receipt=dict(repository=repo,partition=index,run_id=a.run_id,rows=len(rows),artifacts=expected_artifacts,

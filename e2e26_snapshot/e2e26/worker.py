@@ -11,6 +11,7 @@ sys.path.insert(0,str(ROOT/'lib/m_check'))
 from checker import check_files,parse_instance
 from benchmark_fair import run_process,scored_verdict
 import hashlib
+from block_metrics import observe_blocks
 
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -36,7 +37,8 @@ def main():
         if method=='control90':
             cmd=[sys.executable,str(ROOT/'lib/m_arch/sblocks.py'),'--block-share','0.9','--max-block-pieces','96']
         else:
-            cmd=[sys.executable,str(ROOT/'lib/m_arch/e2e_grow35.py')]
+            script='e2e_grow35.py' if method=='grow35' else 'e2e_simd_pipeline.py'
+            cmd=[sys.executable,str(ROOT/'lib/m_arch'/script)]
         cmd+=['--input',str(inp),'--output',str(output),'--budget','105','--seed',str(seed)]
         execution=run_process(cmd,120,cpus,folder/'process.log')
         verdict=check_files(inp,output)
@@ -45,6 +47,7 @@ def main():
         row=dict(case_id=case['id'],family=case['family'],source=case['source'],group=case['group'],split='dev',
             method=method,seed=seed,**score,execution=execution,checker_errors=verdict['errors'],
             margin=meta.get('margin'),grow=meta.get('log',{}).get('grow',[]),log=meta.get('log'),
+            block_observations=observe_blocks(json.loads(inp.read_text()),folder,meta,seed),
             solver_source=meta.get('source'),grow_seconds=meta.get('grow_seconds',0),excess_mm_before=meta.get('excess_mm_before'),excess_mm_after=meta.get('excess_mm_after'),n_plus_1_success=meta.get('n_plus_1_success',False),solver_error=meta.get('error'),
             input_sha256=case['input_sha256'],budget_seconds=120,internal_seconds=105,cpus=cpus,
             platform=platform.platform(),hostname=platform.node(),repository=os.environ.get('GITHUB_REPOSITORY'),
