@@ -88,9 +88,12 @@ def run_profiles(a, plan, cases, cpus, out):
             target.mkdir(parents=True, exist_ok=True)
             output = target/'output.json'
             if prof.startswith('blocks:'):
-                _, brot, bsec = prof.split(':')
+                parts = prof.split(':')
+                brot, bsec = parts[1], parts[2]
                 cmd = [sys.executable, str(RES/'m_arch'/'blocks.py'), '--input', str(path), '--output', str(output),
                        '--budget', '105', '--seed', str(plan['seed']), '--block-rot', brot, '--block-seconds', bsec]
+                if len(parts) > 3:
+                    cmd += ['--max-block-pieces', parts[3]]
             else:
                 base, _, mode = prof.partition('+')
                 budget = '120' if base == 'reference120' else '105'

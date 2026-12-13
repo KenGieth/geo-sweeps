@@ -103,7 +103,7 @@ def compose(data, blocks):
     return {'placements': placements}, sid
 
 
-def solve(data, budget, seed, workdir, block_seconds, ks, block_rot, gap):
+def solve(data, budget, seed, workdir, block_seconds, ks, block_rot, gap, max_pieces=64):
     global DATA
     DATA = data
     start = time.perf_counter()
@@ -112,7 +112,7 @@ def solve(data, budget, seed, workdir, block_seconds, ks, block_rot, gap):
     npk = sum(p['quantity'] for p in data['pieces'])
     ub = math.floor(data['L']*data['W']/core.kit_area(data))
     if ks == 'auto':
-        ks = [k for k in range(1, 9) if k*npk <= 64 and k <= ub][:4] or [1]
+        ks = [k for k in range(1, 13) if k*npk <= max_pieces and k <= ub][:5] or [1]
     else:
         ks = [int(k) for k in ks.split(',')]
     rot_sets = None
@@ -171,11 +171,12 @@ def main():
     p.add_argument('--block-rot', choices=['hybrid', 'free'], default='hybrid')
     p.add_argument('--gap', type=float, default=1.02)
     p.add_argument('--threads', type=int, default=3)
+    p.add_argument('--max-block-pieces', type=int, default=64)
     a = p.parse_args()
     data = json.loads(Path(a.input).read_text(encoding='utf-8-sig'))
     out = Path(a.output)
     out.parent.mkdir(parents=True, exist_ok=True)
-    best, meta = solve(data, a.budget, a.seed, out.parent/'work', a.block_seconds, a.ks, a.block_rot, a.gap)
+    best, meta = solve(data, a.budget, a.seed, out.parent/'work', a.block_seconds, a.ks, a.block_rot, a.gap, a.max_block_pieces)
     out.write_text(json.dumps(best, allow_nan=False), encoding='utf8')
     out.with_suffix('.metrics.json').write_text(json.dumps(meta, indent=2, default=str), encoding='utf8')
     print(json.dumps({k: v for k, v in meta.items() if k not in ('blocks',)}, default=str))
