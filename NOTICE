@@ -20,3 +20,8 @@ atomic certified control90 checkpoints and gap1.01 construction for all cases.
 Uses only the same own adapters,MIT Sparrow6186a79 andMPL-2.0 jagua-rs.
 Original default gap102 fallback is paid from actual remaining wall time;
 no competitor code,patches or constant tables are incorporated.
+
+OvernightRound4 composes our frozenStep3parameterCLI andStep4MRR/pair/rawrefine
+controllers with the independently authored watchdog/gap switches. No retuning
+or competitor source is used. Wallpadding is OFF after original-layout edge
+measurements; short-budget atomic-output support is only for explicit smokeQA.
