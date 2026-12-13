@@ -194,7 +194,7 @@ def solve(data, budget=105, seed=42, workdir=None, block_share=0.5, max_pieces=6
         sdoc = st.warm_doc(data, items, target)
         width0 = sw.extents(data, sdoc)
         remaining = deadline-time.perf_counter()
-        res, info = sw.run_cli(sdoc, folder/f'grow_{len(grow)}', int(remaining), seed+100+len(grow), float(data['L']), 3, SHRINK)
+        res, info = sw.run_cli(sdoc, folder/f'grow_{len(grow)}', max(4, int(remaining)-10), seed+100+len(grow), float(data['L']), 3, SHRINK)  # -e = seconds-2; leave room for overrun
         res = st.unnest(res)
         logf = folder/f'grow_{len(grow)}'/'output'/'log.txt'
         loglines = logf.read_text(errors='replace').splitlines() if logf.exists() else []
