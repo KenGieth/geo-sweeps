@@ -19,10 +19,10 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def verify_manifest(folder):
+def verify_manifest(folder, expected_rows=6):
     manifest = json.loads((folder/'manifest.json').read_text())
     done = json.loads((folder/'DONE.json').read_text())
-    if done['rows'] != 6 or done['manifest_sha256'] != sha(folder/'manifest.json'):
+    if done['rows'] != expected_rows or done['manifest_sha256'] != sha(folder/'manifest.json'):
         raise ValueError('Incomplete or changed completion receipt')
     actual = {p.relative_to(folder).as_posix() for p in folder.rglob('*') if p.is_file()}
     if actual != set(manifest) | {'manifest.json', 'DONE.json'}:
@@ -45,7 +45,7 @@ def validate_rows(plan, rows):
                 raise ValueError('Unpaired runner or CPUs')
 
 
-def summarize(plan, rows):
+def summarize(plan, rows, candidate='budget525', references=('control90','default')):
     validate_rows(plan, rows)
     result = {'rows': len(rows), 'cases': len(plan['cases']), 'methods': {}, 'comparisons': {}}
     index = {(r['case_id'], r['seed'], r['method']): r for r in rows}
@@ -54,9 +54,9 @@ def summarize(plan, rows):
         result['methods'][method] = dict(kits=sum(r['n'] for r in selected), WA=sum(r['WA'] for r in selected),
             accepted=sum(r['accepted'] for r in selected), margin_ok=sum(bool((r.get('margin') or {}).get('margin_ok')) for r in selected),
             max_wall=max(r['execution']['wall_seconds'] for r in selected))
-    for reference in ['control90', 'default']:
-        pairs = [(index[c['id'], s, 'budget525'], index[c['id'], s, reference]) for c in plan['cases'] for s in plan['seeds']]
-        case_wa = np.array([np.mean([index[c['id'], s, 'budget525']['WA']-index[c['id'], s, reference]['WA']
+    for reference in references:
+        pairs = [(index[c['id'], s, candidate], index[c['id'], s, reference]) for c in plan['cases'] for s in plan['seeds']]
+        case_wa = np.array([np.mean([index[c['id'], s, candidate]['WA']-index[c['id'], s, reference]['WA']
                                    for s in plan['seeds']]) for c in plan['cases']])
         rng = np.random.default_rng(20261213)
         bootstrap = rng.choice(case_wa, (10000, len(case_wa)), replace=True).mean(axis=1)
@@ -69,15 +69,20 @@ def summarize(plan, rows):
             subset = [(a,b) for a,b in pairs if a['source'] == source]
             info['sources'][source] = dict(kit_delta=sum(a['n']-b['n'] for a,b in subset))
         result['comparisons'][reference] = info
-    candidate = [r for r in rows if r['method'] == 'budget525']
+    candidate_name = candidate
+    candidate = [r for r in rows if r['method'] == candidate_name]
     observed = lambda r: sum(e.get('seconds', 0) for e in r.get('grow', []))
     result['grow'] = dict(runs=len(candidate), runs_ge25=sum(observed(r)>=25 for r in candidate),
-        all_cases_both_seeds_ge25=sum(all(observed(index[c['id'], s, 'budget525'])>=25 for s in plan['seeds']) for c in plan['cases']),
+        all_cases_both_seeds_ge25=sum(all(observed(index[c['id'], s, candidate_name])>=25 for s in plan['seeds']) for c in plan['cases']),
         requested_ge25=sum(any(e.get('seconds_requested',0)>=25 for e in r.get('grow',[])) for r in candidate),
         over_limit=sum(any(e.get('skipped')=='excess_over_limit' for e in r.get('grow',[])) for r in candidate),
         early_fit=sum(any(e.get('accepted') and e.get('seconds',0)<25 for e in r.get('grow',[])) for r in candidate),
         grow_errors=sum(any('error' in e for e in r.get('grow',[])) for r in candidate),
+        native_timeouts=sum(any(e.get('returncode',e.get('rc'))=='timeout' for e in r.get('grow',[])) for r in candidate),
+        hard_kills=sum(any(e.get('hard_killed') for e in r.get('grow',[])) for r in candidate),
+        invalid_warm=sum(any(e.get('skipped')=='invalid_warm' for e in r.get('grow',[])) for r in candidate),
         empty_grow=sum(not r.get('grow') for r in candidate))
+    result['grow']['all_cases_all_seeds_ge25']=result['grow']['all_cases_both_seeds_ge25']
     result['gates'] = dict(valid_and_margin=all(r['accepted'] and (r.get('margin') or {}).get('margin_ok',False) for r in candidate),
         max_wall_110=max(r['execution']['wall_seconds'] for r in candidate)<=110,
         literal_grow90=result['grow']['all_cases_both_seeds_ge25']/len(plan['cases'])>=.9,
@@ -96,33 +101,34 @@ def decrypt(archive, dest):
     plain.unlink()
 
 
-def analyze(artifacts, dest, run_id):
+def analyze(artifacts, dest, run_id, protocol='budget31'):
     sys.path[:0] = [str(ROOT/'lib/m_check'), str(ROOT/'lib/m_arch')]
     from checker import check_files, parse_instance
     from benchmark_fair import scored_verdict
     from safety import margin_audit
-    plan = json.loads((ROOT/'budget31/PLAN.json').read_text())
-    for name, expected in json.loads((ROOT/'budget31/SOURCES.json').read_text()).items():
+    protocol_path=ROOT/protocol
+    plan = json.loads((protocol_path/'PLAN.json').read_text())
+    for name, expected in json.loads((protocol_path/'SOURCES.json').read_text()).items():
         if sha(ROOT/name) != expected:
             raise ValueError('Runtime source drift: '+name)
     inputs = dest/'inputs'
-    decrypt(ROOT/'budget31/dev8.tar.enc', inputs)
+    decrypt(ROOT/plan.get('data_archive','budget31/dev8.tar.enc'), inputs)
     cases = {c['id']: c for c in plan['cases']}
     for c in cases.values():
         if sha(inputs/'budget31_data'/c['file']) != c['input_sha256']:
             raise ValueError('Input hash mismatch')
-    archives = list(artifacts.glob('budget31-*/evidence.tar.enc'))
-    if len(archives) != len(cases):
-        raise ValueError('Need all eight original artifacts')
+    archives = list(artifacts.glob(protocol+'-*/evidence.tar.enc'))
+    if len(archives) != plan.get('artifact_count',len(cases)):
+        raise ValueError('Need all original artifacts')
     rows = []
     for archive in sorted(archives):
         restored = dest/'raw'/archive.parent.name
         decrypt(archive, restored)
         folder = restored/'budget31_out'
-        verify_manifest(folder)
+        verify_manifest(folder,expected_rows=plan.get('artifact_rows',6))
         for line in (folder/'rows.jsonl').read_text().splitlines():
             row = json.loads(line)
-            if row['run_id'] != run_id or row['plan_sha256'] != sha(ROOT/'budget31/PLAN.json') or row['source_manifest_sha256'] != sha(ROOT/'budget31/SOURCES.json'):
+            if row['run_id'] != run_id or row['plan_sha256'] != sha(protocol_path/'PLAN.json') or row['source_manifest_sha256'] != sha(protocol_path/'SOURCES.json'):
                 raise ValueError('Provenance mismatch')
             case = cases[row['case_id']]
             inp = inputs/'budget31_data'/case['file']
@@ -137,7 +143,7 @@ def analyze(artifacts, dest, run_id):
                 raise ValueError('Independent margin mismatch')
             row['margin'] = audit
             rows.append(row)
-    report = summarize(plan, rows)
+    report = summarize(plan, rows,candidate=plan.get('candidate','budget525'),references=plan.get('references',['control90','default']))
     report.update(run_id=run_id, independently_rejudged=True, bootstrap='case resampling; mean across seeds; 10000 draws; seed 20261213; WA delta negative is better')
     (dest/'summary.json').write_text(json.dumps(report, indent=2))
     (dest/'verified_rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
@@ -146,6 +152,6 @@ def analyze(artifacts, dest, run_id):
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser();p.add_argument('--artifacts',type=Path,required=True)
-    p.add_argument('--output',type=Path,required=True);p.add_argument('--run-id',required=True)
+    p.add_argument('--output',type=Path,required=True);p.add_argument('--run-id',required=True);p.add_argument('--protocol',default='budget31')
     a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
-    analyze(a.artifacts,a.output,a.run_id)
+    analyze(a.artifacts,a.output,a.run_id,a.protocol)
