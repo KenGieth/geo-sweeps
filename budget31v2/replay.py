@@ -17,7 +17,7 @@ rows=[]
 for seed in [42,314159]:
     work=raw/f'lt_chenh_kich_thuoc_040_{seed}_budget525/work'
     inp=work/'grow_0/input.json';doc=json.loads(inp.read_text())
-    for method,binary in [('old',ROOT/'lib/m_rot/bin/sparrow_target'),('deadline',ROOT/'native/sparrow_deadline')]:
+    for method,binary in [('old',ROOT/'lib/m_rot/bin/sparrow_target'),('rebuilt_control',ROOT/'native/sparrow_reference'),('deadline',ROOT/'native/sparrow_deadline')]:
         b.sw.EXE=binary
         result,info=b.sw.run_cli(doc,dest/f'{seed}_{method}',38,seed+100,6000.,3,.002)
         result=b.st.unnest(result)

@@ -23,14 +23,20 @@ jobs:
           git clone https://github.com/JeroenGar/sparrow.git upstream
           git -C upstream checkout 6186a79ecc33ba74a4b559b74eb68910c830e073
           git -C upstream apply ../lib/m_rot/bin/sparrow_target.patch
-          python budget31v2/build.py upstream
           mkdir native
           rustc --version > native/toolchain.txt
+          cd upstream
+          cargo generate-lockfile
+          cargo build --release --locked --bin sparrow
+          cp target/release/sparrow ../native/sparrow_reference
+          cd ..
+          python budget31v2/build.py upstream
           cd upstream
           cargo build --release --locked --bin sparrow
           cp target/release/sparrow ../native/sparrow_deadline
           git diff > ../native/combined.patch
           sha256sum Cargo.lock > ../native/lock.sha256
+          cp Cargo.lock ../native/Cargo.lock
           cd ..
           sha256sum native/sparrow_deadline > native/binary.sha256
       - uses: actions/upload-artifact@v4
