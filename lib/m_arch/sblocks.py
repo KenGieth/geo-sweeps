@@ -30,6 +30,7 @@ import safety  # noqa: E402
 
 core, judge = sw.core, sw.judge
 SEP = 1.021
+SHRINK = float(os.environ.get('SBLOCK_SHRINK', '1.0'))
 sw.SEP = SEP
 sw.APPEND_GAP = 3.0
 
@@ -87,6 +88,23 @@ def compose(data, blocks):
         pw, i = choice[w]
         seq.append(items[i][0])
         w = pw
+    return sorted(seq, key=lambda b: -b['length'])
+
+
+def compose_exact(blocks, m):
+    """Shortest block sequence with exactly m kits (lengths include spacing), or None."""
+    INF = float('inf')
+    dp, ch = [0.0]+[INF]*m, [None]*(m+1)
+    for t in range(1, m+1):
+        for i, b in enumerate(blocks):
+            if b['k'] <= t and dp[t-b['k']]+b['length']+SEP < dp[t]:
+                dp[t], ch[t] = dp[t-b['k']]+b['length']+SEP, i
+    if dp[m] == INF:
+        return None
+    seq, t = [], m
+    while t:
+        seq.append(blocks[ch[t]])
+        t -= blocks[ch[t]]['k']
     return sorted(seq, key=lambda b: -b['length'])
 
 
@@ -166,12 +184,19 @@ def solve(data, budget=105, seed=42, workdir=None, block_share=0.5, max_pieces=6
         elif not v['valid']:
             doc = None
     grow = []
-    while doc is not None and deadline-time.perf_counter() > 8:
+    while blocks and deadline-time.perf_counter() > 8:
+        target = best_n+1
+        seq = compose_exact(blocks, target)
+        if seq is None:
+            break
+        items = place_blocks(data, seq, deadline-5)
+        sdoc = st.warm_doc(data, items, target)
+        width0 = sw.extents(data, sdoc)
         remaining = deadline-time.perf_counter()
-        new = sw.append_kit(data, doc)
-        res, info = sw.run_cli(new, folder/f'grow_{len(grow)}', int(remaining), seed+100+len(grow), float(data['L']), 3, 1.0)
+        res, info = sw.run_cli(sdoc, folder/f'grow_{len(grow)}', int(remaining), seed+100+len(grow), float(data['L']), 3, SHRINK)
         res = st.unnest(res)
-        ev = dict(target=best_n+1, seconds=round(info['cli_seconds'], 1))
+        ev = dict(target=target, start_width=round(width0, 1), seconds=round(info['cli_seconds'], 1), rc=str(info['returncode']),
+                  end_width=round(res['solution']['strip_width'], 1) if res else None)
         if res is None or res['solution']['strip_width'] > data['L']+1e-6:
             ev['fit'] = False
             grow.append(ev)
@@ -182,7 +207,7 @@ def solve(data, budget=105, seed=42, workdir=None, block_share=0.5, max_pieces=6
         grow.append(ev)
         if not v['valid'] or v['n'] <= best_n:
             break
-        best, best_n, src, doc = out, v['n'], 'grow', res
+        best, best_n, src = out, v['n'], 'grow'
     log['grow'] = grow
     if src != 'baseline':
         audit = safety.margin_audit(data, best)
