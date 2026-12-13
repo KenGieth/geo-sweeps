@@ -85,7 +85,8 @@ def test_cli_budget_and_configuration_contract(tmp_path,monkeypatch):
     m=importlib.import_module('e2e_solver')
     with pytest.raises(ValueError):m.solve({},float('nan'))
     with pytest.raises(ValueError):m.solve({},engine='unselected')
-    inp=tmp_path/'in.json';out=tmp_path/'out.json';inp.write_text('{}')
+    inp=tmp_path/'in.json';out=tmp_path/'out.json'
+    inp.write_text(json.dumps(dict(L=6000,W=1500,pieces=[dict(id='a',quantity=1,radius=20)])))
     monkeypatch.setattr(m,'ROOT',tmp_path)
     monkeypatch.setattr(m,'solve',lambda *a,**k:(dict(placements=[]),dict(n=0)))
     monkeypatch.setattr(sys,'argv',['solve','--input',str(inp),'--output',str(out),'--budget','120'])

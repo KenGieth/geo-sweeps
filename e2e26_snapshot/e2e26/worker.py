@@ -39,7 +39,7 @@ def main():
         if method=='control90':
             cmd=[sys.executable,str(ROOT/'lib/m_arch/sblocks.py'),'--block-share','0.9','--max-block-pieces','96']
         else:
-            script={'grow35':'e2e_grow35.py','simd3':'e2e_simd_pipeline.py','tuned_serial':'e2e_tuned_pipeline.py','mrr_only':'e2e_geometry_pipeline.py','paired':'e2e_geometry_pipeline.py'}[method]
+            script={'grow35':'e2e_grow35.py','simd3':'e2e_simd_pipeline.py','tuned_serial':'e2e_tuned_pipeline.py','mrr_only':'e2e_geometry_pipeline.py','paired':'e2e_geometry_pipeline.py','windows':'e2e_lns_pipeline.py'}[method]
             cmd=[sys.executable,str(ROOT/'lib/m_arch'/script)]
             if method in ['mrr_only','paired']:cmd+=['--mode','mrr' if method=='mrr_only' else 'pairs']
         cmd+=['--input',str(inp),'--output',str(output),'--budget','105','--seed',str(seed)]

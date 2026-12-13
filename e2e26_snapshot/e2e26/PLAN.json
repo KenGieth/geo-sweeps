@@ -1,5 +1,5 @@
 {
-  "version": "CODEX_E2E_DEV40_V1",
+  "version": "E2E_STEP5_DEV2",
   "seed": 42,
   "cases": [
     {
@@ -739,11 +739,10 @@
   ],
   "methods": [
     "control90",
-    "mrr_only",
-    "paired"
+    "windows"
   ],
-  "step": 4,
-  "attempt": 1,
+  "step": 5,
+  "attempt": 2,
   "repositories": [
     "lenamkhanhh/geo-sweeps",
     "wibulord2k7/geo-sweeps",
@@ -753,8 +752,7 @@
   "artifact_rows": 2,
   "partition": "case_index % 3",
   "method_notes": {
-    "mrr_only": "MRR rigid normalization, same original quantities, full cold block slices",
-    "paired": "MRR+grid/refine convex-hull proxies;gap1.025,density>=.85,bbox gain>=.02;equal-budget MRR alternative per block;short raw refinement"
+    "windows": "Cold50percent serial,plain default parameters,max96,slide<=2s;4s target screen then guillotine windows;global when no window"
   },
   "block_metric": "Exact mm/kit reconstructed from native output; pair same case,k,seed; failed/missing pairs reported explicitly",
   "cohort": "dev",

@@ -1,5 +1,5 @@
 name: e2e26-lns
-run-name: Frozen DEV n+1 global versus windows shard ${{ inputs.shard }}
+run-name: Last DEV n+1 global versus hybrid shard ${{ inputs.shard }}
 on:
   workflow_dispatch:
     inputs:
@@ -23,7 +23,7 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2 spyrrow==0.10.0
       - run: |
-          python -m coverage run --include='*/e2e_lns_probe.py,*/e2e_window_lns.py' -m pytest lib/m_arch/test_e2e_lns_probe.py lib/m_arch/test_e2e_window_lns.py -q
+          python -m coverage run --include='*/e2e_lns_probe.py,*/e2e_window_lns.py,*/e2e_lns_hybrid.py,*/e2e_lns_pipeline.py' -m pytest lib/m_arch/test_e2e_lns_probe.py lib/m_arch/test_e2e_window_lns.py lib/m_arch/test_e2e_lns_hybrid.py lib/m_arch/test_e2e_lns_pipeline.py -q
           python -m coverage report -m --fail-under=80
   paired:
     needs: qualification

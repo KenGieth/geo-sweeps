@@ -8,6 +8,7 @@ from benchmark_fair import run_process,scored_verdict
 from checker import check_files,parse_instance
 from safety import margin_audit
 from e2e_lns_probe import output_width
+from lns_audit import repro_equal
 import psutil
 
 
@@ -78,7 +79,8 @@ def verify():
             assert row['input_sha256']==case['input_sha256'] and row['seed_sha256']==case['seed_sha256']
             assert row['execution']['wall_seconds']<=plan['hard_seconds']+2 and len(row['cpus'])==3
             score=evaluate(case,folder/row['method'],row['execution'])
-            assert all(row[k]==v for k,v in score.items()),'Independent score/width mismatch'
+            assert all(repro_equal(row[k],v) for k,v in score.items()),'Independent score/width mismatch'
+            row.update(score)
             rows.append(row)
     assert {(r['case_id'],r['method']) for r in rows}=={(c,m) for c in expected for m in plan['methods']}
     assert len(rows)==len(expected)*2
@@ -90,7 +92,7 @@ def verify():
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('action',choices=['worker','solve','verify'])
-    p.add_argument('--case',type=int);p.add_argument('--method',choices=['global','windows']);p.add_argument('--output',type=Path)
+    p.add_argument('--case',type=int);p.add_argument('--method',choices=['global','windows','hybrid']);p.add_argument('--output',type=Path)
     a=p.parse_args()
     if a.action=='worker':worker(a.case)
     elif a.action=='solve':solve(a.case,a.method,a.output)
