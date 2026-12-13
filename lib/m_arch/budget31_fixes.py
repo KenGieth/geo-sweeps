@@ -25,10 +25,10 @@ def patch_deadline(source):
     return source.replace(old,'while n_iter_no_improvement < self.config.iter_no_imprv_limit && !term.kill() {')
 
 
-def prepare_grow(data,seq,target):
-    # Unlike incumbent packing, warm start keeps disjoint boxes. The native
-    # importer expands/simplifies shapes; raw-outline sliding is not its oracle.
-    items=b.place_blocks(data,seq,0.,extra=b.GROW_EXTRA)
+def prepare_grow(data,seq,target,slide_deadline=0.):
+    # Preserve the caller's placement policy; the widened audit certifies raw
+    # geometry, not the native importer's conservative collision model.
+    items=b.place_blocks(data,seq,slide_deadline,extra=b.GROW_EXTRA)
     doc=b.st.warm_doc(data,items,target)
     width=doc['solution']['strip_width']
     wide=dict(data,L=math.ceil(max(float(data['L']),width+1.)))
@@ -36,7 +36,7 @@ def prepare_grow(data,seq,target):
     verdict=b.judge(wide,out)
     margin=b.safety.margin_audit(wide,out) if verdict['valid'] else {'margin_ok':False}
     valid=verdict['valid'] and margin['margin_ok']
-    return (doc if valid else None),dict(width=width,valid=valid,margin=margin,slide=False)
+    return (doc if valid else None),dict(width=width,valid=valid,margin=margin,slide=slide_deadline>0.)
 
 
 def run_cli(doc,folder,seconds,seed,target,workers,shrink_step):

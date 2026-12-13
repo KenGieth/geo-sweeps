@@ -62,7 +62,7 @@ def _solve(data,budget=105,seed=42,workdir=None,block_share=.525,max_pieces=96,m
         seq=b.compose_exact(blocks,target)
         if seq is None:
             log['grow'].append(dict(target=target,skipped='no_exact_composition',seconds=0));break
-        doc,warm=fixes.prepare_grow(data,seq,target)
+        doc,warm=fixes.prepare_grow(data,seq,target,slide_deadline=min(time.perf_counter()+2,deadline-28))
         width=warm['width']
         event=dict(target=target,start_width=width,excess_before_mm=width-data['L'],warm=warm,
                    seconds_available=deadline-time.perf_counter(),seconds=0)
