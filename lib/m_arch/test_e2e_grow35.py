@@ -53,3 +53,16 @@ def test_backward_reservation_and_safe_fallback(tmp_path,monkeypatch,mode):
 def test_rejects_out_of_protocol_budget(budget):
     m=importlib.import_module('e2e_grow35')
     with pytest.raises(ValueError):m.schedule(budget,.525)
+
+
+def test_cli_serializes_output_and_required_diagnostics(tmp_path,monkeypatch):
+    import json,sys
+    m=importlib.import_module('e2e_grow35')
+    inp=tmp_path/'input.json';out=tmp_path/'out.json'
+    inp.write_text('{}')
+    diagnostics=dict(grow_seconds=35,excess_mm_before=10,excess_mm_after=0,n_plus_1_success=True)
+    monkeypatch.setattr(m,'solve',lambda *a,**kw:({'placements':[]},diagnostics))
+    monkeypatch.setattr(sys,'argv',['solver','--input',str(inp),'--output',str(out)])
+    m.main()
+    assert json.loads(out.read_text())=={'placements':[]}
+    assert json.loads(out.with_suffix('.metrics.json').read_text())==diagnostics
