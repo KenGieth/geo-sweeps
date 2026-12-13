@@ -268,7 +268,7 @@
   "lib/m_arch/round2_gap.py": "009e0782f8a2ff032e835b0ddf0276ff06f230b3023156b02bc7d8be0bc7ef73",
   "lib/m_arch/round2_periodic.py": "86cae0568caaed87063ade36544d0f5ccd7a1f9f81fe58f8d40b5777863c4fed",
   "lib/m_arch/round2_solver.py": "214ed00c88d9d35f148a72afa35062f368d40093527f11c4d9120564af51ee9b",
-  "lib/m_arch/round3_solver.py": "a6f75ee5629102405b514c1c9b9213c0862974d8347bd458585ab25190b6e7a9",
+  "lib/m_arch/round3_solver.py": "daa8566f49a7826edb0cd4f7427da5c2e58d2a5d541a48e3f27d4c77b937f7d5",
   "lib/m_arch/safety.py": "ec61c511fefe6d4e1a56dad6475f8df9c1cee79aa0cb33f6e9cfdced1a008c29",
   "lib/m_arch/sblocks.py": "ffcabcec75b37ac12bce38f29bd6cf42e336ce4eea6895e7b59b5e76bff7707d",
   "lib/m_arch/sblocks_budget.py": "92f01cde584001f1c2db6b935fb2014de83d6daba2aa7d3702e81e9466f2e841",
