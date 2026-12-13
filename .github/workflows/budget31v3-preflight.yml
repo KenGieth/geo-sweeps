@@ -1,0 +1,51 @@
+name: budget31v3-preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+      PS_NATIVE_EXE: ${{ github.workspace }}/lib/m_warm/bin/rebuilt_irregular
+      SPARROW_GROW_EXE: ${{ github.workspace }}/budget31v2/native/sparrow_deadline
+      SPARROW_BLOCK_EXE: ${{ github.workspace }}/budget31v2/native/sparrow_deadline
+      SBLOCK_SHRINK: '0.002'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2 spyrrow==0.10.0
+      - name: Qualification and data-only restore
+        run: |
+          python -m coverage run --include='*/stable_blocks.py,*/sblocks_budget_v3.py' -m pytest lib/m_arch/test_stable_blocks.py lib/m_arch/test_budget31_v3.py lib/m_arch/test_budget31_v2.py -q
+          python -m coverage report -m --fail-under=80
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in budget31/dev8.tar.enc -out dev8.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf dev8.tar.gz
+          chmod +x lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49077221409'
+          name: budget31v2-7-2
+          path: old-artifact
+      - name: Replay lost k3 and recover full seed7 case within120s
+        run: python -u budget31v3/preflight.py
+      - name: Preserve raw data evidence
+        if: always()
+        run: |
+          if [ -d block_preflight ]; then
+            tar -czf preflight.tar.gz block_preflight
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in preflight.tar.gz -out preflight.tar.enc -pass env:MVP_ARTIFACT_KEY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stable-block-preflight
+          path: preflight.tar.enc
+          if-no-files-found: warn
+          retention-days: 30
