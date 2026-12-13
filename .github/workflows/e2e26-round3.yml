@@ -1,0 +1,113 @@
+name: e2e26-round3
+run-name: Round3 ${{ inputs.epoch }} account ${{ inputs.owner }}
+on:
+  workflow_dispatch:
+    inputs:
+      epoch:
+        type: string
+        required: true
+      owner:
+        type: string
+        required: true
+      cases:
+        type: string
+        required: true
+      data_archive:
+        type: string
+        required: true
+      minh_run:
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+env:
+  MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2 spyrrow==0.10.0
+      - run: |
+          python -m pytest lib/m_arch/test_round3*.py -q
+          python -m py_compile e2e26/round3/runner.py
+  paired:
+    needs: qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MINH_DIR: ${{ github.workspace }}/minh
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        case: ${{ fromJSON(inputs.cases) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        if: ${{ inputs.minh_run != '' }}
+        with:
+          repository: minhkoytech/it-hackathon-2026-nesting
+          ref: eceb083bc320055a578426441c0198373790b264
+          path: minh
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.minh_run != '' }}
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.minh_run }}
+          name: minh-sparrow
+          path: minh/engines/sparrow
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0 scipy==1.16.3
+      - run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in '${{ inputs.data_archive }}' -out inputs.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf inputs.tar.gz
+          chmod +x lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
+          if [ -n '${{ inputs.minh_run }}' ]; then chmod +x "$MINH_DIR/engines/sparrow/target/release/sparrow.exe" "$MINH_DIR/engines/sparrow/target-v3/release/sparrow.exe"; fi
+          python -u e2e26/round3/runner.py worker --case ${{ matrix.case }}
+      - name: Preserve final outputs and metadata
+        if: always()
+        run: |
+          if [ -d round3_out ]; then
+            tar -czf evidence.tar.gz round3_out
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in evidence.tar.gz -out evidence.tar.enc -pass env:MVP_ARTIFACT_KEY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: round3-${{ matrix.case }}
+          path: evidence.tar.enc
+          retention-days: 30
+  rejudge:
+    needs: paired
+    if: ${{ !cancelled() && needs.paired.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: round3-*
+          path: round3-artifacts
+      - run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in '${{ inputs.data_archive }}' -out inputs.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf inputs.tar.gz
+          python e2e26/round3/runner.py verify
+          tar -czf verified.tar.gz verified/rows.jsonl verified/receipt.json
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in verified.tar.gz -out verified.tar.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: round3-verified
+          path: verified.tar.enc
+          retention-days: 30
