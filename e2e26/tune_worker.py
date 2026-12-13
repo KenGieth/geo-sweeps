@@ -17,6 +17,8 @@ def main():
     plan=json.loads(protocol.read_text());case=plan['cases'][a.case]
     assert plan['mode']==a.mode and case['split']=='dev'
     assert os.environ['GITHUB_REPOSITORY']==plan['repositories'][a.case%3]
+    if a.mode=='confirmation':
+        assert sha(ROOT/plan['selected_settings'])==plan['selected_settings_sha256']
     for name,digest in json.loads((ROOT/'e2e26/SOURCES.json').read_text()).items():
         assert sha(ROOT/name)==digest,'Source drift: '+name
     inp=ROOT/'e2e26_data'/case['file'];assert sha(inp)==case['input_sha256']
