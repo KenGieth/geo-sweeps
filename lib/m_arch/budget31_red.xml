@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.364" timestamp="2026-12-13T12:29:08.040622+07:00" hostname="DESKTOP-AO2PAHJ"><testcase classname="lib.m_arch.test_budget31" name="test_schedule_leaves_a_real_grow_window_and_validates_bounds" time="0.002"><failure message="ModuleNotFoundError: No module named 'sblocks_budget'">lib\m_arch\test_budget31.py:6: in test_schedule_leaves_a_real_grow_window_and_validates_bounds
+    m=importlib.import_module('sblocks_budget')
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\HP\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1406: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1371: in _find_and_load
+    ???
+&lt;frozen importlib._bootstrap&gt;:1335: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'sblocks_budget'</failure></testcase><testcase classname="lib.m_arch.test_budget31" name="test_grow_attempt_slides_exact_next_kit_and_reports_observed_time" time="0.018"><failure message="ModuleNotFoundError: No module named 'sblocks_budget'">lib\m_arch\test_budget31.py:14: in test_grow_attempt_slides_exact_next_kit_and_reports_observed_time
+    m=importlib.import_module('sblocks_budget');b=m.b
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\HP\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1406: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1371: in _find_and_load
+    ???
+&lt;frozen importlib._bootstrap&gt;:1335: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'sblocks_budget'</failure></testcase></testsuite></testsuites>
