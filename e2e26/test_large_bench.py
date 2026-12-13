@@ -54,3 +54,11 @@ def test_locked_guard_requires_exact_frozen_commit(tmp_path,monkeypatch):
     assert m.load('locked')['cases'][0]['split']=='test_locked'
     monkeypatch.setenv('FREEZE_COMMIT','changed')
     with pytest.raises(AssertionError):m.load('locked')
+
+
+def test_six_shards_cover790_once_and_are_balanced():
+    cases=[dict(id=str(i)) for i in range(790)]
+    shards=[m.partition(cases,i,6) for i in range(6)]
+    assert [len(s) for s in shards]==[132,132,132,132,131,131]
+    ids=[c['id'] for s in shards for c in s]
+    assert len(ids)==len(set(ids))==790 and set(ids)=={c['id'] for c in cases}

@@ -1,0 +1,28 @@
+name: e2e26-capacity
+run-name: Verify account data key and CPU capacity
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Data-only restore and immutable source checks
+        run: |
+          test -n "$MVP_ARTIFACT_KEY"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/dev40.tar.enc -out dev40.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf dev40.tar.gz
+          python e2e26/capacity_probe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capacity-receipt
+          path: capacity.json
+          retention-days: 30

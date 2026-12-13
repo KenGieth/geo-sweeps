@@ -7121,7 +7121,10 @@
   "repositories": [
     "lenamkhanhh/geo-sweeps",
     "wibulord2k7/geo-sweeps",
-    "KenGieth/geo-sweeps"
+    "KenGieth/geo-sweeps",
+    "thegayaic-cpu/geo-sweeps",
+    "lenamkhanh070820072-cloud/geo-sweeps",
+    "user07080403-lab/geo-sweeps"
   ],
   "checker_sha256": "532d81a27883ace0de6dfa7bacf23809ef32b1f6211a7ba75dbbecee38270f2b",
   "data_dir": "large_data/btc",

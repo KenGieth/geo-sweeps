@@ -15,7 +15,7 @@ from lns_audit import repro_equal
 import psutil
 
 
-def partition(cases,shard):return [c for i,c in enumerate(cases) if i%3==shard]
+def partition(cases,shard,nshards=3):return [c for i,c in enumerate(cases) if i%nshards==shard]
 
 
 def batch_size(cohort):return 1 if cohort in ['reference','locked_reference'] else 2
@@ -46,7 +46,7 @@ def regrade(plan,case,folder,execution):
 
 def worker(cohort,shard,batch):
     plan=load(cohort);repo=os.environ['GITHUB_REPOSITORY'];assert repo==plan['repositories'][shard]
-    size=batch_size(cohort);cases=partition(plan['cases'],shard)[batch*size:batch*size+size];assert cases
+    size=batch_size(cohort);cases=partition(plan['cases'],shard,len(plan['repositories']))[batch*size:batch*size+size];assert cases
     cpus=sorted(psutil.Process().cpu_affinity())[:3];assert len(cpus)==3
     os.environ.update(PS_NATIVE_EXE=str(ROOT/'lib/m_warm/bin/rebuilt_irregular'),SBLOCK_SHRINK='.002',
         SPARROW_BLOCK_EXE=str(ROOT/'budget31v2/native/sparrow_deadline'),SPARROW_GROW_EXE=str(ROOT/'budget31v2/native/sparrow_deadline'))
@@ -81,7 +81,7 @@ def worker(cohort,shard,batch):
 
 def verify(cohort,shard):
     plan=load(cohort);repo=os.environ['GITHUB_REPOSITORY'];assert repo==plan['repositories'][shard]
-    cases={c['id']:c for c in partition(plan['cases'],shard)};rows=[]
+    cases={c['id']:c for c in partition(plan['cases'],shard,len(plan['repositories']))};rows=[]
     archives=sorted((ROOT/'large-artifacts').glob('large-'+cohort+'-*/evidence.tar.enc'))
     assert len(archives)==math.ceil(len(cases)/batch_size(cohort))
     for archive in archives:
