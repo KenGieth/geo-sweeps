@@ -17,14 +17,16 @@ def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--case',type=int,required=True);p.add_argument('--seed-index',type=int,required=True)
+    p.add_argument('--cohort',choices=['dev','val'],default='dev')
     a=p.parse_args();protocol=ROOT/'e2e26'
-    plan=json.loads((protocol/'PLAN.json').read_text())
+    plan_path=protocol/('PLAN_VAL.json' if a.cohort=='val' else 'PLAN.json')
+    plan=json.loads(plan_path.read_text())
     for name,expected in json.loads((protocol/'SOURCES.json').read_text()).items():
         if sha(ROOT/name)!=expected:raise ValueError('Source drift: '+name)
     case=plan['cases'][a.case];seed=plan['seeds'][a.seed_index]
     assert os.environ.get('GITHUB_REPOSITORY')==plan['repositories'][a.case%3]
-    assert case['split']=='dev'
-    inp=ROOT/'e2e26_data'/case['file'];assert sha(inp)==case['input_sha256']
+    assert case['split']==a.cohort
+    inp=ROOT/plan.get('data_dir','e2e26_data')/case['file'];assert sha(inp)==case['input_sha256']
     cpus=sorted(psutil.Process().cpu_affinity())[:3]
     if len(cpus)!=3:raise RuntimeError('Three CPUs required')
     os.environ.update(PS_NATIVE_EXE=str(ROOT/'lib/m_warm/bin/rebuilt_irregular'),
@@ -44,14 +46,14 @@ def main():
         verdict=check_files(inp,output)
         score=scored_verdict(parse_instance(json.loads(inp.read_text())),verdict,execution)
         metric=output.with_suffix('.metrics.json');meta=json.loads(metric.read_text()) if metric.exists() else {}
-        row=dict(case_id=case['id'],family=case['family'],source=case['source'],group=case['group'],split='dev',
+        row=dict(case_id=case['id'],family=case['family'],source=case['source'],group=case['group'],split=case['split'],
             method=method,seed=seed,**score,execution=execution,checker_errors=verdict['errors'],
             margin=meta.get('margin'),grow=meta.get('log',{}).get('grow',[]),log=meta.get('log'),
             block_observations=observe_blocks(json.loads(inp.read_text()),folder,meta,seed),
             solver_source=meta.get('source'),grow_seconds=meta.get('grow_seconds',0),excess_mm_before=meta.get('excess_mm_before'),excess_mm_after=meta.get('excess_mm_after'),n_plus_1_success=meta.get('n_plus_1_success',False),solver_error=meta.get('error'),
             input_sha256=case['input_sha256'],budget_seconds=120,internal_seconds=105,cpus=cpus,
             platform=platform.platform(),hostname=platform.node(),repository=os.environ.get('GITHUB_REPOSITORY'),
-            run_id=os.environ.get('GITHUB_RUN_ID'),plan_sha256=sha(protocol/'PLAN.json'),source_manifest_sha256=sha(protocol/'SOURCES.json'))
+            run_id=os.environ.get('GITHUB_RUN_ID'),plan_sha256=sha(plan_path),source_manifest_sha256=sha(protocol/'SOURCES.json'))
         rows.append(row);(folder/'row.json').write_text(json.dumps(row,indent=2))
         print(json.dumps({k:row[k] for k in ['case_id','method','seed','n','accepted','solver_error']}),flush=True)
     (out/'rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))

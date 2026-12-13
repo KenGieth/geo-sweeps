@@ -26,3 +26,12 @@ def test_geometry_controller_compares_arms_and_restores_native_adapter(tmp_path,
     assert meta['chosen_length']==(90 if mode=='pairs' else 100)
     assert sum(v[1] for v in calls)<=30 and clock[0]<=105
     assert all(v[2]==('sparrow_tuned_plain' if tuned else 'sparrow_deadline') for v in calls)
+
+
+def test_preprocessing_failure_uses_paid_final_equivalent(tmp_path,monkeypatch):
+    m=importlib.import_module('e2e_geometry_pipeline')
+    monkeypatch.setattr(m.pairs,'build_proxy_plan',lambda *a,**kw:(_ for _ in ()).throw(RuntimeError('geometry failed')))
+    out=dict(placements=[dict(set_id=0,piece_id='c',center=[10,10])])
+    monkeypatch.setattr(m.base.default,'solve',lambda *a,**kw:(out,{}))
+    result,meta=m.solve(dict(L=6000,W=1500,pieces=[dict(id='c',quantity=1,radius=10)]),workdir=tmp_path)
+    assert meta['n']==1 and meta['margin']['margin_ok'] and 'geometry failed' in meta['error']
