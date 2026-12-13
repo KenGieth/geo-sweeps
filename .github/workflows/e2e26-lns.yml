@@ -1,0 +1,88 @@
+name: e2e26-lns
+run-name: Frozen DEV n+1 global versus windows shard ${{ inputs.shard }}
+on:
+  workflow_dispatch:
+    inputs:
+      shard:
+        type: choice
+        options: ['0','1','2']
+        default: '0'
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 coverage==7.15.2 spyrrow==0.10.0
+      - run: |
+          python -m coverage run --include='*/e2e_lns_probe.py,*/e2e_window_lns.py' -m pytest lib/m_arch/test_e2e_lns_probe.py lib/m_arch/test_e2e_window_lns.py -q
+          python -m coverage report -m --fail-under=80
+  paired:
+    needs: qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 13
+      matrix:
+        case: ${{ fromJSON(inputs.shard == '0' && '[0,3,6,9,12,15,18,21,24,27,30,33,36]' || inputs.shard == '1' && '[1,4,7,10,13,16,19,22,25,28,31,34]' || '[2,5,8,11,14,17,20,23,26,29,32,35]') }}
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0
+      - run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/lns.tar.enc -out lns.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf lns.tar.gz
+          chmod +x budget31v2/native/sparrow_deadline
+          python -u e2e26/lns_bench.py worker --case ${{ matrix.case }}
+      - name: Preserve data-only evidence
+        if: always()
+        run: |
+          if [ -d lns_out ]; then
+            tar -czf evidence.tar.gz lns_out
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in evidence.tar.gz -out evidence.tar.enc -pass env:MVP_ARTIFACT_KEY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lns-probe-${{ matrix.case }}
+          path: evidence.tar.enc
+          if-no-files-found: warn
+          retention-days: 30
+  rejudge:
+    needs: paired
+    if: ${{ !cancelled() && needs.paired.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lns-probe-*
+          path: probe-artifacts
+      - run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/lns.tar.enc -out lns.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf lns.tar.gz
+          python e2e26/lns_bench.py verify
+          tar -czf verified.tar.gz verified/receipt.json verified/rows.jsonl
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in verified.tar.gz -out verified.tar.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lns-verified-${{ inputs.shard }}
+          path: verified.tar.enc
+          retention-days: 30
