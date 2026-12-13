@@ -39,25 +39,27 @@ def main():
     from benchmark_fair import scored_verdict
     from safety import margin_audit
     p=argparse.ArgumentParser();p.add_argument('--artifacts',type=Path,required=True)
-    p.add_argument('--output',type=Path,required=True);p.add_argument('--run-id',required=True);a=p.parse_args()
-    proto=ROOT/'e2e26';plan=json.loads((proto/'PLAN.json').read_text())
+    p.add_argument('--output',type=Path,required=True);p.add_argument('--run-id',required=True)
+    p.add_argument('--cohort',choices=['dev','val'],default='dev');a=p.parse_args()
+    proto=ROOT/'e2e26';plan_path=proto/('PLAN_VAL.json' if a.cohort=='val' else 'PLAN.json');plan=json.loads(plan_path.read_text())
     repo=os.environ['GITHUB_REPOSITORY'];index=plan['repositories'].index(repo)
     for name,digest in json.loads((proto/'SOURCES.json').read_text()).items():
         if sha(ROOT/name)!=digest:raise ValueError('Source drift: '+name)
-    a.output.mkdir(parents=True);decrypt(ROOT/'e2e26/dev40.tar.enc',a.output/'inputs')
+    a.output.mkdir(parents=True);decrypt(ROOT/plan.get('data_archive','e2e26/dev40.tar.enc'),a.output/'inputs')
     cases={c['id']:c for c in plan['cases']}
     for c in cases.values():
-        if sha(a.output/'inputs/e2e26_data'/c['file'])!=c['input_sha256']:raise ValueError('Input drift')
-    archives=list(a.artifacts.glob('e2e26-*/evidence.tar.enc'))
+        if sha(a.output/'inputs'/plan.get('data_dir','e2e26_data')/c['file'])!=c['input_sha256']:raise ValueError('Input drift')
+    prefix='e2e26-val' if a.cohort=='val' else 'e2e26'
+    archives=list(a.artifacts.glob(prefix+'-*/evidence.tar.enc'))
     expected_artifacts=sum(i%3==index for i in range(len(plan['cases'])))
     if len(archives)!=expected_artifacts:raise ValueError('Need every assigned original artifact')
     rows=[]
     for archive in sorted(archives):
         dest=a.output/'raw'/archive.parent.name;decrypt(archive,dest)
-        folder=dest/'budget31_out';verify_manifest(folder,expected_rows=2)
+        folder=dest/'budget31_out';verify_manifest(folder,expected_rows=len(plan['methods']))
         for line in (folder/'rows.jsonl').read_text().splitlines():
             row=json.loads(line);case=cases[row['case_id']]
-            inp=a.output/'inputs/e2e26_data'/case['file']
+            inp=a.output/'inputs'/plan.get('data_dir','e2e26_data')/case['file']
             out=folder/f'{row["case_id"]}_{row["seed"]}_{row["method"]}'/'output.json'
             data=json.loads(inp.read_text());verdict=check_files(inp,out)
             score=scored_verdict(parse_instance(data),verdict,row['execution'])
@@ -69,9 +71,9 @@ def main():
             if observe_blocks(data,output_folder,meta,row['seed'])!=row['block_observations']:
                 raise ValueError('Block length provenance mismatch')
             row['margin']=audit;rows.append(row)
-    validate_partition(plan,rows,repo,a.run_id,sha(proto/'PLAN.json'),sha(proto/'SOURCES.json'))
+    validate_partition(plan,rows,repo,a.run_id,sha(plan_path),sha(proto/'SOURCES.json'))
     receipt=dict(repository=repo,partition=index,run_id=a.run_id,rows=len(rows),artifacts=expected_artifacts,
-        independently_rejudged=True,inventory_and_hashes_verified=True,plan_sha256=sha(proto/'PLAN.json'),
+        independently_rejudged=True,inventory_and_hashes_verified=True,plan_sha256=sha(plan_path),
         source_manifest_sha256=sha(proto/'SOURCES.json'))
     (a.output/'receipt.json').write_text(json.dumps(receipt,indent=2))
     (a.output/'verified_rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))

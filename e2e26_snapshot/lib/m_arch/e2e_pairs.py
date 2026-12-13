@@ -112,8 +112,12 @@ def assemble(data,candidates,min_density=DENSITY_MIN,min_gain=GAIN_MIN):
             gain=candidate['gain'],internal_gap=candidate['internal_gap']))
     for i,quantity in enumerate(remaining):
         if quantity:
-            vertices,mapping=single_proxy(data['pieces'][i],i)
-            proxies.append(dict(id=f'proxy{len(proxies)}',quantity=quantity,vertices=vertices));children.append(mapping)
+            if 'radius' in data['pieces'][i]:
+                proxies.append(dict(id=f'proxy{len(proxies)}',quantity=quantity,radius=data['pieces'][i]['radius']))
+                children.append([dict(original_type=i,rotation=0.,translation=[0.,0.])])
+            else:
+                vertices,mapping=single_proxy(data['pieces'][i],i)
+                proxies.append(dict(id=f'proxy{len(proxies)}',quantity=quantity,vertices=vertices));children.append(mapping)
     actual=Counter()
     for proxy,mapping in zip(proxies,children):
         for child in mapping:actual[child['original_type']]+=proxy['quantity']

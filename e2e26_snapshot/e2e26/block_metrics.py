@@ -18,14 +18,21 @@ def observe_blocks(data,folder,meta,seed):
     kept_ks={q['k'] for q in log.get('blocks',[]) if 'length' in q}
     rows=[]
     work=Path(folder)/'work'
-    if (work/'engine').is_dir():work=work/'engine'
+    if (work/'solver/engine').is_dir():work=work/'solver/engine'
+    elif (work/'engine').is_dir():work=work/'engine'
     for native in sorted(work.glob('block_*')):
-        if not native.is_dir() or not (native/'input.json').exists():continue
-        doc=json.loads((native/'input.json').read_text());k=doc['items'][0]['demand']//data['pieces'][0]['quantity']
+        if not native.is_dir():continue
+        contract=native/'block_contract.json'
+        declared={}
+        if contract.exists():
+            declared=json.loads(contract.read_text());k=declared['k']
+        elif (native/'input.json').exists():
+            doc=json.loads((native/'input.json').read_text());k=doc['items'][0]['demand']//data['pieces'][0]['quantity']
+        else:continue
         attempt=attempts.get(native.name,{})
-        row=dict(k=k,seed=attempt.get('seed',seed+k-1),retained=attempt.get('kept',k in kept_ks),
+        row=dict(k=k,seed=attempt.get('seed',declared.get('seed',seed+k-1)),retained=attempt.get('kept',k in kept_ks),
                  valid=False,margin_ok=False,length=None,mm_per_kit=None)
-        result=native/'output/final_kit.json'
+        result=native/'certified_raw.json' if contract.exists() else native/'output/final_kit.json'
         if result.exists():
             try:
                 solution=b.st.unnest(json.loads(result.read_text()))
