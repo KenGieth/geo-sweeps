@@ -40,6 +40,22 @@ def test_allocator_preserves_types_and_odd_quantities():
     assert actual==Counter({0:3})
 
 
+def test_mrr_plan_keeps_circle_quantities_without_grid_search():
+    m=importlib.import_module('e2e_pairs')
+    plan=m.build_proxy_plan(dict(L=6000,W=1500,pieces=[dict(id='c',quantity=3,radius=10)]),paired=False)
+    assert plan['metrics']['paired_piece_count']==0 and plan['data']['pieces'][0]['quantity']==3
+
+
+def test_grid_builder_certifies_unpacked_original_triangles_on_actions():
+    m=importlib.import_module('e2e_pairs')
+    data=dict(L=6000,W=1500,pieces=[dict(id='a',quantity=1,vertices=[[0,0],[100,0],[0,100]]),dict(id='b',quantity=1,vertices=[[0,0],[100,0],[0,100]])])
+    plan=m.build_proxy_plan(data,seconds=4)
+    items=m.expand_items(data,plan,[dict(item_id=i,transformation=dict(rotation=0,translation=[0,0])) for i in range(len(plan['children']))])
+    out=m.b.to_output(data,m.b.st.warm_doc(data,items,1))
+    assert plan['metrics']['paired_piece_count']==2 and m.b.judge(data,out)['n']==1
+    assert m.b.safety.margin_audit(data,out)['margin_ok']
+
+
 def test_grid_triangle_pair_is_dense_and_clear_on_actions():
     m=importlib.import_module('e2e_pairs')
     pieces=[dict(id='a',quantity=1,vertices=[[0,0],[100,0],[0,100]]),dict(id='b',quantity=1,vertices=[[0,0],[100,0],[0,100]])]

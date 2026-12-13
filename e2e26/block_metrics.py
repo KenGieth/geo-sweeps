@@ -17,7 +17,9 @@ def observe_blocks(data,folder,meta,seed):
             if attempt.get('folder'):attempts[attempt['folder']]=attempt
     kept_ks={q['k'] for q in log.get('blocks',[]) if 'length' in q}
     rows=[]
-    for native in sorted((Path(folder)/'work').glob('block_*')):
+    work=Path(folder)/'work'
+    if (work/'engine').is_dir():work=work/'engine'
+    for native in sorted(work.glob('block_*')):
         if not native.is_dir() or not (native/'input.json').exists():continue
         doc=json.loads((native/'input.json').read_text());k=doc['items'][0]['demand']//data['pieces'][0]['quantity']
         attempt=attempts.get(native.name,{})

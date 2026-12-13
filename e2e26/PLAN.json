@@ -739,10 +739,10 @@
   ],
   "methods": [
     "control90",
-    "simd3"
+    "tuned_serial"
   ],
-  "step": 2,
-  "attempt": 1,
+  "step": 3,
+  "attempt": 2,
   "repositories": [
     "lenamkhanhh/geo-sweeps",
     "wibulord2k7/geo-sweeps",
@@ -752,8 +752,8 @@
   "artifact_rows": 2,
   "partition": "case_index % 3",
   "method_notes": {
-    "control90": "Unmodified sblocks90,max96,shrink0.002",
-    "simd3": "SIMD if AVX2;3 concurrent one-worker blocks,24-40pieces;repeated seeds fill idle lanes;paid8s fallback;bounded grow;grow35/adaptive OFF"
+    "control90": "Unmodified original sblocks90,max96",
+    "tuned_serial": "Same original serial k schedule/time allocation;confirmed6parameter setting;deadline fixes;paid remaining-budget fallback only on failure/empty/unsafe output"
   },
   "block_metric": "Exact mm/kit reconstructed from native output; pair same case,k,seed; failed/missing pairs reported explicitly"
 }
