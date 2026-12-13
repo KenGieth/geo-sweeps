@@ -1,0 +1,59 @@
+name: e2e26-tune-build
+run-name: Build original 23-parameter Sparrow CLI patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned licensed source and original patch
+        run: |
+          git clone --filter=blob:none https://github.com/JeroenGar/sparrow.git sparrow-upstream
+          git -C sparrow-upstream checkout --detach 6186a79ecc33ba74a4b559b74eb68910c830e073
+          cp budget31v2/native/Cargo.lock sparrow-upstream/Cargo.lock
+          git -C sparrow-upstream apply --check ../budget31v2/native/combined.patch
+          git -C sparrow-upstream apply ../budget31v2/native/combined.patch
+          python e2e26/tune_patch.py sparrow-upstream
+          rustup toolchain install 1.100.1 --profile minimal
+      - name: Five pure configuration tests, then portable native
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/plain-target
+        run: |
+          set -o pipefail
+          cd sparrow-upstream
+          cargo +1.100.1 test --locked --release --lib e2e_tune::tests -- --test-threads=1 | tee ../tune-test.log
+          grep -q '5 passed' ../tune-test.log
+          cargo +1.100.1 build --locked --release -p sparrow-cli --bin sparrow
+      - name: SIMD native in separate target
+        env:
+          RUSTC_BOOTSTRAP: '1'
+          RUSTFLAGS: '-C target-cpu=x86-64-v3'
+          CARGO_TARGET_DIR: ${{ github.workspace }}/simd-target
+        run: |
+          cd sparrow-upstream
+          cargo +1.100.1 build --locked --release -p sparrow-cli --bin sparrow --features simd
+      - name: Preserve complete source diff, tests, licenses and binaries
+        run: |
+          mkdir tuned-native
+          cp plain-target/release/sparrow tuned-native/sparrow_tuned_plain
+          cp simd-target/release/sparrow tuned-native/sparrow_tuned_simd
+          cp sparrow-upstream/Cargo.lock tuned-native/
+          cp sparrow-upstream/LICENSE tuned-native/LICENSE-sparrow
+          cp budget31v2/native/LICENSE-jagua-rs tuned-native/
+          cp tune-test.log tuned-native/
+          git -C sparrow-upstream add -N src/e2e_tune.rs
+          git -C sparrow-upstream diff > tuned-native/combined.patch
+          rustc +1.100.1 --version --verbose > tuned-native/toolchain.txt
+          sha256sum tuned-native/sparrow_tuned_* tuned-native/Cargo.lock > tuned-native/SHA256SUMS
+          tuned-native/sparrow_tuned_plain --help > tuned-native/help.txt
+          grep -q -- '--tune-file' tuned-native/help.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e26-tuned-native
+          path: tuned-native
+          if-no-files-found: error
+          retention-days: 30
