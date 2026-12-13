@@ -10,7 +10,8 @@ def test_schedule_leaves_a_real_grow_window_and_validates_bounds():
     assert schedule['post_seconds']>=6
     with pytest.raises(ValueError):m.schedule(105,.9)
 
-def test_grow_attempt_slides_exact_next_kit_and_reports_observed_time(tmp_path,monkeypatch):
+@pytest.mark.parametrize('limit',[.04,.01])
+def test_grow_attempt_slides_exact_next_kit_and_reports_observed_time(tmp_path,monkeypatch,limit):
     m=importlib.import_module('sblocks_budget');b=m.b
     clock=[0.];monkeypatch.setattr(m.time,'perf_counter',lambda:clock[0])
     output={'placements':[]};doc={'width':6100}
@@ -36,8 +37,12 @@ def test_grow_attempt_slides_exact_next_kit_and_reports_observed_time(tmp_path,m
     monkeypatch.setattr(b,'judge',lambda *a:dict(valid=True,n=1))
     monkeypatch.setattr(b.safety,'margin_audit',lambda *a:dict(margin_ok=True))
     monkeypatch.setattr(b.safety,'micro_jitter',lambda data,out,*a,**kw:(out,{}))
-    _,meta=m.solve({'L':6000,'W':1500,'pieces':[{'quantity':10}]},workdir=tmp_path)
-    assert targets==[2] and requested[0]>=25 and slides[-1]>0
-    assert meta['log']['grow'][0]['seconds']>=25
+    _,meta=m.solve({'L':6000,'W':1500,'pieces':[{'quantity':10}]},workdir=tmp_path,max_excess=limit)
+    assert targets==[2] and slides[-1]>0
+    if limit==.04:
+        assert requested[0]>=25 and meta['log']['grow'][0]['seconds']>=25
+    else:
+        assert not requested and meta['log']['grow'][0]['skipped']=='excess_over_limit'
+        assert meta['log']['refine']['seconds_requested']>=25
     assert meta['log']['grow'][0]['excess_before_mm']==100
     assert clock[0]<=105
