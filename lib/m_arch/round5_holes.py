@@ -24,11 +24,12 @@ def accept(data,old,candidate,target,seed,deadline):
 
 def fill(data,incumbent,deadline,seed,folder,output_path,exe=None):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
-    assert base.checked(data,incumbent)
+    initial=b.judge(data,incumbent)
+    assert initial['valid'] and b.safety.margin_audit(data,incumbent)['margin_ok']
+    original_n=n=initial['n']
     atomic(output_path,incumbent);events=[];start=time.perf_counter();original=incumbent
     area_bound=int(data['L']*data['W']/b.core.kit_area(data))
     while time.perf_counter()<deadline-1:
-        n=b.judge(data,incumbent)['n']
         if n>=area_bound:break
         work=folder/('target_'+str(n+1));work.mkdir();inp=work/'input.json';old=work/'incumbent.json';candidate=work/'candidate.json'
         atomic(inp,data);atomic(old,incumbent);remaining=deadline-time.perf_counter()-0.7
@@ -39,6 +40,10 @@ def fill(data,incumbent,deadline,seed,folder,output_path,exe=None):
             process=subprocess.Popen(command,stdout=stream,stderr=subprocess.STDOUT,start_new_session=os.name=='posix')
             execution=process_control.supervise(process,deadline-.4)
         event=dict(target=n+1,requested_seconds=remaining,execution=execution,accepted=False)
+        try:
+            lines=(work/'native.log').read_text().splitlines()
+            event['native_status']=next((json.loads(line) for line in reversed(lines) if line.startswith('{')),None)
+        except (OSError,ValueError):pass
         events.append(event)
         if not candidate.exists():break
         try:found=accept(data,incumbent,json.loads(candidate.read_text()),n+1,seed,deadline)
@@ -49,6 +54,6 @@ def fill(data,incumbent,deadline,seed,folder,output_path,exe=None):
         reread=json.loads(Path(output_path).read_text())
         if not base.checked(data,reread) or reread['placements'][:len(incumbent['placements'])]!=incumbent['placements']:
             atomic(output_path,incumbent);event['reason']='readback_rejected';break
-        incumbent=reread;event.update(accepted=True,n=n+1)
+        incumbent=reread;n+=1;event.update(accepted=True,n=n)
     assert incumbent['placements'][:len(original['placements'])]==original['placements']
-    return incumbent,dict(events=events,elapsed=time.perf_counter()-start,added_kits=b.judge(data,incumbent)['n']-b.judge(data,original)['n'],old_fixed=True)
+    return incumbent,dict(events=events,elapsed=time.perf_counter()-start,added_kits=n-original_n,old_fixed=True)

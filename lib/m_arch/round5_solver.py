@@ -25,6 +25,7 @@ def solve(data,budget,seed,folder,output,components):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     incumbent=base.minimum(data);incumbent,_=b.safety.micro_jitter(data,incumbent,seed,deadline=start+min(1,limit))
     if not base.checked(data,incumbent):incumbent=dict(placements=[])
+    incumbent_n=b.judge(data,incumbent)['n']
     atomic(output,incumbent);inp=folder/'input.json';atomic(inp,data)
     best=folder/'engine_checkpoint.json';metric=folder/'engine_metric.json'
     command=[sys.executable,str(Path(__file__).resolve()),'--input',str(inp),'--output',str(best),
@@ -32,21 +33,33 @@ def solve(data,budget,seed,folder,output,components):
     with (folder/'engine.log').open('w',encoding='utf8') as stream:
         process=subprocess.Popen(command,stdout=stream,stderr=subprocess.STDOUT,start_new_session=os.name=='posix')
         execution=ctl.supervise(process,min(deadline-1,start+107.))
+    validation_seconds=0.
     if best.exists():
         try:
             candidate=json.loads(best.read_text())
-            if base.checked(data,candidate) and b.judge(data,candidate)['n']>=b.judge(data,incumbent)['n']:incumbent=candidate
+            tick=time.perf_counter();v=b.judge(data,candidate);audit=b.safety.margin_audit(data,candidate)
+            validation_seconds=time.perf_counter()-tick
+            if v['valid'] and audit['margin_ok'] and v['n']>=incumbent_n:incumbent=candidate;incumbent_n=v['n']
         except (ValueError,OSError):pass
     atomic(output,incumbent)
     meta=dict(components=components,engine_execution=execution,engine_metric=ctl.read(metric,{}),
-        engine_returned_n=b.judge(data,incumbent)['n'],atomic_before_post=True,default_changed=False)
-    if 'holes' in components and time.perf_counter()<deadline-1:
-        try:incumbent,meta['holes']=holes.fill(data,incumbent,deadline-.2,seed,folder/'holes',output)
+        engine_returned_n=incumbent_n,atomic_before_post=True,default_changed=False,
+        measured_validation_seconds=validation_seconds)
+    # Reserve measured geometry/readback work; do not change native search or
+    # Sparrow budgets. Cache only certifications of an object that has not changed.
+    repair_deadline=deadline-max(1.,2*validation_seconds+.5)
+    meta['post_deadline_seconds']=repair_deadline-start
+    backup=incumbent
+    if 'holes' in components and time.perf_counter()<repair_deadline-1:
+        try:incumbent,meta['holes']=holes.fill(data,incumbent,repair_deadline,seed,folder/'holes',output)
         except Exception as error:meta['holes_error']=str(error)
     final=json.loads(Path(output).read_text())
-    if base.checked(data,final) and b.judge(data,final)['n']>=b.judge(data,incumbent)['n']:incumbent=final
-    if not base.checked(data,incumbent):raise RuntimeError('Lost checked atomic incumbent')
-    atomic(output,incumbent);meta.update(elapsed=time.perf_counter()-start,**b.judge(data,incumbent),margin=b.safety.margin_audit(data,incumbent))
+    verdict=b.judge(data,final);audit=b.safety.margin_audit(data,final)
+    if verdict['valid'] and audit['margin_ok'] and verdict['n']>=incumbent_n:incumbent=final
+    else:
+        atomic(output,backup);incumbent=json.loads(Path(output).read_text());verdict=b.judge(data,incumbent);audit=b.safety.margin_audit(data,incumbent)
+        if not verdict['valid'] or not audit['margin_ok']:raise RuntimeError('Lost checked atomic incumbent')
+    meta.update(**verdict,margin=audit,elapsed=time.perf_counter()-start)
     return incumbent,meta
 
 
