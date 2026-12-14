@@ -19,9 +19,24 @@ def load():
     return plan
 
 
+def control_floor(plan,case,folder,execution,final_n):
+    saved=folder/'control90'
+    if not (saved/'output.json').exists() or not (saved/'output.metrics.json').exists():
+        return dict(available=False,valid_margin=False,n_preserved=False,exact_if_equal=False)
+    score=regrade(plan,case,saved,execution);details=json.loads((saved/'output.metrics.json').read_text())
+    return dict(available=True,n=score['n'],valid_margin=score['accepted'] and score['margin']['margin_ok'],
+        n_preserved=final_n>=score['n'],exact_if_equal=final_n>score['n'] or sha(folder/'output.json')==sha(saved/'output.json'),
+        engine=details.get('engine'),internal_budget=details.get('internal_budget'),
+        source=details.get('source'),output_sha256=sha(saved/'output.json'))
+
+
 def worker(index):
     plan=load();case=plan['cases'][index];repo=os.environ['GITHUB_REPOSITORY']
-    assert repo==plan['repositories'][plan['owners'][index]]
+    if os.environ.get('ROUND5_INFRA_ASSIGNMENT')=='true':
+        infra=json.loads((ROOT/'e2e26/round5/INFRA.json').read_text())
+        assert infra['epoch']==plan['epoch'] and infra['plan_sha256']==sha(ROOT/'e2e26/round5/PLAN.json')
+        assert repo==infra['repository'] and index in infra['unstarted_indices']
+    else:assert repo==plan['repositories'][plan['owners'][index]]
     cpus=sorted(psutil.Process().cpu_affinity())[:3];assert len(cpus)==3
     inp=ROOT/plan['data_dir']/case['file'];assert sha(inp)==case['input_sha256']
     os.environ.update(PS_NATIVE_EXE=str(ROOT/'lib/m_warm/bin/rebuilt_irregular'),SBLOCK_SHRINK='.002',
@@ -44,6 +59,11 @@ def worker(index):
             else:os.environ['PYTHONPATH']=previous_pythonpath
         for file in [output,output.with_suffix('.metrics.json'),work/'process.log']:
             if file.exists():shutil.copyfile(file,folder/file.name)
+        if plan.get('requires_internal_control90') and name=='stack':
+            saved=folder/'control90';saved.mkdir()
+            for src,dst in [('control90_output.json','output.json'),('control90_metrics.json','output.metrics.json')]:
+                path=work/'work/engine_work'/src
+                if path.exists():shutil.copyfile(path,saved/dst)
         metric=folder/'output.metrics.json'
         row=dict(case_id=case['id'],source=case['source'],family=case['family'],method=name,seed=42,
             split=case['split'],group=case.get('group'),execution=execution,**regrade(plan,case,folder,execution),
@@ -51,6 +71,8 @@ def worker(index):
             cpus=cpus,hostname=platform.node(),repository=repo,run_id=os.environ['GITHUB_RUN_ID'],
             plan_sha256=sha(ROOT/'e2e26/round5/PLAN.json'),source_manifest_sha256=sha(ROOT/'e2e26/SOURCES.json'),
             input_sha256=case['input_sha256'],budget_seconds=120)
+        if plan.get('requires_internal_control90') and name=='stack':
+            row['internal_control90']=control_floor(plan,case,folder,execution,row['n'])
         rows.append(row);print(json.dumps(dict(case_id=case['id'],method=name,n=row['n'],accepted=row['accepted'])),flush=True)
     (out/'rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
     manifest={f.relative_to(out).as_posix():sha(f) for f in out.rglob('*') if f.is_file()}
@@ -59,7 +81,16 @@ def worker(index):
 
 def verify():
     plan=load();repo=os.environ['GITHUB_REPOSITORY'];owner=plan['repositories'].index(repo)
-    cases={c['id']:c for i,c in enumerate(plan['cases']) if plan['owners'][i]==owner}
+    if os.environ.get('ROUND5_INFRA_ASSIGNMENT')=='true':
+        infra=json.loads((ROOT/'e2e26/round5/INFRA.json').read_text());assert infra['repository']==repo and infra['epoch']==plan['epoch']
+        cases={c['id']:c for i,c in enumerate(plan['cases']) if i in infra['unstarted_indices']}
+    else:cases={c['id']:c for i,c in enumerate(plan['cases']) if plan['owners'][i]==owner}
+    selected=os.environ.get('ROUND5_SELECTED_CASES')
+    if selected:
+        indices=json.loads(selected);assert len(indices)==len(set(indices))
+        assert all(type(i) is int and 0<=i<len(plan['cases']) for i in indices)
+        chosen={plan['cases'][i]['id'] for i in indices};assert chosen.issubset(cases)
+        cases={key:value for key,value in cases.items() if key in chosen}
     archives=sorted((ROOT/'round5-artifacts').glob('round5-*/evidence.tar.enc'));assert len(archives)==len(cases)
     out=ROOT/'verified';out.mkdir();rows=[]
     for archive in archives:
@@ -73,12 +104,16 @@ def verify():
             assert row['plan_sha256']==sha(ROOT/'e2e26/round5/PLAN.json') and row['source_manifest_sha256']==sha(ROOT/'e2e26/SOURCES.json')
             score=regrade(plan,case,raw/row['method'],row['execution'])
             assert all(repro_equal(row[k],v) for k,v in score.items()),'Independent score mismatch'
-            row.update(score);rows.append(row)
+            row.update(score)
+            if plan.get('requires_internal_control90') and row['method']=='stack':
+                floor=control_floor(plan,case,raw/row['method'],row['execution'],row['n'])
+                assert repro_equal(row['internal_control90'],floor),'Independent real-control90 floor mismatch'
+            rows.append(row)
     assert len(rows)==len(cases)*len(plan['methods'])
     assert {(r['case_id'],r['method']) for r in rows}=={(i,m) for i in cases for m in plan['methods']}
     (out/'rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
     (out/'receipt.json').write_text(json.dumps(dict(repository=repo,run_id=os.environ['GITHUB_RUN_ID'],rows=len(rows),
-        independently_rejudged=True,checker_sha256=plan['checker_sha256'],source_manifest_sha256=sha(ROOT/'e2e26/SOURCES.json'))))
+        independently_rejudged=True,case_ids=sorted(cases),checker_sha256=plan['checker_sha256'],source_manifest_sha256=sha(ROOT/'e2e26/SOURCES.json'))))
 
 
 if __name__=='__main__':

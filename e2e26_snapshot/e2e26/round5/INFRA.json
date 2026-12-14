@@ -1,0 +1,136 @@
+{
+  "epoch": "V5_5B_DEV1",
+  "plan_sha256": "91c5833e5f3056696003e0f95f85892592cb8bc85d6a23652dd8e6dd73624cdd",
+  "repository": "lenamkhanhh/geo-sweeps",
+  "unstarted_indices": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    13,
+    14,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    25,
+    26,
+    28,
+    29,
+    30,
+    31,
+    32,
+    34,
+    35,
+    37,
+    38
+  ],
+  "disabled_repositories": {
+    "wibulord2k7/geo-sweeps": {
+      "error": "HTTP422 Actions has been disabled for this repository",
+      "cases": [
+        1,
+        4,
+        10,
+        13,
+        16,
+        22,
+        25,
+        28,
+        34,
+        37
+      ],
+      "native_started": false
+    },
+    "KenGieth/geo-sweeps": {
+      "error": "could not create workflow dispatch event: HTTP 422: Actions has been disabled for this repository. (https://api.github.com/repos/KenGieth/geo-sweeps/actions/workflows/453033668/dispatches)",
+      "cases": [
+        2,
+        5,
+        11,
+        14,
+        17,
+        23,
+        26,
+        29,
+        35,
+        38
+      ],
+      "native_started": false
+    },
+    "thegayaic-cpu/geo-sweeps": {
+      "error": "could not create workflow dispatch event: HTTP 422: Actions has been disabled for this repository. (https://api.github.com/repos/thegayaic-cpu/geo-sweeps/actions/workflows/453033764/dispatches)",
+      "cases": [
+        6,
+        18,
+        30
+      ],
+      "native_started": false
+    },
+    "lenamkhanh070820072-cloud/geo-sweeps": {
+      "error": "could not create workflow dispatch event: HTTP 422: Actions has been disabled for this repository. (https://api.github.com/repos/lenamkhanh070820072-cloud/geo-sweeps/actions/workflows/453033869/dispatches)",
+      "cases": [
+        7,
+        19,
+        31
+      ],
+      "native_started": false
+    },
+    "user07080403-lab/geo-sweeps": {
+      "error": "could not create workflow dispatch event: HTTP 422: Actions has been disabled for this repository. (https://api.github.com/repos/user07080403-lab/geo-sweeps/actions/workflows/453033958/dispatches)",
+      "cases": [
+        8,
+        20,
+        32
+      ],
+      "native_started": false
+    }
+  },
+  "original_source": {
+    "public_commit": "87ee3274d3c018be71d0e5198a14c6e9411409eb",
+    "files": 348,
+    "private_source": "e2e_engine",
+    "write_vinh_repository": false
+  },
+  "canonical_case_ids": [
+    "set_000372",
+    "set_000153",
+    "lt_tron_khe_1mm_010",
+    "set_000633",
+    "lt_rang_long_014",
+    "set_000056",
+    "set_000871",
+    "set_000765",
+    "set_000669",
+    "set_000893",
+    "set_000836",
+    "lt_bien_nhieu_dinh_088",
+    "lt_dinh_thang_hang_026",
+    "set_000422",
+    "set_000753",
+    "set_000624",
+    "set_000845",
+    "set_000907",
+    "set_000155",
+    "lt_rap_trai_phai_008",
+    "set_000094",
+    "set_000138",
+    "lt_xoay_cheo_026",
+    "set_000673",
+    "set_000974",
+    "set_000018",
+    "lt_luoi_tron_042",
+    "lt_chenh_kich_thuoc_040",
+    "lt_tron_trong_rap_L_004"
+  ],
+  "rerun_completed_cases": false,
+  "solver_parameters_changed": false
+}

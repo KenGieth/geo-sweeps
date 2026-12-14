@@ -33,6 +33,15 @@ def test_timeout_retains_atomic_checked_json(tmp_path):
     assert json.loads(dest.read_text())==old==result and meta['added_kits']==0
 
 
+def test_unchanged_layout_is_not_regraded_for_logging_counts(monkeypatch,tmp_path):
+    original=h.b.judge;calls=[]
+    def count(*args):calls.append(1);return original(*args)
+    monkeypatch.setattr(h.b,'judge',count)
+    data=dict(L=10,W=4,pieces=[rect('a')]);old=dict(placements=[placed('a',1,0)])
+    result,meta=h.fill(data,old,time.perf_counter()+.2,42,tmp_path/'work',tmp_path/'output.json')
+    assert result==old and meta['added_kits']==0 and len(calls)==1
+
+
 @pytest.mark.skipif(os.name!='posix',reason='POSIX process-tree qualification on Actions')
 def test_hung_native_is_killed_without_losing_atomic_output(tmp_path):
     fake=tmp_path/'hang';fake.write_text('#!/usr/bin/env python3\nimport time\ntime.sleep(30)\n');fake.chmod(0o755)
