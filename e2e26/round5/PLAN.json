@@ -1,8 +1,764 @@
 {
-  "epoch": "V5_5C_EARLYCHECKPOINT_SMOKE",
+  "epoch": "V5_5C_EARLYCHECKPOINT_VAL",
   "component": "5C_early_checkpoint",
   "cohort": "val",
   "cases": [
+    {
+      "id": "lt_luoi_tron_068",
+      "family": "022f85369ed08cb80bda8eb79429af986f2429441cdf1051efd2abaaa29246bc",
+      "source": "Vinh",
+      "group": "lt_luoi_tron",
+      "input_sha256": "7a08d4c6f2631867a9b38657abafd7f92158643fc1db14b0e61e72a665e57cc3",
+      "features": {
+        "area_upper_bound": 14,
+        "circle_type_fraction": 1.0,
+        "convexity_min": 1,
+        "kit_area_mm2": 628689.2386510823,
+        "pieces_per_kit": 18,
+        "types": 2,
+        "vertices_max": 0
+      },
+      "file": "lt_luoi_tron_068.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000172",
+      "family": "3fe97a1d6ddfe1d76a279b256e5b5227a314f304837cdcaea0035a3e70582083",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "6c1a8c19f6c2e94e959c526b9eee0da9916a2d3c147bea77936d9405d45801fd",
+      "features": {
+        "area_upper_bound": 20,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.9091388240999946,
+        "kit_area_mm2": 432642.99873550003,
+        "pieces_per_kit": 15,
+        "types": 9,
+        "vertices_max": 81
+      },
+      "file": "set_000172.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000674",
+      "family": "aa318b9de1cedeac6d506bc1bde5f6cd1dadaa3722afc9cd6f51bab6e1ab7b14",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "f2e49171eb19d1bdd0421b9b5e567e41b943324cb08b45411a24b00b19653a17",
+      "features": {
+        "area_upper_bound": 33,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8968588672012422,
+        "kit_area_mm2": 272013.8170359999,
+        "pieces_per_kit": 15,
+        "types": 6,
+        "vertices_max": 89
+      },
+      "file": "set_000674.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000198",
+      "family": "134344b41e8fc80e4263f33d2116021eae335b817d28d63cdf2c4a5be9034770",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "5703706f61d290540f53ea94acc024cf796ec9c1da35b128e5249265f8d14ae3",
+      "features": {
+        "area_upper_bound": 20,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8770376637047492,
+        "kit_area_mm2": 428921.14802400005,
+        "pieces_per_kit": 27,
+        "types": 12,
+        "vertices_max": 76
+      },
+      "file": "set_000198.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000065",
+      "family": "e2777522c16c779c451e1a196bf38ef6823596fb7e20172b36160ad18a8ec10d",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "947bca581b3ec4c276d98a9ad43d88658dcd34413bdd5e69e3d20f9fe09e881f",
+      "features": {
+        "area_upper_bound": 17,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8765072038773037,
+        "kit_area_mm2": 508718.49472699995,
+        "pieces_per_kit": 17,
+        "types": 7,
+        "vertices_max": 74
+      },
+      "file": "set_000065.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000104",
+      "family": "64bfc8259753a07819648cc3aaa80b1eb3fa350bfea497df499fc1aea669d9ec",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "6c38f46dcb2e430f61966dec55818d4b284a8a1f38d2b716e83d6d6060ae36e4",
+      "features": {
+        "area_upper_bound": 37,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.41745734334309637,
+        "kit_area_mm2": 239594.340972,
+        "pieces_per_kit": 20,
+        "types": 13,
+        "vertices_max": 89
+      },
+      "file": "set_000104.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_rap_trai_phai_060",
+      "family": "80af601cc3092702392f107ec63895e6d16cc128ebe62b830d5cba7567b9112b",
+      "source": "Vinh",
+      "group": "lt_rap_trai_phai",
+      "input_sha256": "827aec79a84217d852e62f8d9c7309224b11a82e5171189ab826316d359134ac",
+      "features": {
+        "area_upper_bound": 36,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.9547557840616967,
+        "kit_area_mm2": 245124.0,
+        "pieces_per_kit": 6,
+        "types": 2,
+        "vertices_max": 6
+      },
+      "file": "lt_rap_trai_phai_060.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_nhieu_loai_034",
+      "family": "d2bd84bb4545103f8db03a45118a959fa90138c82075e9ef936baa71c5317dfe",
+      "source": "Vinh",
+      "group": "lt_nhieu_loai",
+      "input_sha256": "87b4d6fc51b5c263aeb7c06408162f427ac4ee386bb41eb4d0bdb18e9b9bc32e",
+      "features": {
+        "area_upper_bound": 55,
+        "circle_type_fraction": 0.5,
+        "convexity_min": 0.8184210526315789,
+        "kit_area_mm2": 161398.74984487222,
+        "pieces_per_kit": 40,
+        "types": 2,
+        "vertices_max": 5
+      },
+      "file": "lt_nhieu_loai_034.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000238",
+      "family": "965a623ee821415a111c933fbd678542fbccd76c9865eb384ecac8ba0b4ffa06",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "9ab5f78d06acfe89bb84bad008cbcfc8529d3e4d3bd326e4bf0d3185a7afe7a8",
+      "features": {
+        "area_upper_bound": 11,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8284683586443186,
+        "kit_area_mm2": 775024.9289075,
+        "pieces_per_kit": 30,
+        "types": 13,
+        "vertices_max": 89
+      },
+      "file": "set_000238.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_xoay_cheo_039",
+      "family": "27462ddb988c0999634c06d414d705a9704291c3a841899082e39e66362938b4",
+      "source": "Vinh",
+      "group": "lt_xoay_cheo",
+      "input_sha256": "060797cd2af43b2a8c2657661c75fc262802c14db8aaf81381c3438afdf3308d",
+      "features": {
+        "area_upper_bound": 40,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 1.0,
+        "kit_area_mm2": 220563.00153870927,
+        "pieces_per_kit": 1,
+        "types": 1,
+        "vertices_max": 4
+      },
+      "file": "lt_xoay_cheo_039.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000705",
+      "family": "88e73a56800fd923559f7455d2396fd368f4cae0e8e6385f0dbdbd508cd8dd60",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "567e3facc2fa62afad767ff77b6911bc1a7e94da9ba4059c63191cee771c2e7a",
+      "features": {
+        "area_upper_bound": 25,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.860039147257401,
+        "kit_area_mm2": 351977.17043450003,
+        "pieces_per_kit": 29,
+        "types": 14,
+        "vertices_max": 89
+      },
+      "file": "set_000705.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000277",
+      "family": "4060a4291e78f8ff1e7e43bb5d004d0d50cd04c0a7b430b1d223241788ab07c8",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "48a0805c1d4280d243bf69213ecc7716dab6fad57d14ef41f5a2a1cb79d85e39",
+      "features": {
+        "area_upper_bound": 26,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.831757508007786,
+        "kit_area_mm2": 339907.00977100007,
+        "pieces_per_kit": 26,
+        "types": 12,
+        "vertices_max": 81
+      },
+      "file": "set_000277.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_chenh_kich_thuoc_018",
+      "family": "baabe3d17c6edf52a0845732e96b04e02c5190d5e1d56f389f0f4f1f335b79e9",
+      "source": "Vinh",
+      "group": "lt_chenh_kich_thuoc",
+      "input_sha256": "4b0bea640fef57536420319aafdf6b472c05b92531b4ba9650763dc9559737a5",
+      "features": {
+        "area_upper_bound": 108,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.12021902919016839,
+        "kit_area_mm2": 82690.93,
+        "pieces_per_kit": 11,
+        "types": 2,
+        "vertices_max": 8
+      },
+      "file": "lt_chenh_kich_thuoc_018.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000140",
+      "family": "a1401b5d95d2c2e4c5188ff3cdb6c47e0d0be9a242d024b3fd94b6cd40db422e",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "fae003dfedd024e71e7215b249275ee83835317dc446b74828fe17b91cdab15f",
+      "features": {
+        "area_upper_bound": 13,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8563670935075247,
+        "kit_area_mm2": 645013.877897,
+        "pieces_per_kit": 29,
+        "types": 13,
+        "vertices_max": 81
+      },
+      "file": "set_000140.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000398",
+      "family": "6751db59553fb99258c6bdfcfbb75b525128b220f533b2ff12b09a3be6a18f2e",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "08ae4c78d611b6dbdf61eb4c34db68fda66eaeeaf8e8ee154aaedda56721eb74",
+      "features": {
+        "area_upper_bound": 35,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.9088431012589424,
+        "kit_area_mm2": 256935.85993699997,
+        "pieces_per_kit": 12,
+        "types": 6,
+        "vertices_max": 81
+      },
+      "file": "set_000398.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000493",
+      "family": "59d1580af6feda3ba4d462225167dff80ba707705e99ad61edd9230e819d3a6a",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "6e1510dc93464f9b26dcef292dd206fb1bf319371e27d59b8dded9e4eb70e957",
+      "features": {
+        "area_upper_bound": 7,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8600391115009971,
+        "kit_area_mm2": 1136867.181569,
+        "pieces_per_kit": 32,
+        "types": 14,
+        "vertices_max": 89
+      },
+      "file": "set_000493.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_tron_trong_rap_L_098",
+      "family": "4af2888e0737174f1ee66408fd6f74be500e53261508ba49c9c6279efd71c5a1",
+      "source": "Vinh",
+      "group": "lt_tron_trong_rap_L",
+      "input_sha256": "b8f7d0ccfc6ecf709e6e2814589a26eb498824edf987b058f6021be45956e417",
+      "features": {
+        "area_upper_bound": 173,
+        "circle_type_fraction": 0.5,
+        "convexity_min": 0.5147236585800318,
+        "kit_area_mm2": 51912.06949502648,
+        "pieces_per_kit": 3,
+        "types": 2,
+        "vertices_max": 8
+      },
+      "file": "lt_tron_trong_rap_L_098.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000688",
+      "family": "268af016a75cb32ae0c261ad7f9425358491883b1905edf4e48dbfa1254135a6",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "488327b7ee686d8953c5ee02a347d1918f988b7a090064ff34cd6f067c330d9b",
+      "features": {
+        "area_upper_bound": 33,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8765082560976049,
+        "kit_area_mm2": 268638.28856849996,
+        "pieces_per_kit": 28,
+        "types": 14,
+        "vertices_max": 89
+      },
+      "file": "set_000688.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_rang_long_044",
+      "family": "70d895493ca8bdddde95d89ee3e18bc00b72cbd7a698630229821ab6f9c52287",
+      "source": "Vinh",
+      "group": "lt_rang_long",
+      "input_sha256": "3f71d31c78faab7a76f235fe0034afabfbb7f5f5d787a82daa97f60f2e897616",
+      "features": {
+        "area_upper_bound": 25,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.782608695652174,
+        "kit_area_mm2": 349140.0,
+        "pieces_per_kit": 10,
+        "types": 2,
+        "vertices_max": 8
+      },
+      "file": "lt_rang_long_044.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000098",
+      "family": "bbebf178c6e6a67d741f0df7c3f5784efd248bb2882d86d8d440fa0b866d5186",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "65a1afd74fb938fc6769f47bbb5f4ddabed884b1ebd58252284a901a5d37cd77",
+      "features": {
+        "area_upper_bound": 36,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8770722597236953,
+        "kit_area_mm2": 247411.81684800005,
+        "pieces_per_kit": 17,
+        "types": 8,
+        "vertices_max": 89
+      },
+      "file": "set_000098.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_tron_khe_1mm_060",
+      "family": "7158f0ea82d52024bfa534756a60f7bf0ea4191978c39923f32091c1d8b3def3",
+      "source": "Vinh",
+      "group": "lt_tron_khe_1mm",
+      "input_sha256": "aafdda5fe2a54ed7cc6e1d247667562b2cbe73985dd44341f8ee25d153ff1d1e",
+      "features": {
+        "area_upper_bound": 3,
+        "circle_type_fraction": 1.0,
+        "convexity_min": 1,
+        "kit_area_mm2": 2431435.6342458203,
+        "pieces_per_kit": 3,
+        "types": 3,
+        "vertices_max": 0
+      },
+      "file": "lt_tron_khe_1mm_060.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000549",
+      "family": "96225478fe60d215878db637daee32f6ae8dbf2619f5dbb2ffb2f190409910fa",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "86e68d361a91595ba1f40ef7a3fc8ac1d6fc2044e332db9b93d2d4f10113763a",
+      "features": {
+        "area_upper_bound": 11,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.41727165952106415,
+        "kit_area_mm2": 755968.44682,
+        "pieces_per_kit": 32,
+        "types": 15,
+        "vertices_max": 96
+      },
+      "file": "set_000549.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000354",
+      "family": "508d0e3b5d864cb97f57c048d5cfce3b23c9ab989d52db7dd3bf70a1006271ae",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "c5575cc11d91ea040b7542d47206c313af007497529903ecc9f1c633d2b7f866",
+      "features": {
+        "area_upper_bound": 14,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8764893101874764,
+        "kit_area_mm2": 620029.368887,
+        "pieces_per_kit": 35,
+        "types": 16,
+        "vertices_max": 89
+      },
+      "file": "set_000354.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000638",
+      "family": "35b33ea4ada22bba00e00bc831d23e62eb32b56fba5a200d7fe5cda3bfa60367",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "239e584f766a35f081d7dea5667e020d22e8a19f463d2953f21ae4b4a1bda804",
+      "features": {
+        "area_upper_bound": 22,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4174598723709446,
+        "kit_area_mm2": 408538.515491,
+        "pieces_per_kit": 29,
+        "types": 14,
+        "vertices_max": 89
+      },
+      "file": "set_000638.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000516",
+      "family": "55affe7e351d476641f202b808e52425bbca33b3cb86e6963019ea1f28d3bf42",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "aabf4226b4bff6769568ac05f9aede0c769455ee957bd55efe4d260588e2c898",
+      "features": {
+        "area_upper_bound": 20,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4174591888899198,
+        "kit_area_mm2": 440047.6789420001,
+        "pieces_per_kit": 36,
+        "types": 14,
+        "vertices_max": 89
+      },
+      "file": "set_000516.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_luoi_tron_002",
+      "family": "43c0f5eecd26a58beaf015eab2c66f3a473219c5374f55c58b229626a1adcaed",
+      "source": "Vinh",
+      "group": "lt_luoi_tron",
+      "input_sha256": "40eed244109c89b551c8c10f67b35b8a6cf9e97a1cb2f0c556f8d5f150503e53",
+      "features": {
+        "area_upper_bound": 7,
+        "circle_type_fraction": 1.0,
+        "convexity_min": 1,
+        "kit_area_mm2": 1140699.7261478396,
+        "pieces_per_kit": 39,
+        "types": 2,
+        "vertices_max": 0
+      },
+      "file": "lt_luoi_tron_002.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_xoay_cheo_070",
+      "family": "c8cc49ddf1855211757ca9cf1692b3f39cf9b737debc79b0f6e61a6842859288",
+      "source": "Vinh",
+      "group": "lt_xoay_cheo",
+      "input_sha256": "ad20be39acfa64e6d6fa239b75265f3b2140c6786b4a7d5981bddf0695f61623",
+      "features": {
+        "area_upper_bound": 2,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 1.0,
+        "kit_area_mm2": 4153499.991256114,
+        "pieces_per_kit": 1,
+        "types": 1,
+        "vertices_max": 4
+      },
+      "file": "lt_xoay_cheo_070.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000524",
+      "family": "30b0adc436bda89bf41b59eeb2cbd61940c2700caca090a27003594d9ecd05a3",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "f048fc1833e6bf5bc997ebc1cb78c97d3d8f9f1d6dd5001a75eac4b03ce21897",
+      "features": {
+        "area_upper_bound": 42,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8317560210184903,
+        "kit_area_mm2": 211491.345263,
+        "pieces_per_kit": 23,
+        "types": 10,
+        "vertices_max": 75
+      },
+      "file": "set_000524.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_nhieu_loai_052",
+      "family": "92e8d56599050cae42306bcda9d8795e8a574d47aaa50b1586a1dda5067639cd",
+      "source": "Vinh",
+      "group": "lt_nhieu_loai",
+      "input_sha256": "f7348e3b6c6e50a76e487f66d5c570108664f745b269060f9efd6d2ec3c5a0cc",
+      "features": {
+        "area_upper_bound": 46,
+        "circle_type_fraction": 0.5,
+        "convexity_min": 0.8184210526315789,
+        "kit_area_mm2": 195492.37520586554,
+        "pieces_per_kit": 40,
+        "types": 2,
+        "vertices_max": 5
+      },
+      "file": "lt_nhieu_loai_052.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000807",
+      "family": "d86ff19b777254105a58cf437eb050d393ebc56576106367f211c2d3a5bf6b74",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "2b0dd69e9dc42f20d2d920e6beee8a60ab5cff4537f3002e2932b84c33c016b7",
+      "features": {
+        "area_upper_bound": 9,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8408798698831206,
+        "kit_area_mm2": 929144.3187845001,
+        "pieces_per_kit": 34,
+        "types": 16,
+        "vertices_max": 89
+      },
+      "file": "set_000807.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_tron_khe_1mm_016",
+      "family": "31461534ad1b1f2d9d19aff4eaabdd3ae6cc9e957943bd51b362449af0078a4d",
+      "source": "Vinh",
+      "group": "lt_tron_khe_1mm",
+      "input_sha256": "be3c572eab7a25a468679b6b76c0e590f7f2b3bae87d45655e4a3d3a1b5fd536",
+      "features": {
+        "area_upper_bound": 4,
+        "circle_type_fraction": 1.0,
+        "convexity_min": 1,
+        "kit_area_mm2": 2130873.181891578,
+        "pieces_per_kit": 3,
+        "types": 3,
+        "vertices_max": 0
+      },
+      "file": "lt_tron_khe_1mm_016.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_chenh_kich_thuoc_022",
+      "family": "662ff1a35a10e02314a5ee5ab443f6c5abdffff6b00224f3f76bf938f753e707",
+      "source": "Vinh",
+      "group": "lt_chenh_kich_thuoc",
+      "input_sha256": "a26382bedd1ccea132b403c74643f4526acd01adecd60b880a2d8e2f0d5d067c",
+      "features": {
+        "area_upper_bound": 40,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.2899501584671427,
+        "kit_area_mm2": 221703.221,
+        "pieces_per_kit": 12,
+        "types": 2,
+        "vertices_max": 8
+      },
+      "file": "lt_chenh_kich_thuoc_022.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000615",
+      "family": "8330bb1b5284371e26ae1223d2587e2ad8325b7ebf671440c61276dcab90a725",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "c65a2bffe7dec179c33325495ea8c900a00e3ff16917daa8790a6f3153096137",
+      "features": {
+        "area_upper_bound": 12,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8498949443679842,
+        "kit_area_mm2": 745307.0081994999,
+        "pieces_per_kit": 28,
+        "types": 12,
+        "vertices_max": 89
+      },
+      "file": "set_000615.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000089",
+      "family": "5f440985a8389abdaae57bedf7cd134933672542ac790e9886a511524d2ec34f",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "2ff23922339392dd8a586268baa9355dcd6c2d1e125ed4af2aa68dc4f1241c15",
+      "features": {
+        "area_upper_bound": 24,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4174632910435108,
+        "kit_area_mm2": 365589.5328750001,
+        "pieces_per_kit": 28,
+        "types": 12,
+        "vertices_max": 89
+      },
+      "file": "set_000089.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000831",
+      "family": "9ea88e8810160bb1c36f71c1ca5d5ec9549ac92d655c7b04391f5147fdb77cc8",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "4753050fedfa2ce86673fe46e293c2a2a722295af09d748e95e750b4e23254fa",
+      "features": {
+        "area_upper_bound": 25,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8770387305829188,
+        "kit_area_mm2": 353535.404073,
+        "pieces_per_kit": 16,
+        "types": 8,
+        "vertices_max": 75
+      },
+      "file": "set_000831.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000749",
+      "family": "c72403f17dcdfa0a3c33088503544046599d7755aac4f99b21bf0748557e80fe",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "fd8c7cd98a564071140abc777bb2b9c5b700dac3abb0d0f8223ef6cd17a168ef",
+      "features": {
+        "area_upper_bound": 42,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8344462475073424,
+        "kit_area_mm2": 210781.99736349998,
+        "pieces_per_kit": 34,
+        "types": 16,
+        "vertices_max": 76
+      },
+      "file": "set_000749.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_rap_trai_phai_066",
+      "family": "3da4b6dfc074f5dfc128aafe0277f5d58aabad8ff45b687125f7ed77202d357c",
+      "source": "Vinh",
+      "group": "lt_rap_trai_phai",
+      "input_sha256": "0ac63a2cf608d32b7ea7b396b208b5de15aaaa678dcf0e9809001acc47ee3012",
+      "features": {
+        "area_upper_bound": 53,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.939565627950897,
+        "kit_area_mm2": 167160.0,
+        "pieces_per_kit": 4,
+        "types": 2,
+        "vertices_max": 6
+      },
+      "file": "lt_rap_trai_phai_066.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000294",
+      "family": "a1e9a8d7e7fcefa49988cd34d314172db64b30f6ce88edd55f008c1a6a9fa6fd",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "b40b46fe6be8114f225e030e82ad2f8af5ac851efb78bcaf3be9c8d9bc86630e",
+      "features": {
+        "area_upper_bound": 9,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.876493170302207,
+        "kit_area_mm2": 902350.2376025002,
+        "pieces_per_kit": 32,
+        "types": 14,
+        "vertices_max": 75
+      },
+      "file": "set_000294.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000363",
+      "family": "e8cda297d71259ed3fb58c14add9246ce57ce66570e18f9848ecbd69e1d41844",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "4051065aaf17e0f909f0b86195efc7d8b5848a35255d3201069f145ef32fe4b1",
+      "features": {
+        "area_upper_bound": 14,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8765070032793257,
+        "kit_area_mm2": 635664.677854,
+        "pieces_per_kit": 30,
+        "types": 14,
+        "vertices_max": 89
+      },
+      "file": "set_000363.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000321",
+      "family": "ceb6f0cf3a8d77e1f629ac5c6f387de394e058bd195a1e505bbbfa9616a9eb1d",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "92fa78ca1870e9fd8e7bbe82f76d19a867d9aa8d6e2393516708b7b82a800009",
+      "features": {
+        "area_upper_bound": 13,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4174627206346773,
+        "kit_area_mm2": 649395.3931720001,
+        "pieces_per_kit": 30,
+        "types": 14,
+        "vertices_max": 89
+      },
+      "file": "set_000321.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_bien_nhieu_dinh_071",
+      "family": "2d5a838c735161dce7624807122f2dcce6fa7d828d7f9a4705dd92a523ca28f8",
+      "source": "Vinh",
+      "group": "lt_bien_nhieu_dinh",
+      "input_sha256": "40a83f08a0dbdbf3e3a5a06d4a6025aa9e76599c80d2c9082e2905dc0677c9e3",
+      "features": {
+        "area_upper_bound": 59,
+        "circle_type_fraction": 0.5384615384615384,
+        "convexity_min": 0.6585340268382911,
+        "kit_area_mm2": 152449.77708089366,
+        "pieces_per_kit": 33,
+        "types": 13,
+        "vertices_max": 256
+      },
+      "file": "lt_bien_nhieu_dinh_071.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_tron_trong_rap_L_092",
+      "family": "72f806a347d5fd14b9abb4e9b9345f75a116e788f57a8c81c61bde3b2425683d",
+      "source": "Vinh",
+      "group": "lt_tron_trong_rap_L",
+      "input_sha256": "594ef31288b9442183ceeda06b99f1a30fc7f95e7d0af584a5a1f51b6cfa2d85",
+      "features": {
+        "area_upper_bound": 91,
+        "circle_type_fraction": 0.5,
+        "convexity_min": 0.5057964282725204,
+        "kit_area_mm2": 98291.97933240526,
+        "pieces_per_kit": 3,
+        "types": 2,
+        "vertices_max": 8
+      },
+      "file": "lt_tron_trong_rap_L_092.json",
+      "split": "val"
+    },
     {
       "id": "lt_bien_nhieu_dinh_043",
       "family": "34c97da08d71772b8d3f3ecf40d55fc9e7fdfa194e9cd34fe7d6622d111caf3a",
@@ -19,6 +775,114 @@
         "vertices_max": 224
       },
       "file": "lt_bien_nhieu_dinh_043.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000327",
+      "family": "68a5c203b7300be0b417af43f6f164966ef41f736877ba769bd6ae6ad9a81e07",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "f605c73e47a4e8a59f2449e468c4adf6f6f5a6c68f1e8c0c5da3e0b8902bf13c",
+      "features": {
+        "area_upper_bound": 32,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.4172733985923557,
+        "kit_area_mm2": 274900.48441299994,
+        "pieces_per_kit": 17,
+        "types": 7,
+        "vertices_max": 96
+      },
+      "file": "set_000327.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000719",
+      "family": "36c68a5e2d4dd90fe3fe288adeca6600058320c93a72763c9d88f4e492647824",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "f89424a416768707e07ad35ad952ea584b943d8b3bd81b251a416e2135192ae4",
+      "features": {
+        "area_upper_bound": 32,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.41745809952077617,
+        "kit_area_mm2": 275360.24867799995,
+        "pieces_per_kit": 28,
+        "types": 12,
+        "vertices_max": 89
+      },
+      "file": "set_000719.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_rang_long_030",
+      "family": "bcbdcf13f0e9f9651c8f404daab6e1f2c2ecfafe7750a75d5d92000a62105f89",
+      "source": "Vinh",
+      "group": "lt_rang_long",
+      "input_sha256": "60a276ce60f72d7188d882031ffc6bc93d4a6c28df663a9de509fa2cf35a386e",
+      "features": {
+        "area_upper_bound": 32,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.7275449101796407,
+        "kit_area_mm2": 274362.0,
+        "pieces_per_kit": 12,
+        "types": 2,
+        "vertices_max": 8
+      },
+      "file": "lt_rang_long_030.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_dinh_thang_hang_001",
+      "family": "475329557f7902c242ed1f300bfcc8c95e4db4dceb7595b732809e498cf839da",
+      "source": "Vinh",
+      "group": "lt_dinh_thang_hang",
+      "input_sha256": "67322602e32b6b6c7c5599094da2800cfbbb360fa6c0493dbbdd2989765780eb",
+      "features": {
+        "area_upper_bound": 38,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 1.0,
+        "kit_area_mm2": 232824.0,
+        "pieces_per_kit": 8,
+        "types": 2,
+        "vertices_max": 256
+      },
+      "file": "lt_dinh_thang_hang_001.json",
+      "split": "val"
+    },
+    {
+      "id": "set_000462",
+      "family": "c5e3aaa708385d698a64049ac14283fec3e30ead710196adfc3357b706cddb04",
+      "source": "BTC",
+      "group": "BTC",
+      "input_sha256": "af47c74681404081aa8fb7db61feafae61ee2b9e7bb29ebf21644ccee6ec3a6b",
+      "features": {
+        "area_upper_bound": 24,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 0.8284662490286628,
+        "kit_area_mm2": 367672.76745249995,
+        "pieces_per_kit": 20,
+        "types": 8,
+        "vertices_max": 81
+      },
+      "file": "set_000462.json",
+      "split": "val"
+    },
+    {
+      "id": "lt_dinh_thang_hang_021",
+      "family": "b0ace01ed1eafe85f4bc1975f78e8d0bf7399dfd192c366e863ca0f2d80e5e49",
+      "source": "Vinh",
+      "group": "lt_dinh_thang_hang",
+      "input_sha256": "cf86e8aa13092eb6ae80889dad40b5ff8a004d06804acc574a6502425203d64e",
+      "features": {
+        "area_upper_bound": 95,
+        "circle_type_fraction": 0.0,
+        "convexity_min": 1.0,
+        "kit_area_mm2": 94600.0,
+        "pieces_per_kit": 8,
+        "types": 2,
+        "vertices_max": 256
+      },
+      "file": "lt_dinh_thang_hang_021.json",
       "split": "val"
     }
   ],
@@ -50,6 +914,54 @@
     "user07080403-lab/geo-sweeps"
   ],
   "owners": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
     0
   ],
   "noise_gate": {
