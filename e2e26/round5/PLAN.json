@@ -1,6 +1,6 @@
 {
-  "epoch": "V5_5B_DEV2",
-  "component": "5B",
+  "epoch": "V5_5C_DEV1",
+  "component": "5C",
   "cohort": "dev",
   "cases": [
     {
@@ -735,7 +735,7 @@
       "budget": 120,
       "args": [
         "--components",
-        "[\"holes\"]"
+        "[\"dense\"]"
       ]
     }
   },
@@ -800,7 +800,7 @@
   },
   "previous_components": [],
   "candidate_components": [
-    "holes"
+    "dense"
   ],
   "selection": "No parameter search; frozen AA gates DEV andVAL; BTC reportedseparately; samehost paired120s,3CPU. Native minhreusedpinnedblackboxonly. No locked/default change.",
   "gate_at_btc": "Total>=freshcontrol90; worstcase loss<=2; allvalid/margin/wall110",
