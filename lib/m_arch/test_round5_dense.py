@@ -21,6 +21,13 @@ def test_stack_column_quantity_and_bounds():
     assert d.base.checked(instance,out) and d.b.judge(instance,out)['n']==2
 
 
+def test_joint_k_respects_original_control_work_bound():
+    instance=data();instance['pieces'][0]['quantity']=40
+    choices=d.specs(instance)
+    assert {q['k'] for q in choices if q['rows']==1}=={1,2}
+    assert all(q['k']*40<=96 for q in choices)
+
+
 @pytest.mark.skipif(os.environ.get('ROUND5_NATIVE_QUAL')!='1',reason='Native Actions-only qualification')
 def test_native_zero_explore_long_warm_compression_is_valid(tmp_path):
     instance=data();raw,info=d.stable.run_minimise(d.b.sw.instance_doc(instance,2),tmp_path/'cold',6,42,workers=3,

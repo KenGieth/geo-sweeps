@@ -17,10 +17,14 @@ def specs(data):
     area=b.core.kit_area(data);upper=int(data['L']*data['W']/area)
     # Existing own min-height calculation; geometry only, no per-case learned rule.
     tallest=max(b.st.min_height(p) for p in data['pieces'])
-    choices=[dict(k=k,rows=1,height=int(data['W'])) for k in range(1,min(4,upper)+1)]
+    # Reuse the existing control90 work bound, rather than spending short slices
+    # constructing160-item blocks when a kit has40pieces. This is not a new
+    # Sparrow parameter: the parent control already uses max_pieces=96.
+    max_joint=min(4,max(1,96//sum(p['quantity'] for p in data['pieces'])))
+    choices=[dict(k=k,rows=1,height=int(data['W'])) for k in range(1,min(max_joint,upper)+1)]
     for rows in (2,3):
         height=math.floor((data['W']-(rows-1)*b.SEP)/rows)
-        k=min(4,int(data['L']*height/area))
+        k=min(max_joint,int(data['L']*height/area))
         if height>=tallest and k>=1:choices.append(dict(k=k,rows=rows,height=height))
     return choices
 
@@ -68,7 +72,7 @@ def solve(data,budget=105,seed=42,folder=None):
     best_n=b.judge(data,best)['n'];atomic(checkpoint,best)
     candidates=[];events=[];choices=specs(data)
     meta=dict(component='5C',native_joint_k=[1,2,3,4],gap=b.SEP,choices=choices,events=events,
-        width_rule='Fullwidth plus feasible halves/thirds from geometry, maxjointk4; rowreplication is own preexisting tile idea.',
+        width_rule='Fullwidth plus feasible halves/thirds from geometry, maxjointk4 within originalcontrol96piece bound; rowreplication is own preexisting tile idea.',
         time_rule='Cold60percent of remaining, then one longest-remaining compression of most productive raw block; no config search.')
     def compose():
         nonlocal best,best_n
