@@ -2,7 +2,8 @@
 
 Reuses own Sparrow/Jagua adapters. Original separation/native configuration is
 unchanged. Cold stage gets60% of remaining bounded work; one best raw block gets
-the rest in compression. This is one algorithm, not a Sparrow parameter sweep.
+remaining block allocation in compression, reserving the control fallback.
+This is one algorithm, not a Sparrow parameter sweep.
 """
 import json,math,os,signal,subprocess,time
 from pathlib import Path
@@ -68,27 +69,37 @@ def run_compress(raw,folder,seconds,seed):
 def solve(data,budget=105,seed=42,folder=None):
     start=time.perf_counter();deadline=start+budget-3;folder=Path(folder or 'dense_work');folder.mkdir(parents=True,exist_ok=True)
     checkpoint=folder.parent/'engine_checkpoint.json';best,_=b.core.baseline(data)
+    baseline_rebuilt=not base.checked(data,best)
+    if baseline_rebuilt:
+        # Same complete shelf construction and clearance as control's fallback.
+        with b.safety.construction_gap(1.02,base.default.warm.native,b.core):
+            best,_=b.core.baseline(data)
     if not base.checked(data,best):best=base.minimum(data)
     best_n=b.judge(data,best)['n'];atomic(checkpoint,best)
+    baseline_n=best_n
+    # Keep the control fallback's measured wall allocation, including startup.
+    fallback_reserve=35.;block_deadline=deadline-fallback_reserve-1.
     candidates=[];events=[];choices=specs(data)
     meta=dict(component='5C',native_joint_k=[1,2,3,4],gap=b.SEP,choices=choices,events=events,
+        baseline_rebuilt=baseline_rebuilt,safe_baseline_n=baseline_n,chosen='safe_baseline',
+        fallback_reserve_seconds=fallback_reserve,
         width_rule='Fullwidth plus feasible halves/thirds from geometry, maxjointk4 within originalcontrol96piece bound; rowreplication is own preexisting tile idea.',
-        time_rule='Cold60percent of remaining, then one longest-remaining compression of most productive raw block; no config search.')
+        time_rule='Cold60percent of remaining, then one bounded compression of most productive raw block; reserve35s control fallback; no config search.')
     def compose():
         nonlocal best,best_n
         blocks=[q['block'] for q in candidates];seq=b.compose(data,blocks) if blocks else []
         proposed=sum(q['k'] for q in seq)
-        if proposed<=best_n or time.perf_counter()>deadline-.8:return
+        if proposed<=best_n or time.perf_counter()>block_deadline-.8:return
         # Existing bounded slide; no candidate may consume unbounded wall time.
-        items=b.place_blocks(data,seq,min(deadline-1,time.perf_counter()+1))
+        items=b.place_blocks(data,seq,min(block_deadline-.2,time.perf_counter()+1))
         output=b.to_output(data,b.st.warm_doc(data,items,proposed))
         if base.checked(data,output) and b.judge(data,output)['n']>best_n:
             best=output;best_n=b.judge(data,best)['n'];atomic(checkpoint,best)
-            meta['last_composition']=dict(n=best_n,block_k=[q['k'] for q in seq],source='dense_blocks')
-    cold_end=time.perf_counter()+max(0,deadline-time.perf_counter())*.6
+            meta['last_composition']=dict(n=best_n,block_k=[q['k'] for q in seq],source='dense_blocks');meta['chosen']='dense_blocks'
+    cold_end=min(time.perf_counter()+max(0,deadline-time.perf_counter())*.6,block_deadline)
     for index,spec in enumerate(choices):
         seconds=(cold_end-time.perf_counter())/(len(choices)-index)
-        if seconds<4 or time.perf_counter()>deadline-7:break
+        if seconds<4 or time.perf_counter()>block_deadline-4:break
         sub=dict(data,W=spec['height']);event=dict(spec=spec,seconds_requested=seconds,kept=False);events.append(event)
         try:
             raw,info=stable.run_minimise(b.sw.instance_doc(sub,spec['k']),folder/f'cold_{index}',seconds,seed+index,
@@ -99,11 +110,11 @@ def solve(data,budget=105,seed=42,folder=None):
                 event.update(kept=True,column_k=block['k'],length=block['length'],mm_per_kit=block['length']/block['k'])
                 candidates.append(dict(spec=spec,sub=sub,raw=raw,block=block,index=index));compose()
         except Exception as error:event['error']=str(error)
-    if candidates and deadline-time.perf_counter()>=4:
+    if candidates and block_deadline-time.perf_counter()>=4:
         def score(q):
             block=q['block'];count=int((data['L']+b.SEP)/(block['length']+b.SEP))*block['k']
             return count,-block['length']/block['k'],block['k']
-        chosen=max(candidates,key=score);remaining=deadline-time.perf_counter()-.8
+        chosen=max(candidates,key=score);remaining=block_deadline-time.perf_counter()-.8
         meta['refined_spec']=chosen['spec'];meta['refine_before_mm_per_kit']=chosen['block']['length']/chosen['block']['k']
         try:
             raw,info=run_compress(chosen['raw'],folder/'long_compress',remaining,seed+100)
@@ -111,10 +122,15 @@ def solve(data,budget=105,seed=42,folder=None):
             if block and block['length']<chosen['block']['length']:
                 chosen['block']=block;meta['refine_after_mm_per_kit']=block['length']/block['k'];compose()
         except Exception as error:meta['compression_error']=str(error)
-    if not best.get('placements') and deadline-time.perf_counter()>6:
+    if deadline-time.perf_counter()>6:
         try:
-            fallback,details=base.default.solve(data,profile='gap102',budget=deadline-time.perf_counter(),seed=seed,workdir=folder/'default_fallback',threads=3,rot_mode='hybrid')
-            if base.checked(data,fallback):best=fallback;meta['fallback']=details
+            fallback_seconds=deadline-time.perf_counter();meta['fallback_seconds']=fallback_seconds
+            fallback,details=base.default.solve(data,profile='gap102',budget=fallback_seconds,seed=seed,workdir=folder/'default_fallback',threads=3,rot_mode='hybrid')
+            meta['fallback']=details
+            if base.checked(data,fallback):
+                fallback_n=b.judge(data,fallback)['n'];meta['fallback_n']=fallback_n
+                if fallback_n>best_n:
+                    best=fallback;best_n=fallback_n;meta['chosen']='control_fallback';atomic(checkpoint,best)
         except Exception as error:meta['fallback_error']=str(error)
     original=best
     try:best,meta['jitter']=b.safety.micro_jitter(data,best,seed,deadline=deadline)
