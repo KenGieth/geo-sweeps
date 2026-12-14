@@ -18,11 +18,15 @@ on:
       minh_run:
         type: string
         default: ''
+      infra:
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
 env:
   MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+  ROUND5_INFRA_ASSIGNMENT: ${{ inputs.infra }}
 jobs:
   qualification:
     runs-on: ubuntu-24.04

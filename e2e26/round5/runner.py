@@ -21,7 +21,11 @@ def load():
 
 def worker(index):
     plan=load();case=plan['cases'][index];repo=os.environ['GITHUB_REPOSITORY']
-    assert repo==plan['repositories'][plan['owners'][index]]
+    if os.environ.get('ROUND5_INFRA_ASSIGNMENT')=='true':
+        infra=json.loads((ROOT/'e2e26/round5/INFRA.json').read_text())
+        assert infra['epoch']==plan['epoch'] and infra['plan_sha256']==sha(ROOT/'e2e26/round5/PLAN.json')
+        assert repo==infra['repository'] and index in infra['unstarted_indices']
+    else:assert repo==plan['repositories'][plan['owners'][index]]
     cpus=sorted(psutil.Process().cpu_affinity())[:3];assert len(cpus)==3
     inp=ROOT/plan['data_dir']/case['file'];assert sha(inp)==case['input_sha256']
     os.environ.update(PS_NATIVE_EXE=str(ROOT/'lib/m_warm/bin/rebuilt_irregular'),SBLOCK_SHRINK='.002',
@@ -59,7 +63,10 @@ def worker(index):
 
 def verify():
     plan=load();repo=os.environ['GITHUB_REPOSITORY'];owner=plan['repositories'].index(repo)
-    cases={c['id']:c for i,c in enumerate(plan['cases']) if plan['owners'][i]==owner}
+    if os.environ.get('ROUND5_INFRA_ASSIGNMENT')=='true':
+        infra=json.loads((ROOT/'e2e26/round5/INFRA.json').read_text());assert infra['repository']==repo and infra['epoch']==plan['epoch']
+        cases={c['id']:c for i,c in enumerate(plan['cases']) if i in infra['unstarted_indices']}
+    else:cases={c['id']:c for i,c in enumerate(plan['cases']) if plan['owners'][i]==owner}
     archives=sorted((ROOT/'round5-artifacts').glob('round5-*/evidence.tar.enc'));assert len(archives)==len(cases)
     out=ROOT/'verified';out.mkdir();rows=[]
     for archive in archives:
