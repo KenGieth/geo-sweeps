@@ -1,0 +1,37 @@
+name: e2e26-round5-build
+run-name: Round5 own fixed-hole native build
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build own adapter against pinned jagua-rs
+        run: |
+          rustup toolchain install stable --profile minimal
+          cd e2e26/round5/native
+          cargo +stable generate-lockfile
+          cargo +stable build --release --locked
+          cargo +stable test --locked
+          mkdir -p ../../../native_out
+          cp target/release/ithack-fixed-hole ../../../native_out/
+          cp Cargo.lock ../../../native_out/
+          rustc +stable -Vv > ../../../native_out/rustc.txt
+          cargo +stable tree --locked > ../../../native_out/dependency-tree.txt
+          sha256sum src/main.rs Cargo.toml Cargo.lock target/release/ithack-fixed-hole > ../../../native_out/SHA256SUMS
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 spyrrow==0.10.0
+      - name: Qualify exact checker, fixed old pieces and atomic rollback
+        run: |
+          export ITHACK_HOLE_EXE="$GITHUB_WORKSPACE/native_out/ithack-fixed-hole"
+          python -m pytest lib/m_arch/test_round5_holes.py -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: round5-fixed-hole-native
+          path: native_out
+          retention-days: 30
