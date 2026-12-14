@@ -1,0 +1,134 @@
+name: e2e26-edge-vs-minh
+run-name: Edge robustness own-default versus Minh
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      minh_commit: ${{ steps.author.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - id: author
+        name: Clone author repository outside our checkout
+        run: |
+          git clone --quiet --depth 1 https://github.com/minhkoytech/it-hackathon-2026-nesting.git "$RUNNER_TEMP/edge-minh"
+          echo "commit=$(git -C "$RUNNER_TEMP/edge-minh" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Build exactly as the author README instructs
+        run: |
+          mkdir minh_artifacts
+          python - <<'PY'
+          import hashlib,json,os,subprocess,tarfile,time
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'edge-minh';out=Path('minh_artifacts')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          assert not subprocess.check_output(['git','diff','--name-only','HEAD'],cwd=root)
+          start=time.perf_counter()
+          with (out/'build.log').open('w') as stream:
+              try:
+                  result=subprocess.run(['bash','scripts/build_sparrow.sh'],cwd=root,stdout=stream,stderr=subprocess.STDOUT,timeout=1800);rc=result.returncode
+              except subprocess.TimeoutExpired:rc=124
+          assert not subprocess.check_output(['git','diff','--name-only','HEAD'],cwd=root)
+          bins=[p for p in [root/'engines/sparrow/target/release/sparrow',root/'engines/sparrow/target-v3/release/sparrow'] if p.exists()]
+          receipt=dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),command=['bash','scripts/build_sparrow.sh'],returncode=rc,seconds=time.perf_counter()-start,README_sha256=sha(root/'README.md'),build_script_sha256=sha(root/'scripts/build_sparrow.sh'),tracked_code_modified=False,binaries={p.relative_to(root).as_posix():sha(p) for p in bins})
+          (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+          with tarfile.open('minh-artifacts.tar.gz','w:gz') as tar:
+              for p in bins:tar.add(p,arcname=p.relative_to(root).as_posix())
+              tar.add(out/'receipt.json',arcname='receipt.json');tar.add(out/'build.log',arcname='build.log')
+          PY
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in minh-artifacts.tar.gz -out minh-artifacts.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edge-minh-build
+          path: minh-artifacts.enc
+          retention-days: 7
+  paired:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        case: [0,1,2,3,4,5,6,7,8,9,10]
+        budget: [20,120]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 scipy==1.16.3 shapely==2.1.2 psutil==7.2.2
+      - uses: actions/download-artifact@v4
+        with:
+          name: edge-minh-build
+          path: downloaded-build
+      - name: Native ISA emulation tooling
+        if: ${{ matrix.case == 5 }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qemu-user
+      - name: Clone the same author commit and restore build artifacts
+        env:
+          MINH_COMMIT: ${{ needs.build.outputs.minh_commit }}
+        run: |
+          export MINH_DIR="$RUNNER_TEMP/edge-minh"
+          echo "MINH_DIR=$MINH_DIR" >> "$GITHUB_ENV"
+          git clone --quiet --no-checkout --depth 1 https://github.com/minhkoytech/it-hackathon-2026-nesting.git "$MINH_DIR"
+          git -C "$MINH_DIR" fetch --quiet --depth 1 origin "$MINH_COMMIT"
+          git -C "$MINH_DIR" checkout --quiet --detach "$MINH_COMMIT"
+          mkdir minh_artifacts
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in downloaded-build/minh-artifacts.enc -out minh-artifacts.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf minh-artifacts.tar.gz -C minh_artifacts
+          if [ -d minh_artifacts/engines ]; then cp -a minh_artifacts/engines "$MINH_DIR/"; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/edge_payload.enc -out edge-payload.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf edge-payload.tar.gz
+      - name: Measure both solvers without source edits
+        run: python -u e2e26/edge_compare.py worker --case ${{ matrix.case }} --budget ${{ matrix.budget }}
+      - name: Preserve evidence encrypted, including unsuccessful solvers
+        if: always()
+        run: |
+          if [ -d edge_out ]; then
+            tar -czf evidence.tar.gz edge_out
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in evidence.tar.gz -out evidence.enc -pass env:MVP_ARTIFACT_KEY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: edge-case-${{ matrix.case }}-${{ matrix.budget }}
+          path: evidence.enc
+          retention-days: 14
+  rejudge:
+    needs: paired
+    if: ${{ !cancelled() && needs.paired.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: edge-case-*
+          path: edge-artifacts
+      - run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/edge_payload.enc -out edge-payload.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf edge-payload.tar.gz
+          python e2e26/edge_compare.py verify
+          tar -czf verified.tar.gz edge_verified/rows.jsonl edge_verified/receipt.json
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in verified.tar.gz -out edge-verified.enc -pass env:MVP_ARTIFACT_KEY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edge-verified
+          path: edge-verified.enc
+          retention-days: 14
