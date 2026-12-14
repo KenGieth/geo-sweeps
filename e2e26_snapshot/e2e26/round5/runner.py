@@ -27,7 +27,8 @@ def control_floor(plan,case,folder,execution,final_n):
     return dict(available=True,n=score['n'],valid_margin=score['accepted'] and score['margin']['margin_ok'],
         n_preserved=final_n>=score['n'],exact_if_equal=final_n>score['n'] or sha(folder/'output.json')==sha(saved/'output.json'),
         engine=details.get('engine'),internal_budget=details.get('internal_budget'),
-        source=details.get('source'),output_sha256=sha(saved/'output.json'))
+        source=details.get('source'),control90_completed=details.get('control90_completed',True),
+        checkpoint_elapsed_seconds=details.get('checkpoint_elapsed_seconds'),output_sha256=sha(saved/'output.json'))
 
 
 def worker(index):
@@ -61,9 +62,16 @@ def worker(index):
             if file.exists():shutil.copyfile(file,folder/file.name)
         if plan.get('requires_internal_control90') and name=='stack':
             saved=folder/'control90';saved.mkdir()
-            for src,dst in [('control90_output.json','output.json'),('control90_metrics.json','output.metrics.json')]:
-                path=work/'work/engine_work'/src
-                if path.exists():shutil.copyfile(path,saved/dst)
+            bundle=work/'work/engine_work/control90_checkpoint.json'
+            if bundle.exists():
+                snapshot=json.loads(bundle.read_text())
+                (saved/'output.json').write_text(json.dumps(snapshot['output'],allow_nan=False))
+                (saved/'output.metrics.json').write_text(json.dumps(snapshot['metric'],allow_nan=False))
+                shutil.copyfile(bundle,saved/'checkpoint.json')
+            else:
+                for src,dst in [('control90_output.json','output.json'),('control90_metrics.json','output.metrics.json')]:
+                    path=work/'work/engine_work'/src
+                    if path.exists():shutil.copyfile(path,saved/dst)
         metric=folder/'output.metrics.json'
         row=dict(case_id=case['id'],source=case['source'],family=case['family'],method=name,seed=42,
             split=case['split'],group=case.get('group'),execution=execution,**regrade(plan,case,folder,execution),

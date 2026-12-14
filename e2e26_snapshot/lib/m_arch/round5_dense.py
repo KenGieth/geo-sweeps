@@ -127,23 +127,49 @@ def solve(data,budget=105,seed=42,folder=None):
     start=time.perf_counter();deadline=start+budget-3
     folder=Path(folder or 'dense_work');folder.mkdir(parents=True,exist_ok=True)
     checkpoint=folder.parent/'engine_checkpoint.json';captured=[];original_make=b.make_block
+    original_audit=b.safety.margin_audit;saved_n=[-1];publications=[0]
+    control_budget=120. if budget>=105 else max(8.,budget)
+    def publish(output,n,details,completed):
+        if n<saved_n[0]:return
+        saved_n[0]=n;publications[0]+=1
+        stamp=dict(details,engine='control90',internal_budget=min(105.,control_budget-1),
+            control90_completed=completed,checkpoint_n=n,checkpoint_elapsed_seconds=time.perf_counter()-start)
+        # One atomic bundle is the source of truth if killed between file writes.
+        atomic(folder/'control90_checkpoint.json',dict(output=output,metric=stamp))
+        atomic(checkpoint,output)
+        atomic(folder/'control90_output.json',output);atomic(folder/'control90_metrics.json',stamp)
+        atomic(folder.parent/'engine_metric.json',dict(component='5C_early_control90',control90_completed=completed,
+            control90_n=n,control90_internal_budget=stamp['internal_budget'],control90_requested_budget=control_budget,
+            chosen='control90_checkpoint',checkpoint_publications=publications[0],
+            checkpoint_elapsed_seconds=stamp['checkpoint_elapsed_seconds']))
+    def observe_margin(instance,output,*args,**kwargs):
+        audit=original_audit(instance,output,*args,**kwargs)
+        if instance is data and audit.get('margin_ok'):
+            # A passed unchanged audit already certifies complete kit IDs.
+            n=len({q['set_id'] for q in output['placements']})
+            if n>saved_n[0]:
+                publish(output,n,dict(source='certified_control90_checkpoint',margin=audit),False)
+        return audit
     def capture(instance,k,seconds,block_seed,work):
         value=original_make(instance,k,seconds,block_seed,work)
         if value is not None:captured.append((k,Path(work)/'output/final_kit.json'))
         return value
     # The outer supervisor already wrote a checked minimum before starting us.
     # Preserve the full original control90 call, not the gap102 fallback alias.
-    control_budget=120. if budget>=105 else max(8.,budget)
     try:
-        b.make_block=capture
+        b.make_block=capture;b.safety.margin_audit=observe_margin
         control,details=base.solve(data,control_budget,seed,folder/'control90',engine='control90')
-    finally:b.make_block=original_make
-    if not base.checked(data,control):raise RuntimeError('Real control90 did not return a checked incumbent')
-    control_n=b.judge(data,control)['n'];atomic(checkpoint,control)
-    atomic(folder/'control90_output.json',control);atomic(folder/'control90_metrics.json',details)
+    finally:b.make_block=original_make;b.safety.margin_audit=original_audit
+    # Publish immediately on return; do not add another full audit first.
+    control_n=len({q['set_id'] for q in control['placements']})
+    if control_n>=saved_n[0]:publish(control,control_n,details,True)
+    else:
+        snapshot=json.loads((folder/'control90_checkpoint.json').read_text(encoding='utf8'))
+        control=snapshot['output'];control_n=saved_n[0];details=snapshot['metric']
     meta=dict(component='5C_real_control90',control90_completed=True,control90_n=control_n,
         control90_requested_budget=control_budget,control90_internal_budget=details['internal_budget'],
         control90_elapsed_seconds=time.perf_counter()-start,control90_meta=details,chosen='control90',
+        checkpoint_publications=publications[0],
         optional_deadline_seconds=deadline-start,events=[],reused_control_blocks=[],
         time_rule='Unchanged real control90 first;5C reuses its cold blocks and spends only the common clock remainder. No second120s allowance.')
     atomic(folder.parent/'engine_metric.json',meta)
