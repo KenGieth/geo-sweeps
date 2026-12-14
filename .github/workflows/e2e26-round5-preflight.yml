@@ -1,0 +1,21 @@
+name: e2e26-round5-preflight
+run-name: Round5 geometric component synthetic qualification
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1 spyrrow==0.10.0
+      - run: |
+          chmod +x budget31v2/native/sparrow_deadline lib/m_rot/bin/sparrow_target lib/m_warm/bin/rebuilt_irregular e2e26/round5/native-bin/ithack-fixed-hole
+          export SPARROW_BLOCK_EXE="$GITHUB_WORKSPACE/budget31v2/native/sparrow_deadline"
+          export ROUND5_NATIVE_QUAL=1
+          export ITHACK_HOLE_EXE="$GITHUB_WORKSPACE/e2e26/round5/native-bin/ithack-fixed-hole"
+          python -m pytest lib/m_arch/test_round5_holes.py lib/m_arch/test_round5_dense.py -q
