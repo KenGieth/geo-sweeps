@@ -139,7 +139,7 @@ fn main()->Result<()> {
     }
     pieces.sort_by(|a,b|b.area.total_cmp(&a.area));let stop=AtomicBool::new(false);
     let result=std::thread::scope(|scope| {
-        let jobs:Vec<_>=(0..3).map(|worker|{let base=&base;let pieces=&pieces;let boxes=&boxes;let stop=&stop;
+        let jobs:Vec<_>=(0u64..3).map(|worker|{let base=&base;let pieces=&pieces;let boxes=&boxes;let stop=&stop;
             scope.spawn(move||{let result=try_kit(base,pieces,boxes,width,height,seed.wrapping_add(worker.wrapping_mul(0x9e3779b97f4a7c15)),target,deadline,stop);
                 if matches!(result,Ok(Some(_))){stop.store(true,Ordering::Relaxed);}result})}).collect();
         let mut found=None;for job in jobs {if let Some(r)=job.join().expect("worker panic")? {if found.is_none(){found=Some(r)}}}Ok::<_,anyhow::Error>(found)
