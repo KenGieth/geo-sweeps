@@ -1,0 +1,87 @@
+"""Round5 paired cases, weighted account assignment, independently regraded."""
+import argparse,json,os,platform,shutil,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path[:0]=[str(ROOT/'e2e26'),str(ROOT/'budget31'),str(ROOT/'lib/m_check'),str(ROOT/'lib/m_arch')]
+from analyze import sha,decrypt,verify_manifest
+from benchmark_fair import run_process
+from large_bench import regrade
+from lns_audit import repro_equal
+import psutil
+
+
+def load():
+    for name,digest in json.loads((ROOT/'e2e26/SOURCES.json').read_text()).items():assert sha(ROOT/name)==digest,'Source drift:'+name
+    plan=json.loads((ROOT/'e2e26/round5/PLAN.json').read_text())
+    assert len({c['id'] for c in plan['cases']})==len(plan['cases'])
+    assert all(c['split']!='test_locked' for c in plan['cases'])
+    assert plan['seed']==42 and sha(ROOT/'lib/m_check/checker.py')==plan['checker_sha256']
+    return plan
+
+
+def worker(index):
+    plan=load();case=plan['cases'][index];repo=os.environ['GITHUB_REPOSITORY']
+    assert repo==plan['repositories'][plan['owners'][index]]
+    cpus=sorted(psutil.Process().cpu_affinity())[:3];assert len(cpus)==3
+    inp=ROOT/plan['data_dir']/case['file'];assert sha(inp)==case['input_sha256']
+    os.environ.update(PS_NATIVE_EXE=str(ROOT/'lib/m_warm/bin/rebuilt_irregular'),SBLOCK_SHRINK='.002',
+        SPARROW_GROW_EXE=str(ROOT/'budget31v2/native/sparrow_deadline'),SPARROW_BLOCK_EXE=str(ROOT/'budget31v2/native/sparrow_deadline'))
+    out=ROOT/'round5_out';out.mkdir();rows=[];names=list(plan['methods']);shift=index%len(names)
+    for name in names[shift:]+names[:shift]:
+        method=plan['methods'][name];work=ROOT/'round5_work'/case['id']/name;work.mkdir(parents=True)
+        output=work/'output.json';folder=out/name;folder.mkdir()
+        previous_pythonpath=os.environ.get('PYTHONPATH')
+        if method.get('kind')=='minh_blackbox':
+            assert plan['cohort']=='reference' and method['source_commit']=='eceb083bc320055a578426441c0198373790b264'
+            os.environ['PYTHONPATH']=os.environ['MINH_DIR']
+            command=[sys.executable,'-m','nest.solve_sparrow',str(inp),'-o',str(output),'--time','110','--threads','3']
+        else:
+            command=[sys.executable,str(ROOT/method['script']),'--input',str(inp),'--output',str(output),
+                '--budget',str(method.get('budget',120)),'--seed','42',*method.get('args',[])]
+        try:execution=run_process(command,120,cpus,work/'process.log')
+        finally:
+            if previous_pythonpath is None:os.environ.pop('PYTHONPATH',None)
+            else:os.environ['PYTHONPATH']=previous_pythonpath
+        for file in [output,output.with_suffix('.metrics.json'),work/'process.log']:
+            if file.exists():shutil.copyfile(file,folder/file.name)
+        metric=folder/'output.metrics.json'
+        row=dict(case_id=case['id'],source=case['source'],family=case['family'],method=name,seed=42,
+            split=case['split'],group=case.get('group'),execution=execution,**regrade(plan,case,folder,execution),
+            metric=json.loads(metric.read_text()) if metric.exists() else None,
+            cpus=cpus,hostname=platform.node(),repository=repo,run_id=os.environ['GITHUB_RUN_ID'],
+            plan_sha256=sha(ROOT/'e2e26/round5/PLAN.json'),source_manifest_sha256=sha(ROOT/'e2e26/SOURCES.json'),
+            input_sha256=case['input_sha256'],budget_seconds=120)
+        rows.append(row);print(json.dumps(dict(case_id=case['id'],method=name,n=row['n'],accepted=row['accepted'])),flush=True)
+    (out/'rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
+    manifest={f.relative_to(out).as_posix():sha(f) for f in out.rglob('*') if f.is_file()}
+    (out/'manifest.json').write_text(json.dumps(manifest));(out/'DONE.json').write_text(json.dumps(dict(rows=len(rows),manifest_sha256=sha(out/'manifest.json'))))
+
+
+def verify():
+    plan=load();repo=os.environ['GITHUB_REPOSITORY'];owner=plan['repositories'].index(repo)
+    cases={c['id']:c for i,c in enumerate(plan['cases']) if plan['owners'][i]==owner}
+    archives=sorted((ROOT/'round5-artifacts').glob('round5-*/evidence.tar.enc'));assert len(archives)==len(cases)
+    out=ROOT/'verified';out.mkdir();rows=[]
+    for archive in archives:
+        dest=out/'raw'/archive.parent.name;decrypt(archive,dest);raw=dest/'round5_out';verify_manifest(raw,expected_rows=len(plan['methods']))
+        peers=[json.loads(s) for s in (raw/'rows.jsonl').read_text().splitlines()]
+        assert len({(r['hostname'],tuple(r['cpus'])) for r in peers})==1
+        for row in peers:
+            case=cases[row['case_id']]
+            assert row['repository']==repo and row['run_id']==os.environ['GITHUB_RUN_ID']
+            assert row['input_sha256']==case['input_sha256'] and row['seed']==42 and row['budget_seconds']==120 and len(row['cpus'])==3
+            assert row['plan_sha256']==sha(ROOT/'e2e26/round5/PLAN.json') and row['source_manifest_sha256']==sha(ROOT/'e2e26/SOURCES.json')
+            score=regrade(plan,case,raw/row['method'],row['execution'])
+            assert all(repro_equal(row[k],v) for k,v in score.items()),'Independent score mismatch'
+            row.update(score);rows.append(row)
+    assert len(rows)==len(cases)*len(plan['methods'])
+    assert {(r['case_id'],r['method']) for r in rows}=={(i,m) for i in cases for m in plan['methods']}
+    (out/'rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
+    (out/'receipt.json').write_text(json.dumps(dict(repository=repo,run_id=os.environ['GITHUB_RUN_ID'],rows=len(rows),
+        independently_rejudged=True,checker_sha256=plan['checker_sha256'],source_manifest_sha256=sha(ROOT/'e2e26/SOURCES.json'))))
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['worker','verify']);p.add_argument('--case',type=int);a=p.parse_args()
+    if a.action=='worker':worker(a.case)
+    else:verify()

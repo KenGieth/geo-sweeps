@@ -25,3 +25,5 @@ OvernightRound4 composes our frozenStep3parameterCLI andStep4MRR/pair/rawrefine
 controllers with the independently authored watchdog/gap switches. No retuning
 or competitor source is used. Wallpadding is OFF after original-layout edge
 measurements; short-budget atomic-output support is only for explicit smokeQA.
+
+Round5 own complete-kit fixed-layout insertion adapter: MIT project code, collision queries against unmodified jagua-rs=2.0.0 (MPL-2.0; crate checksum bd9a7090b532d11d6e6a7ef3ad50646848b3a59025dc7970f2a77c38dcd743fd). No competitor source or parameter tables copied. Native builds only on authorized existing Actions runner.
