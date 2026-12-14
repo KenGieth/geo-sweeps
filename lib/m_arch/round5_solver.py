@@ -33,14 +33,22 @@ def solve(data,budget,seed,folder,output,components):
     with (folder/'engine.log').open('w',encoding='utf8') as stream:
         process=subprocess.Popen(command,stdout=stream,stderr=subprocess.STDOUT,start_new_session=os.name=='posix')
         execution=ctl.supervise(process,min(deadline-1,start+107.))
-    validation_seconds=0.
+    validation_seconds=0.;validated=None;options=[]
     if best.exists():
-        try:
-            candidate=json.loads(best.read_text())
-            tick=time.perf_counter();v=b.judge(data,candidate);audit=b.safety.margin_audit(data,candidate)
-            validation_seconds=time.perf_counter()-tick
-            if v['valid'] and audit['margin_ok'] and v['n']>=incumbent_n:incumbent=candidate;incumbent_n=v['n']
+        try:options.append(json.loads(best.read_text()))
         except (ValueError,OSError):pass
+    if components==['dense']:
+        # The atomic bundle survives a cut between the child's file writes.
+        bundle=ctl.read(folder/'engine_work/control90_checkpoint.json',{})
+        candidate=bundle.get('output')
+        if isinstance(candidate,dict) and candidate not in options:options.append(candidate)
+    for candidate in sorted(options,key=lambda x:len(x.get('placements',[])),reverse=True):
+        try:
+            tick=time.perf_counter();v=b.judge(data,candidate);audit=b.safety.margin_audit(data,candidate)
+            validation_seconds+=time.perf_counter()-tick
+            if v['valid'] and audit['margin_ok'] and v['n']>=incumbent_n:
+                incumbent=candidate;incumbent_n=v['n'];validated=(candidate,v,audit);break
+        except (ValueError,OSError,KeyError,TypeError):pass
     atomic(output,incumbent)
     meta=dict(components=components,engine_execution=execution,engine_metric=ctl.read(metric,{}),
         engine_returned_n=incumbent_n,atomic_before_post=True,default_changed=False,
@@ -54,7 +62,10 @@ def solve(data,budget,seed,folder,output,components):
         try:incumbent,meta['holes']=holes.fill(data,incumbent,repair_deadline,seed,folder/'holes',output)
         except Exception as error:meta['holes_error']=str(error)
     final=json.loads(Path(output).read_text())
-    verdict=b.judge(data,final);audit=b.safety.margin_audit(data,final)
+    if components==['dense'] and validated is not None and final==validated[0]:
+        # Already checked this exact JSON layout read from the child checkpoint.
+        verdict,audit=validated[1:];meta['unchanged_readback_certificate_reused']=True
+    else:verdict=b.judge(data,final);audit=b.safety.margin_audit(data,final)
     if verdict['valid'] and audit['margin_ok'] and verdict['n']>=incumbent_n:incumbent=final
     else:
         atomic(output,backup);incumbent=json.loads(Path(output).read_text());verdict=b.judge(data,incumbent);audit=b.safety.margin_audit(data,incumbent)
