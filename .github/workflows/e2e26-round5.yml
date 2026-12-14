@@ -1,5 +1,5 @@
 name: e2e26-round5
-run-name: Round5 ${{ inputs.epoch }} account ${{ inputs.owner }}
+run-name: Round5 ${{ inputs.epoch }} account ${{ inputs.owner }}${{ inputs.chunk != '0' && format(' chunk {0}', inputs.chunk) || '' }}
 on:
   workflow_dispatch:
     inputs:
@@ -21,12 +21,16 @@ on:
       infra:
         type: boolean
         default: false
+      chunk:
+        type: string
+        default: '0'
 permissions:
   contents: read
   actions: read
 env:
   MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
   ROUND5_INFRA_ASSIGNMENT: ${{ inputs.infra }}
+  ROUND5_SELECTED_CASES: ${{ inputs.cases }}
 jobs:
   qualification:
     runs-on: ubuntu-24.04

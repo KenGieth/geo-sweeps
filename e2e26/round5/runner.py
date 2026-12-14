@@ -67,6 +67,12 @@ def verify():
         infra=json.loads((ROOT/'e2e26/round5/INFRA.json').read_text());assert infra['repository']==repo and infra['epoch']==plan['epoch']
         cases={c['id']:c for i,c in enumerate(plan['cases']) if i in infra['unstarted_indices']}
     else:cases={c['id']:c for i,c in enumerate(plan['cases']) if plan['owners'][i]==owner}
+    selected=os.environ.get('ROUND5_SELECTED_CASES')
+    if selected:
+        indices=json.loads(selected);assert len(indices)==len(set(indices))
+        assert all(type(i) is int and 0<=i<len(plan['cases']) for i in indices)
+        chosen={plan['cases'][i]['id'] for i in indices};assert chosen.issubset(cases)
+        cases={key:value for key,value in cases.items() if key in chosen}
     archives=sorted((ROOT/'round5-artifacts').glob('round5-*/evidence.tar.enc'));assert len(archives)==len(cases)
     out=ROOT/'verified';out.mkdir();rows=[]
     for archive in archives:
@@ -85,7 +91,7 @@ def verify():
     assert {(r['case_id'],r['method']) for r in rows}=={(i,m) for i in cases for m in plan['methods']}
     (out/'rows.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
     (out/'receipt.json').write_text(json.dumps(dict(repository=repo,run_id=os.environ['GITHUB_RUN_ID'],rows=len(rows),
-        independently_rejudged=True,checker_sha256=plan['checker_sha256'],source_manifest_sha256=sha(ROOT/'e2e26/SOURCES.json'))))
+        independently_rejudged=True,case_ids=sorted(cases),checker_sha256=plan['checker_sha256'],source_manifest_sha256=sha(ROOT/'e2e26/SOURCES.json'))))
 
 
 if __name__=='__main__':
