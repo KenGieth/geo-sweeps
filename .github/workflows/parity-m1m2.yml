@@ -1,0 +1,150 @@
+name: parity-m1m2
+run-name: Parity M1/M2 ${{ inputs.owner }} (${{ inputs.batch_label }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        type: string
+        required: true
+      batch_label:
+        type: string
+        default: 'batch0'
+      cases:
+        type: string
+        required: true
+      source_ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - name: Cache Sparrow 6186a79 binary
+        id: sparrow-cache
+        uses: actions/cache@v4
+        with:
+          path: _sparrow_bin
+          key: sparrow-6186a79-${{ runner.os }}
+
+      - name: Install Rust stable (>= 1.90)
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Sparrow commit 6186a79
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        run: |
+          rustc --version
+          git clone --no-checkout https://github.com/JeroenGar/sparrow _sparrow_src
+          git -C _sparrow_src checkout 6186a79
+          cargo build --manifest-path _sparrow_src/Cargo.toml --release --features=only_final_svg
+          mkdir -p _sparrow_bin
+          cp _sparrow_src/target/release/sparrow _sparrow_bin/sparrow
+          rm -rf _sparrow_src
+
+      - name: Smoke-test Sparrow CLI and compress-only warm start (-e 0 -c 1)
+        run: |
+          chmod +x _sparrow_bin/sparrow
+          _sparrow_bin/sparrow --help > /dev/null
+          python3 - <<'PY'
+          import json, pathlib, subprocess, tempfile
+          sparrow = pathlib.Path("_sparrow_bin/sparrow").resolve()
+          inst = {
+              "name": "smoke_rect",
+              "min_item_separation": 1.02,
+              "strip_height": 200.0,
+              "items": [{
+                  "id": 0,
+                  "demand": 4,
+                  "orientation": {"rotation": {"mode": "continuous"}},
+                  "shape": {"type": "simple_polygon", "data": [[0.0, 0.0], [50.0, 0.0], [50.0, 30.0], [0.0, 30.0]]},
+              }],
+          }
+          with tempfile.TemporaryDirectory() as td:
+              tdp = pathlib.Path(td)
+              (tdp / "in1.json").write_text(json.dumps(inst))
+              r1 = subprocess.run([str(sparrow), "-i", str(tdp / "in1.json"), "-e", "1", "-c", "1", "-s", "1", "--workers", "1"], cwd=tdp, capture_output=True, text=True)
+              assert r1.returncode == 0, f"Stage1 failed: {r1.stderr}"
+              out1 = tdp / "output" / "final_smoke_rect.json"
+              assert out1.exists()
+              sol = json.loads(out1.read_text())
+              sol["name"] = "smoke_rect_c"
+              (tdp / "in2.json").write_text(json.dumps(sol))
+              r2 = subprocess.run([str(sparrow), "-i", str(tdp / "in2.json"), "-e", "0", "-c", "1", "-s", "2", "--workers", "1"], cwd=tdp, capture_output=True, text=True)
+              assert r2.returncode == 0, f"Stage2 (-e 0 -c 1) failed: {r2.stderr}"
+              out2 = tdp / "output" / "final_smoke_rect_c.json"
+              assert out2.exists()
+              print("Smoke OK: w1=", sol["solution"]["strip_width"], "w2=", json.loads(out2.read_text())["solution"]["strip_width"])
+          PY
+
+  m1m2:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        entry: ${{ fromJSON(inputs.cases) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2
+
+      - name: Restore Sparrow 6186a79 binary
+        uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_bin
+          key: sparrow-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+
+      - name: Decrypt BTC archive and run M1/M2 for one case
+        run: |
+          chmod +x _sparrow_bin/sparrow
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/large/btc.tar.enc -out inputs.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf inputs.tar.gz
+          rm -f inputs.tar.gz
+          ENTRY="${{ matrix.entry }}"
+          IDX="${ENTRY%%-*}"
+          CASE_ID="${ENTRY#*-}"
+          DATA_DIR="large_data/btc"
+          if [ ! -f "$DATA_DIR/${CASE_ID}.json" ]; then
+            FOUND=$(find . -maxdepth 4 -name "${CASE_ID}.json" | head -n 1)
+            DATA_DIR=$(dirname "$FOUND")
+          fi
+          PYTHONPATH=parity/microbench python -u parity/microbench/m1m2_run.py \
+            --sparrow _sparrow_bin/sparrow \
+            --data-dir "$DATA_DIR" \
+            --case "$CASE_ID" \
+            --case-index "$IDX" \
+            --out "m1m2_${CASE_ID}.jsonl"
+          rm -rf large_data
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m1m2-${{ matrix.entry }}
+          path: m1m2_*.jsonl
+          if-no-files-found: warn
+          retention-days: 14
