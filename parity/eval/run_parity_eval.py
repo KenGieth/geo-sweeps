@@ -109,6 +109,7 @@ def main() -> int:
                     "42",
                 ]
             else:
+                os.environ["PS_NATIVE_EXE"] = str((ROOT / "lib/m_warm/bin/rebuilt_irregular").resolve())
                 os.environ["SPARROW_PARITY_EXE"] = str(Path(args.sparrow_parity).resolve())
                 os.environ["SPARROW_BLOCK_EXE"] = str(Path(args.sparrow_parity).resolve())
                 os.environ["SPARROW_GROW_EXE"] = str(Path(args.sparrow_parity).resolve())

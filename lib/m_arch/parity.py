@@ -1166,6 +1166,28 @@ def solve(
     log["c3"] = c3_events
     log["c3_ran"] = c3_ran
 
+    # Fallback when baseline + C1 produced 0 kits (e.g. diagonal piece > W at 0/90 deg),
+    # matching e2e_solver.py's timed_original_default fallback.
+    if not best.get("placements"):
+        rem_fb = hard_deadline - time.perf_counter() - 2.0
+        if rem_fb > 5.0:
+            try:
+                import solver_v2 as default_solver  # noqa: E402
+
+                cand_fb, _ = default_solver.solve(
+                    data,
+                    profile="gap102",
+                    budget=rem_fb,
+                    seed=seed,
+                    workdir=folder / "default_fallback",
+                    threads=3,
+                    rot_mode="hybrid",
+                )
+                if update_incumbent(cand_fb, "timed_original_default"):
+                    log["default_fallback"] = {"n": best_n}
+            except Exception as exc:  # noqa: BLE001
+                log["default_fallback_error"] = str(exc)
+
     # 5. Last 5s: micro-jitter, margin audit, unchanged checker, final atomic write
     t_fin0 = time.perf_counter()
     jitter_info: dict[str, Any] = {"applied": False}
