@@ -1,0 +1,61 @@
+name: export-sparrow-i1
+run-name: Export sparrow_i1 binary + licenses + SHA256
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore cached Sparrow I1 binary (6186a79 + combined + tune + C4)
+        id: sparrow-cache
+        uses: actions/cache@v4
+        with:
+          path: _sparrow_i1_bin
+          key: sparrow-i1-6186a79-${{ runner.os }}
+
+      - name: Install Rust stable if cache miss
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Sparrow I1 if cache miss
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --no-checkout https://github.com/JeroenGar/sparrow _sparrow_src
+          git -C _sparrow_src checkout 6186a79ecc33ba74a4b559b74eb68910c830e073
+          cp budget31v2/native/Cargo.lock _sparrow_src/Cargo.lock
+          git -C _sparrow_src apply "$GITHUB_WORKSPACE/budget31v2/native/combined.patch"
+          python e2e26/tune_patch.py _sparrow_src
+          python lib/m_arch/parity_c4_patch.py _sparrow_src
+          cargo build --manifest-path _sparrow_src/Cargo.toml --release --locked --bin sparrow --features=only_final_svg
+          mkdir -p _sparrow_i1_bin
+          cp _sparrow_src/target/release/sparrow _sparrow_i1_bin/sparrow_i1
+          rm -rf _sparrow_src
+
+      - name: Package binary, licenses, patches, and SHA256SUMS
+        run: |
+          mkdir -p sparrow_i1_pkg
+          cp _sparrow_i1_bin/sparrow_i1 sparrow_i1_pkg/sparrow_i1
+          chmod +x sparrow_i1_pkg/sparrow_i1
+          curl -fsSL https://raw.githubusercontent.com/JeroenGar/sparrow/6186a79ecc33ba74a4b559b74eb68910c830e073/LICENSE -o sparrow_i1_pkg/LICENSE-sparrow
+          cp budget31v2/native/LICENSE-jagua-rs sparrow_i1_pkg/LICENSE-jagua-rs
+          cp budget31v2/native/Cargo.lock sparrow_i1_pkg/Cargo.lock
+          cp budget31v2/native/combined.patch sparrow_i1_pkg/combined.patch
+          cp e2e26/tune_patch.py sparrow_i1_pkg/tune_patch.py
+          cp lib/m_arch/parity_c4_patch.py sparrow_i1_pkg/parity_c4_patch.py
+          (cd sparrow_i1_pkg && sha256sum sparrow_i1 Cargo.lock combined.patch tune_patch.py parity_c4_patch.py > SHA256SUMS)
+          ls -lh sparrow_i1_pkg
+          cat sparrow_i1_pkg/SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sparrow-i1-release
+          path: sparrow_i1_pkg
+          retention-days: 7
