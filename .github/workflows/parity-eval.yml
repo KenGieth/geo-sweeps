@@ -1,0 +1,165 @@
+name: parity-eval
+run-name: Parity ${{ inputs.cohort }} ${{ inputs.owner }} (${{ inputs.batch_label }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      cohort:
+        type: choice
+        options: [dev40, reference]
+        required: true
+      owner:
+        type: string
+        required: true
+      batch_label:
+        type: string
+        default: 'batch0'
+      cases:
+        type: string
+        required: true
+      c1_mode:
+        type: string
+        default: 'B'
+      source_ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1
+
+      - name: Run parity unit tests
+        run: PYTHONPATH=. python -m pytest -v lib/m_arch/test_parity.py
+
+      - name: Cache Sparrow parity C4 binary (6186a79)
+        id: sparrow-cache
+        uses: actions/cache@v4
+        with:
+          path: _sparrow_parity_bin
+          key: sparrow-parity-c4-6186a79-${{ runner.os }}
+
+      - name: Install Rust stable (>= 1.90)
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Sparrow 6186a79 + combined.patch + C4 exact-geom override
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        run: |
+          rustc --version
+          git clone --no-checkout https://github.com/JeroenGar/sparrow _sparrow_src
+          git -C _sparrow_src checkout 6186a79ecc33ba74a4b559b74eb68910c830e073
+          cp budget31v2/native/Cargo.lock _sparrow_src/Cargo.lock
+          git -C _sparrow_src apply --check "$GITHUB_WORKSPACE/budget31v2/native/combined.patch"
+          git -C _sparrow_src apply "$GITHUB_WORKSPACE/budget31v2/native/combined.patch"
+          python lib/m_arch/parity_c4_patch.py _sparrow_src
+          cargo build --manifest-path _sparrow_src/Cargo.toml --release --locked --bin sparrow --features=only_final_svg
+          mkdir -p _sparrow_parity_bin
+          cp _sparrow_src/target/release/sparrow _sparrow_parity_bin/sparrow_parity
+          rm -rf _sparrow_src
+
+      - name: Smoke-test SPARROW_EXACT_GEOM=1 and SPARROW_TARGET_WIDTH
+        run: |
+          chmod +x _sparrow_parity_bin/sparrow_parity
+          python - <<'PY'
+          import json, os, pathlib, subprocess, tempfile
+          exe = pathlib.Path("_sparrow_parity_bin/sparrow_parity").resolve()
+          inst = {
+              "name": "kit",
+              "min_item_separation": 1.021,
+              "strip_height": 200.0,
+              "items": [{
+                  "id": 0,
+                  "demand": 4,
+                  "orientation": {"rotation": {"mode": "continuous"}},
+                  "shape": {"type": "simple_polygon", "data": [[0.0, 0.0], [50.0, 0.0], [50.0, 30.0], [0.0, 30.0]]},
+              }],
+          }
+          with tempfile.TemporaryDirectory() as td:
+              tdp = pathlib.Path(td)
+              (tdp / "input.json").write_text(json.dumps(inst))
+              env = dict(os.environ, SPARROW_EXACT_GEOM="1", SPARROW_TARGET_WIDTH="120.0", SPARROW_SHRINK_STEP="0.002")
+              r = subprocess.run([str(exe), "-i", "input.json", "-e", "2", "-c", "0", "-s", "42", "--workers", "1"], cwd=tdp, env=env, capture_output=True, text=True)
+              assert r.returncode == 0, f"Smoke failed: {r.stderr}"
+              log = (tdp / "output" / "log.txt").read_text(errors="replace")
+              assert "C4 exact geometry enabled" in log, f"C4 marker missing in log:\n{log[:1000]}"
+              assert (tdp / "output" / "final_kit.json").exists()
+              print("C4 smoke OK")
+          PY
+
+  eval:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        case_index: ${{ fromJSON(inputs.cases) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0
+
+      - name: Restore Sparrow parity C4 binary
+        uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_parity_bin
+          key: sparrow-parity-c4-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+
+      - name: Decrypt cohort inputs and run evaluation
+        run: |
+          chmod +x _sparrow_parity_bin/sparrow_parity lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
+          if [ "${{ inputs.cohort }}" = "dev40" ]; then
+            ARCHIVE="e2e26/dev40.tar.enc"
+            PLAN="parity/eval/dev40_plan.json"
+          else
+            ARCHIVE="e2e26/large/reference.tar.enc"
+            PLAN="e2e26/large/reference.json"
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ARCHIVE" -out inputs.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf inputs.tar.gz
+          rm -f inputs.tar.gz
+          python -u parity/eval/run_parity_eval.py \
+            --cohort "${{ inputs.cohort }}" \
+            --plan "$PLAN" \
+            --case-index "${{ matrix.case_index }}" \
+            --sparrow-parity _sparrow_parity_bin/sparrow_parity \
+            --c1-mode "${{ inputs.c1_mode }}" \
+            --out "eval_${{ inputs.cohort }}_${{ matrix.case_index }}.jsonl"
+          rm -rf e2e26_data large_data
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-${{ inputs.cohort }}-${{ matrix.case_index }}
+          path: eval_*.jsonl
+          if-no-files-found: warn
+          retention-days: 14
