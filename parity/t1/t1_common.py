@@ -248,6 +248,113 @@ def set_doc_separation(doc: dict[str, Any], sep: float) -> dict[str, Any]:
     return out
 
 
+def jump_to_target(
+    doc: dict[str, Any],
+    L: float,
+    data: dict[str, Any] | None = None,
+    blocks_meta: list[dict[str, int]] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """I2: Compress a warm-start n+1 strip directly to target width L by shifting blocks across C2 seams.
+
+    Falls back to scaling item x-centers by L / start_len (preserving piece shapes) when seam metadata is unavailable.
+    """
+    out = copy.deepcopy(doc)
+    sol = out.get("solution")
+    if not isinstance(sol, dict) or not isinstance(sol.get("layout"), dict):
+        return out, {"method": "no_solution", "deficit": 0.0}
+    placed = sol["layout"].get("placed_items") or []
+    if not placed:
+        sol["strip_width"] = float(L)
+        return out, {"method": "empty", "deficit": 0.0}
+
+    if data is not None:
+        placed, start_len = normalize_placed_x(data, placed, left_margin=0.0)
+        sol["layout"]["placed_items"] = placed
+    else:
+        start_len = float(sol.get("strip_width", L))
+
+    target_L = float(L)
+    deficit = float(start_len) - target_L
+    if deficit <= 1e-12:
+        sol["strip_width"] = target_L
+        return out, {"method": "already_fits", "deficit": max(0.0, deficit), "start_len": float(start_len)}
+
+    # Primary path: distribute deficit across inter-block seams proportional to C2 profile gap
+    use_seams = (
+        data is not None
+        and blocks_meta is not None
+        and len(blocks_meta) >= 2
+        and sum(int(b["count_items"]) for b in blocks_meta) == len(placed)
+    )
+    if use_seams:
+        assert data is not None and blocks_meta is not None
+        seg_slices: list[tuple[int, int]] = []
+        profiles: list[tuple[np.ndarray, np.ndarray]] = []
+        for b in blocks_meta:
+            s_idx = int(b["start_item_idx"])
+            cnt = int(b["count_items"])
+            seg_slices.append((s_idx, s_idx + cnt))
+            seg_items = placed[s_idx : s_idx + cnt]
+            profiles.append(parity.compute_block_profile(data, {"items": seg_items}))
+
+        weights: list[float] = []
+        cum_right = profiles[0][1].copy()
+        for idx in range(1, len(profiles)):
+            l_prof, r_prof = profiles[idx]
+            both = np.isfinite(cum_right) & np.isfinite(l_prof)
+            if np.any(both):
+                gaps = np.maximum(0.0, l_prof[both] - cum_right[both])
+                w = float(np.mean(gaps))
+            else:
+                w = 1.0
+            weights.append(max(w, 1e-6))
+            cum_right = np.maximum(cum_right, r_prof)
+
+        w_sum = sum(weights)
+        seam_shifts = [deficit * (w / w_sum) for w in weights]
+        cum_shift = 0.0
+        for idx in range(1, len(seg_slices)):
+            cum_shift += seam_shifts[idx - 1]
+            a, b_end = seg_slices[idx]
+            for it in placed[a:b_end]:
+                tr = it["transformation"]["translation"]
+                tr[0] = float(tr[0]) - cum_shift
+
+        sol["strip_width"] = target_L
+        return out, {
+            "method": "profile_seams",
+            "start_len": float(start_len),
+            "deficit": float(deficit),
+            "n_seams": len(seam_shifts),
+            "seam_shifts": [round(s, 4) for s in seam_shifts],
+            "total_shift": round(sum(seam_shifts), 6),
+        }
+
+    # Fallback: scale item x-centers by L / start_len without scaling shapes
+    scale = target_L / float(start_len)
+    pieces = data["pieces"] if data is not None else None
+    for it in placed:
+        tr = it["transformation"]
+        if pieces is not None:
+            p = pieces[int(it["item_id"])]
+            if "radius" in p:
+                cx = float(tr["translation"][0])
+            else:
+                pts = core.transform(p["vertices"], float(tr["rotation"]), tr["translation"])
+                cx = 0.5 * (float(np.min(pts[:, 0])) + float(np.max(pts[:, 0])))
+        else:
+            cx = float(tr["translation"][0])
+        tr["translation"][0] = float(tr["translation"][0]) + (scale - 1.0) * cx
+
+    sol["strip_width"] = target_L
+    return out, {
+        "method": "scale_centers",
+        "start_len": float(start_len),
+        "deficit": float(deficit),
+        "scale": round(scale, 8),
+    }
+
+
 def _pairwise_gap_stats(
     geoms: list[tuple[Any, float, tuple[float, float, float, float]]],
     count_thresholds: tuple[float, ...] = (1.02, 1.0),
@@ -596,6 +703,7 @@ _EXPL_INFEAS_RE = re.compile(r"\[EXPL\] unable to reach feasibility\s*\(width:\s
 _CMPR_OK_RE = re.compile(r"\[CMPR\] success at\s*([0-9.]+)%\s*\(([0-9.]+)")
 _CMPR_FAIL_RE = re.compile(r"\[CMPR\] failed at")
 _SEP_INIT_LOSS_RE = re.compile(r"\[SEP\] separating at width:\s*([0-9.]+) and loss:\s*([^\r\n]+)")
+_SEP_MIN_L_RE = re.compile(r"\[SEP\]\s+\[s:\d+,i:\d+\]\s+\([^\)]+\)\s+min_l:\s*([^\r\n]+)")
 
 
 def parse_numfmt_loss(token: str) -> float | None:
@@ -634,6 +742,8 @@ def parse_sparrow_log(log_text: str) -> dict[str, Any]:
     init_width: float | None = None
     init_loss: float | None = None
     init_loss_str: str | None = None
+    final_loss: float | None = None
+    final_loss_str: str | None = None
     best_width: float | None = None
     warnings: list[str] = []
     errors: list[str] = []
@@ -674,8 +784,22 @@ def parse_sparrow_log(log_text: str) -> dict[str, Any]:
             if first_feas_s is None and sec is not None:
                 first_feas_s = sec
 
-        if _EXPL_INFEAS_RE.search(line):
+        m_ml = _SEP_MIN_L_RE.search(line)
+        if m_ml:
+            tok = m_ml.group(1).strip()
+            val = parse_numfmt_loss(tok)
+            if val is not None and (final_loss is None or val < final_loss):
+                final_loss = val
+                final_loss_str = tok
+
+        m_ei = _EXPL_INFEAS_RE.search(line)
+        if m_ei:
             n_expl_infeas += 1
+            tok = m_ei.group(2).strip()
+            val = parse_numfmt_loss(tok)
+            if val is not None and (final_loss is None or val < final_loss):
+                final_loss = val
+                final_loss_str = tok
 
         m_co = _CMPR_OK_RE.search(line)
         if m_co:
@@ -703,6 +827,10 @@ def parse_sparrow_log(log_text: str) -> dict[str, Any]:
     else:
         diag = f"improved(expl_feas={n_expl_feas},cmpr_ok={n_cmpr_ok},target={target_reached})"
 
+    if target_reached or n_expl_feas > 0:
+        final_loss = 0.0
+        final_loss_str = "0"
+
     return {
         "first_feasible_s": first_feas_s,
         "n_expl_feas": n_expl_feas,
@@ -714,6 +842,8 @@ def parse_sparrow_log(log_text: str) -> dict[str, Any]:
         "init_width": init_width,
         "init_loss": init_loss,
         "init_loss_str": init_loss_str,
+        "final_loss": final_loss,
+        "final_loss_str": final_loss_str,
         "best_log_width": best_width,
         "n_warnings": len(warnings),
         "n_errors": len(errors),

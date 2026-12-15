@@ -273,3 +273,34 @@ def test_set_doc_separation_preserves_coordinates():
     new_items = [json.dumps(it, sort_keys=True) for it in updated["solution"]["layout"]["placed_items"]]
     assert new_items == orig_items
 
+
+def test_jump_to_target_profile_seams_and_fallback():
+    """I2 jump_to_target distributes deficit across C2 seams (sum == deficit) and supports center-x fallback."""
+    data, warm_doc, start_len, blocks_meta, _ = _build_synthetic_case_and_warm()
+    target_L = start_len - 12.0
+
+    # Primary mode: C2 profile-weighted seam shifts
+    jumped, info = tc.jump_to_target(warm_doc, target_L, data=data, blocks_meta=blocks_meta)
+    assert info["method"] == "profile_seams"
+    assert math.isclose(info["deficit"], 12.0, abs_tol=1e-6)
+    assert math.isclose(sum(info["seam_shifts"]), 12.0, abs_tol=1e-3)
+    assert math.isclose(float(jumped["solution"]["strip_width"]), target_L, abs_tol=1e-9)
+    # First block stays unshifted; last block shifts left by full deficit
+    orig_items = warm_doc["solution"]["layout"]["placed_items"]
+    new_items = jumped["solution"]["layout"]["placed_items"]
+    assert math.isclose(new_items[0]["transformation"]["translation"][0], orig_items[0]["transformation"]["translation"][0], abs_tol=1e-6)
+    assert math.isclose(
+        orig_items[-1]["transformation"]["translation"][0] - new_items[-1]["transformation"]["translation"][0],
+        12.0,
+        abs_tol=1e-6,
+    )
+
+    # Fallback mode: no blocks_meta -> center-x scaling without changing polygon shapes or y coords
+    jumped_fb, info_fb = tc.jump_to_target(warm_doc, target_L, data=data, blocks_meta=None)
+    assert info_fb["method"] == "scale_centers"
+    assert math.isclose(float(jumped_fb["solution"]["strip_width"]), target_L, abs_tol=1e-9)
+    fb_items = jumped_fb["solution"]["layout"]["placed_items"]
+    for o_it, f_it in zip(orig_items, fb_items):
+        assert o_it["transformation"]["rotation"] == f_it["transformation"]["rotation"]
+        assert math.isclose(o_it["transformation"]["translation"][1], f_it["transformation"]["translation"][1], abs_tol=1e-12)
+
