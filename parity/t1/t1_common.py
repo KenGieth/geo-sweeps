@@ -10,6 +10,7 @@ import sys
 from typing import Any
 
 import numpy as np
+from shapely.geometry import Point, Polygon
 
 # Resolve parity/sblocks/safety/checker imports both in private repo and in geo-sweeps
 # (avoid top-level `import parity` collision with a `parity/` folder name).
@@ -240,6 +241,112 @@ def unpad_warm(placed_items: list[dict[str, Any]], sep: float) -> list[dict[str,
     return out
 
 
+def set_doc_separation(doc: dict[str, Any], sep: float) -> dict[str, Any]:
+    """Return a copy of a Sparrow warm doc with min_item_separation updated without touching coordinates."""
+    out = copy.deepcopy(doc)
+    out["min_item_separation"] = float(sep)
+    return out
+
+
+def _pairwise_gap_stats(
+    geoms: list[tuple[Any, float, tuple[float, float, float, float]]],
+    count_thresholds: tuple[float, ...] = (1.02, 1.0),
+) -> tuple[float | None, dict[float, int]]:
+    """Exact sweep-line Shapely pairwise minimum distance and threshold counts."""
+    n = len(geoms)
+    counts = {th: 0 for th in count_thresholds}
+    if n < 2:
+        return None, counts
+
+    max_th = max(count_thresholds) if count_thresholds else 0.0
+    # Sort by bbox min_x for exact sweep-line pruning
+    ordered = sorted(geoms, key=lambda g: g[2][0])
+    best_gap = math.inf
+    for i in range(n):
+        gi, ri, (minx_i, miny_i, maxx_i, maxy_i) = ordered[i]
+        for j in range(i + 1, n):
+            gj, rj, (minx_j, miny_j, maxx_j, maxy_j) = ordered[j]
+            dx = minx_j - maxx_i
+            prune_lim = max(max_th, best_gap)
+            if dx > prune_lim:
+                break
+            dy = max(0.0, max(miny_i - maxy_j, miny_j - maxy_i))
+            if dy > prune_lim:
+                continue
+            raw_d = float(gi.distance(gj)) - ri - rj
+            if raw_d < 0.0:
+                raw_d = 0.0
+            if raw_d < best_gap:
+                best_gap = raw_d
+            for th in count_thresholds:
+                if raw_d < th - 1e-9:
+                    counts[th] += 1
+    return (float(best_gap) if math.isfinite(best_gap) else None), counts
+
+
+def measure_warm_strip_gaps(
+    data: dict[str, Any],
+    warm_doc: dict[str, Any],
+) -> dict[str, Any]:
+    """Measure exact unpadded pairwise min gap (Shapely) and wall clearance on a Sparrow warm doc."""
+    pieces = data["pieces"]
+    placed_items = warm_doc["solution"]["layout"]["placed_items"]
+    strip_h = float(warm_doc.get("strip_height", data["W"]))
+    strip_w = float(warm_doc["solution"]["strip_width"])
+
+    geoms: list[tuple[Any, float, tuple[float, float, float, float]]] = []
+    min_wall_gap = math.inf
+    for it in placed_items:
+        p = pieces[int(it["item_id"])]
+        tr = it["transformation"]
+        if "radius" in p:
+            cx, cy = float(tr["translation"][0]), float(tr["translation"][1])
+            r = float(p["radius"])
+            bb = (cx - r, cy - r, cx + r, cy + r)
+            geoms.append((Point(cx, cy), r, bb))
+        else:
+            pts = core.transform(p["vertices"], float(tr["rotation"]), tr["translation"])
+            poly = Polygon(pts)
+            minx, miny = float(np.min(pts[:, 0])), float(np.min(pts[:, 1]))
+            maxx, maxy = float(np.max(pts[:, 0])), float(np.max(pts[:, 1]))
+            bb = (minx, miny, maxx, maxy)
+            geoms.append((poly, 0.0, bb))
+        wall_d = min(bb[0], strip_w - bb[2], bb[1], strip_h - bb[3])
+        if wall_d < min_wall_gap:
+            min_wall_gap = wall_d
+
+    true_min_gap, counts = _pairwise_gap_stats(geoms, count_thresholds=(1.02, 1.0))
+    return {
+        "true_min_gap": true_min_gap,
+        "min_wall_gap": float(min_wall_gap) if math.isfinite(min_wall_gap) else None,
+        "n_pairs_below_1.02": int(counts[1.02]),
+        "n_pairs_below_1.0": int(counts[1.0]),
+        "n_items": len(placed_items),
+    }
+
+
+def measure_output_min_gap(
+    data: dict[str, Any],
+    output: dict[str, Any],
+) -> float | None:
+    """Measure exact Shapely pairwise minimum distance on a checker-format output dict."""
+    by_id = {p["id"]: p for p in data["pieces"]}
+    geoms: list[tuple[Any, float, tuple[float, float, float, float]]] = []
+    for q in output.get("placements", []):
+        p = by_id[q["piece_id"]]
+        if "center" in q:
+            cx, cy = float(q["center"][0]), float(q["center"][1])
+            r = float(p["radius"])
+            geoms.append((Point(cx, cy), r, (cx - r, cy - r, cx + r, cy + r)))
+        else:
+            pts = np.asarray(q["vertices"], dtype=np.float64)
+            poly = Polygon(pts)
+            bb = (float(np.min(pts[:, 0])), float(np.min(pts[:, 1])), float(np.max(pts[:, 0])), float(np.max(pts[:, 1])))
+            geoms.append((poly, 0.0, bb))
+    min_gap, _ = _pairwise_gap_stats(geoms, count_thresholds=())
+    return min_gap
+
+
 def split_strip_into_3_regions(
     data: dict[str, Any],
     warm_doc: dict[str, Any],
@@ -305,6 +412,7 @@ def evaluate_solution_strip(
     start_len: float,
     seed: int = 42,
     required_margin: float = 1.0001,
+    allow_jitter_rescue: bool = False,
 ) -> dict[str, Any]:
     """Validate a strip layout (jitter + unchanged checker + margin >= 1.0001) and compute end_len, saved_mm, fits."""
     L = float(data["L"])
@@ -315,6 +423,9 @@ def evaluate_solution_strip(
             "saved_mm": 0.0,
             "fits": False,
             "min_gap_lb": None,
+            "min_gap_before_jitter": None,
+            "min_gap_after_jitter": None,
+            "jitter_applied": False,
             "reason": "no_placed_items",
         }
 
@@ -350,27 +461,84 @@ def evaluate_solution_strip(
     sdoc = st.warm_doc(wide_data, norm_items, target_n)
     out = sb.to_output(wide_data, sdoc)
 
-    # Check before jitter
+    min_gap_before = measure_output_min_gap(wide_data, out)
     ok0, v0, aud0 = parity.check_with_margin(wide_data, out, required_margin=required_margin)
-    if not ok0 or int(v0.get("n", 0)) != target_n:
-        return {
-            "valid": False,
-            "end_len": float(start_len),
-            "saved_mm": 0.0,
-            "fits": False,
-            "min_gap_lb": aud0.get("minimum_gap_lower_bound_mm"),
-            "reason": f"invalid_pre_jitter:valid={v0.get('valid')},n={v0.get('n')},margin_ok={aud0.get('margin_ok')}",
-        }
-
-    # Apply micro-jitter (just like parity.py) and re-check with unchanged checker + margin
+    jitter_applied = False
     final_out = out
-    try:
-        cand_j, _ = safety.micro_jitter(wide_data, out, seed=seed)
-        ok_j, vj, aud_j = parity.check_with_margin(wide_data, cand_j, required_margin=required_margin)
-        if ok_j and int(vj.get("n", 0)) == target_n:
-            final_out, v0, aud0 = cand_j, vj, aud_j
-    except Exception:  # noqa: BLE001
-        pass
+
+    if allow_jitter_rescue:
+        # T1c rule: if checker fails or count wrong, micro_jitter cannot rescue;
+        # if checker passes but gap < required_margin, call safety.micro_jitter to push gap >= required_margin.
+        if not v0.get("valid") or int(v0.get("n", 0)) != target_n:
+            errs = v0.get("errors") or []
+            err_tag = ";".join(str(e) for e in errs[:2]) if errs else ""
+            return {
+                "valid": False,
+                "end_len": float(start_len),
+                "saved_mm": 0.0,
+                "fits": False,
+                "min_gap_lb": aud0.get("minimum_gap_lower_bound_mm"),
+                "min_gap_before_jitter": min_gap_before,
+                "min_gap_after_jitter": None,
+                "jitter_applied": False,
+                "reason": f"invalid_pre_jitter:valid={v0.get('valid')},n={v0.get('n')},margin_ok={aud0.get('margin_ok')},err={err_tag}",
+            }
+        if not ok0:
+            try:
+                cand_j, jmeta = safety.micro_jitter(wide_data, out, seed=seed)
+                ok_j, vj, aud_j = parity.check_with_margin(wide_data, cand_j, required_margin=required_margin)
+                min_gap_after = measure_output_min_gap(wide_data, cand_j)
+                if ok_j and int(vj.get("n", 0)) == target_n:
+                    final_out, v0, aud0 = cand_j, vj, aud_j
+                    jitter_applied = bool(jmeta.get("applied", True))
+                else:
+                    return {
+                        "valid": False,
+                        "end_len": float(start_len),
+                        "saved_mm": 0.0,
+                        "fits": False,
+                        "min_gap_lb": aud_j.get("minimum_gap_lower_bound_mm"),
+                        "min_gap_before_jitter": min_gap_before,
+                        "min_gap_after_jitter": min_gap_after,
+                        "jitter_applied": False,
+                        "reason": f"jitter_failed_margin:before={min_gap_before},after={min_gap_after}",
+                    }
+            except Exception as exc:  # noqa: BLE001
+                return {
+                    "valid": False,
+                    "end_len": float(start_len),
+                    "saved_mm": 0.0,
+                    "fits": False,
+                    "min_gap_lb": aud0.get("minimum_gap_lower_bound_mm"),
+                    "min_gap_before_jitter": min_gap_before,
+                    "min_gap_after_jitter": None,
+                    "jitter_applied": False,
+                    "reason": f"jitter_exception:{exc}",
+                }
+        else:
+            min_gap_after = min_gap_before
+    else:
+        if not ok0 or int(v0.get("n", 0)) != target_n:
+            return {
+                "valid": False,
+                "end_len": float(start_len),
+                "saved_mm": 0.0,
+                "fits": False,
+                "min_gap_lb": aud0.get("minimum_gap_lower_bound_mm"),
+                "min_gap_before_jitter": min_gap_before,
+                "min_gap_after_jitter": None,
+                "jitter_applied": False,
+                "reason": f"invalid_pre_jitter:valid={v0.get('valid')},n={v0.get('n')},margin_ok={aud0.get('margin_ok')}",
+            }
+        try:
+            cand_j, jmeta = safety.micro_jitter(wide_data, out, seed=seed)
+            ok_j, vj, aud_j = parity.check_with_margin(wide_data, cand_j, required_margin=required_margin)
+            if ok_j and int(vj.get("n", 0)) == target_n:
+                final_out, v0, aud0 = cand_j, vj, aud_j
+                jitter_applied = bool(jmeta.get("applied", False))
+        except Exception:  # noqa: BLE001
+            pass
+        min_gap_after = measure_output_min_gap(wide_data, final_out) if jitter_applied else min_gap_before
 
     min_x, max_x = compute_output_x_bounds(data, final_out)
     # Shift output placements so min_x == 0.0 before checking original sheet L
@@ -399,6 +567,9 @@ def evaluate_solution_strip(
             "saved_mm": 0.0,
             "fits": False,
             "min_gap_lb": aud_f.get("minimum_gap_lower_bound_mm"),
+            "min_gap_before_jitter": min_gap_before,
+            "min_gap_after_jitter": min_gap_after,
+            "jitter_applied": jitter_applied,
             "reason": f"invalid_post_jitter:valid={vf.get('valid')},n={vf.get('n')},margin_ok={aud_f.get('margin_ok')}",
         }
 
@@ -410,6 +581,9 @@ def evaluate_solution_strip(
         "saved_mm": round(saved_mm, 6),
         "fits": fits,
         "min_gap_lb": aud_f.get("minimum_gap_lower_bound_mm"),
+        "min_gap_before_jitter": min_gap_before,
+        "min_gap_after_jitter": min_gap_after,
+        "jitter_applied": jitter_applied,
         "reason": None,
     }
 

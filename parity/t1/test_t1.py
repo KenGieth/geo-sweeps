@@ -222,3 +222,54 @@ def test_pad_warm_roundtrip_and_boundary_clearance():
         assert math.isclose(reg["doc"]["strip_height"], orig_h + 2.0 * sep, abs_tol=1e-12)
         assert math.isclose(reg["doc"]["solution"]["strip_width"], reg["orig_length"] + 2.0 * sep, abs_tol=1e-9)
 
+
+def test_measure_warm_strip_gaps_known_rectangles():
+    """True gap measurement returns exact distance and threshold counts on known rectangles."""
+    rect = [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]]
+    data = {
+        "L": 100,
+        "W": 20,
+        "pieces": [{"id": "r0", "vertices": rect, "demand": 1}],
+    }
+    for gap, exp_lt_102, exp_lt_100 in ((1.02, 0, 0), (1.01, 1, 0), (0.95, 1, 1)):
+        warm_doc = {
+            "strip_height": 20.0,
+            "min_item_separation": 1.021,
+            "solution": {
+                "strip_width": 20.0 + gap + 0.5,
+                "layout": {
+                    "placed_items": [
+                        {"item_id": 0, "transformation": {"rotation": 0.0, "translation": [0.25, 5.0]}},
+                        {"item_id": 0, "transformation": {"rotation": 0.0, "translation": [10.25 + gap, 5.0]}},
+                    ]
+                },
+            },
+        }
+        res = tc.measure_warm_strip_gaps(data, warm_doc)
+        assert math.isclose(res["true_min_gap"], gap, abs_tol=1e-9)
+        assert math.isclose(res["min_wall_gap"], 0.25, abs_tol=1e-9)
+        assert res["n_pairs_below_1.02"] == exp_lt_102
+        assert res["n_pairs_below_1.0"] == exp_lt_100
+        assert res["n_items"] == 2
+
+
+def test_set_doc_separation_preserves_coordinates():
+    """Changing min_item_separation in a warm doc does not modify coordinates or strip dimensions."""
+    _, warm_doc, _, _, _ = _build_synthetic_case_and_warm()
+    orig_snapshot = json.dumps(warm_doc, sort_keys=True)
+    orig_sep = float(warm_doc["min_item_separation"])
+    orig_h = float(warm_doc["strip_height"])
+    orig_w = float(warm_doc["solution"]["strip_width"])
+    orig_items = [json.dumps(it, sort_keys=True) for it in warm_doc["solution"]["layout"]["placed_items"]]
+
+    updated = tc.set_doc_separation(warm_doc, 1.005)
+    assert math.isclose(updated["min_item_separation"], 1.005, abs_tol=1e-12)
+    # Original doc untouched
+    assert json.dumps(warm_doc, sort_keys=True) == orig_snapshot
+    assert math.isclose(float(warm_doc["min_item_separation"]), orig_sep, abs_tol=1e-12)
+    # Coordinates and strip dimensions untouched
+    assert float(updated["strip_height"]) == orig_h
+    assert float(updated["solution"]["strip_width"]) == orig_w
+    new_items = [json.dumps(it, sort_keys=True) for it in updated["solution"]["layout"]["placed_items"]]
+    assert new_items == orig_items
+
