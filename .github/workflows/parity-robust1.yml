@@ -1,0 +1,171 @@
+name: parity-robust1
+run-name: ROBUST1 ${{ inputs.suite }} (${{ inputs.tag }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "pytest | thanh10 | edge3 | edge1 | btc100 | thanh100"
+        required: true
+        type: choice
+        options:
+          - pytest
+          - thanh10
+          - edge3
+          - edge1
+          - btc100
+          - thanh100
+      tag:
+        description: "Short run tag"
+        required: true
+        default: "r1"
+        type: string
+      batches_json:
+        description: "JSON array of {id, items} objects"
+        required: false
+        default: '[{"id":"b00","items":"12,13"}]'
+        type: string
+      source_ref:
+        description: "lenamkhanhh/geo-sweeps commit SHA or branch"
+        required: false
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+  THANH_COMMIT: dc26d6e65710f26633b783b8ed2b14dff08260e1
+  EXPECTED_SPARROW_SHA: 67025bde09db35f4be84a6823d105ee9b0cc61cf535ab230a814fa8fda8d840c
+  EXPECTED_PS_SHA: 98a30deb3fde63738f89ac77cb487b10a21f659f995416d711b398107a205286
+
+jobs:
+  pytest_linux:
+    if: inputs.suite == 'pytest'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0 scipy==1.16.3 pytest==9.1.1
+      - uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_i1_bin
+          key: sparrow-i1-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+      - name: Assemble robust1 pkg, verify sparrow_i1 --help, and run pytest
+        run: |
+          cp -a parity/switch_smoke_pkg _new_pkg
+          cp -a parity/robust1/overlay/. _new_pkg/
+          mkdir -p _new_pkg/solver/parity_i1/bin _new_pkg/solver/PS_WARM/bin
+          cp _sparrow_i1_bin/sparrow_i1 _new_pkg/solver/parity_i1/bin/sparrow_i1
+          cp lib/m_warm/bin/rebuilt_irregular _new_pkg/solver/PS_WARM/bin/rebuilt_irregular
+          chmod +x _new_pkg/solver/parity_i1/bin/sparrow_i1 _new_pkg/solver/PS_WARM/bin/rebuilt_irregular
+          test "$(sha256sum _new_pkg/solver/parity_i1/bin/sparrow_i1 | awk '{print $1}')" = "$EXPECTED_SPARROW_SHA"
+          test "$(sha256sum _new_pkg/solver/PS_WARM/bin/rebuilt_irregular | awk '{print $1}')" = "$EXPECTED_PS_SHA"
+          _new_pkg/solver/parity_i1/bin/sparrow_i1 --help > /dev/null
+          echo "sparrow_i1 --help OK"
+          (cd _new_pkg && python -m pytest -v solver/ checker/ | tee ../pytest_robust1.log)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robust1-pytest-${{ inputs.tag }}
+          path: pytest_robust1.log
+          retention-days: 7
+
+  run_suite:
+    if: inputs.suite != 'pytest'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        batch: ${{ fromJson(inputs.batches_json) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+      - name: Clone ChiThanh-07/IT-Hackathon-2026 at dc26d6e (for thanh suites)
+        if: inputs.suite == 'thanh10' || inputs.suite == 'thanh100'
+        run: |
+          git init thanh_data
+          git -C thanh_data remote add origin https://github.com/ChiThanh-07/IT-Hackathon-2026.git
+          git -C thanh_data fetch --depth 1 origin "$THANH_COMMIT"
+          git -C thanh_data checkout --detach FETCH_HEAD
+          test "$(git -C thanh_data rev-parse HEAD)" = "$THANH_COMMIT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0 scipy==1.16.3
+      - uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_i1_bin
+          key: sparrow-i1-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+      - name: Assemble old (40777b4) and new (robust1) pkgs and run batch ${{ matrix.batch.id }}
+        run: |
+          cp -a parity/switch_smoke_pkg _old_pkg
+          cp -a parity/switch_smoke_pkg _new_pkg
+          cp -a parity/robust1/overlay/. _new_pkg/
+          for P in _old_pkg _new_pkg; do
+            mkdir -p "$P/solver/parity_i1/bin" "$P/solver/PS_WARM/bin"
+            cp _sparrow_i1_bin/sparrow_i1 "$P/solver/parity_i1/bin/sparrow_i1"
+            cp lib/m_warm/bin/rebuilt_irregular "$P/solver/PS_WARM/bin/rebuilt_irregular"
+            chmod +x "$P/solver/parity_i1/bin/sparrow_i1" "$P/solver/PS_WARM/bin/rebuilt_irregular"
+            test "$(sha256sum "$P/solver/parity_i1/bin/sparrow_i1" | awk '{print $1}')" = "$EXPECTED_SPARROW_SHA"
+            test "$(sha256sum "$P/solver/PS_WARM/bin/rebuilt_irregular" | awk '{print $1}')" = "$EXPECTED_PS_SHA"
+          done
+
+          SUITE="${{ inputs.suite }}"
+          CPUS=3
+          PAIRED=1
+          DATA_DIR="thanh_data"
+          if [ "$SUITE" = "edge3" ]; then
+            DATA_DIR="_old_pkg/edge"
+          elif [ "$SUITE" = "edge1" ]; then
+            DATA_DIR="_old_pkg/edge"
+            CPUS=1
+            PAIRED=0
+          elif [ "$SUITE" = "thanh100" ]; then
+            PAIRED=0
+          elif [ "$SUITE" = "btc100" ]; then
+            DATA_DIR="large_data/btc"
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/large/btc.tar.enc -out btc.tar.gz -pass env:MVP_ARTIFACT_KEY
+            IFS=',' read -ra CIDS <<< "${{ matrix.batch.items }}"
+            TAR_ARGS=()
+            for cid in "${CIDS[@]}"; do
+              TAR_ARGS+=("large_data/btc/${cid}.json")
+            done
+            tar -xzf btc.tar.gz "${TAR_ARGS[@]}"
+            rm -f btc.tar.gz
+          fi
+
+          python parity/robust1/run_robust1.py \
+            --suite "$SUITE" \
+            --items "${{ matrix.batch.items }}" \
+            --cases-json parity/thanh100/cases.json \
+            --data-dir "$DATA_DIR" \
+            --old-pkg _old_pkg \
+            --new-pkg _new_pkg \
+            --out-dir "out_${SUITE}_${{ matrix.batch.id }}" \
+            --repo "${{ github.repository }}" \
+            --budget 120 \
+            --seed 42 \
+            --cpus "$CPUS" \
+            --paired "$PAIRED"
+
+          rm -rf large_data thanh_data
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robust1-${{ inputs.suite }}-${{ inputs.tag }}-${{ matrix.batch.id }}
+          path: out_${{ inputs.suite }}_${{ matrix.batch.id }}
+          retention-days: 7
