@@ -46,6 +46,9 @@ C3_MIN_SECONDS = parity.C3_MIN_SECONDS
 C3_N2_MIN_SECONDS = parity.C3_N2_MIN_SECONDS
 DEFAULT_C1_MODE = parity.DEFAULT_C1_MODE
 I1D_SEP = 1.005
+C3_HARD_END_S = 103.0
+C3_MIN_RUN_S = 5.0
+FINAL_HARD_END_S = 107.0
 
 # Exact STEP3 selected parameter set (e2e26/tune_configs/selected.json, sha256 d392e806...)
 STEP3_TUNE_PARAMS: dict[str, int | float] = {
@@ -460,6 +463,9 @@ def _validate_and_jitter_candidate(
     required_margin: float = 1.0001,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     """Validate unpadded candidate on exact sheet L x W; run safety.micro_jitter if gap < 1.0001."""
+    if deadline is not None and time.perf_counter() >= deadline:
+        return None, {"fit": False, "valid": False, "reason": "final_deadline_exceeded"}
+
     L = float(data["L"])
     norm_items, end_len, _, _ = _normalize_x_and_align_y(data, placed_items)
     if end_len > L + 1e-6:
@@ -469,9 +475,14 @@ def _validate_and_jitter_candidate(
     if not y_ok:
         return None, {"fit": True, "valid": False, "end_width": round(end_len, 3), "reason": "y_boundary"}
 
+    if deadline is not None and time.perf_counter() >= deadline:
+        return None, {"fit": True, "valid": False, "end_width": round(end_len, 3), "reason": "final_deadline_exceeded"}
+
     sdoc = st.warm_doc(data, norm_items, target_n)
     out = sb.to_output(data, sdoc)
     ok0, v0, aud0 = parity.check_with_margin(data, out, required_margin=required_margin)
+    if deadline is not None and time.perf_counter() >= deadline:
+        return None, {"fit": True, "valid": False, "end_width": round(end_len, 3), "reason": "final_deadline_exceeded"}
     if ok0 and int(v0.get("n", 0)) >= target_n:
         return out, {
             "fit": True,
@@ -484,9 +495,15 @@ def _validate_and_jitter_candidate(
 
     # If checker valid (gap >= 1.0000) but margin < 1.0001, call safety.micro_jitter
     if v0.get("valid") and int(v0.get("n", 0)) >= target_n:
+        if deadline is not None and time.perf_counter() >= deadline:
+            return None, {"fit": True, "valid": False, "end_width": round(end_len, 3), "reason": "final_deadline_exceeded"}
         try:
             cand_j, jmeta = safety.micro_jitter(data, out, seed=seed, deadline=deadline)
+            if deadline is not None and time.perf_counter() >= deadline:
+                return None, {"fit": True, "valid": False, "end_width": round(end_len, 3), "reason": "final_deadline_exceeded"}
             ok_j, vj, aud_j = parity.check_with_margin(data, cand_j, required_margin=required_margin)
+            if deadline is not None and time.perf_counter() >= deadline:
+                return None, {"fit": True, "valid": False, "end_width": round(end_len, 3), "reason": "final_deadline_exceeded"}
             if ok_j and int(vj.get("n", 0)) >= target_n:
                 return cand_j, {
                     "fit": True,
@@ -517,6 +534,7 @@ def _run_c3_attempt_i1(
     seed: int,
     folder: Path,
     deadline: float,
+    final_deadline: float | None = None,
     use_i1d: bool = True,
     use_i1c: bool = True,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
@@ -551,13 +569,19 @@ def _run_c3_attempt_i1(
         event["reason"] = f"excess>{C3_MAX_EXCESS:.2%}"
         return None, event
 
+    # Enforce hard C3 deadline (<= 103.0s): never open a Sparrow run with < C3_MIN_RUN_S left
+    rem_sparrow = min(float(seconds), float(deadline) - time.perf_counter())
+    if rem_sparrow < C3_MIN_RUN_S:
+        event["reason"] = "c3_deadline_reached"
+        return None, event
+
     if not use_i1d:
         # Exact parity.py C3 behavior
         sdoc = st.warm_doc(data, placed, target_n)
         res, info = run_sparrow_deadline(
             sdoc,
             folder,
-            seconds=seconds,
+            seconds=rem_sparrow,
             seed=seed,
             workers=3,
             target_width=L,
@@ -570,6 +594,9 @@ def _run_c3_attempt_i1(
         if res is None:
             event.update(fit=False, end_width=None)
             return None, event
+        if final_deadline is not None and time.perf_counter() >= final_deadline:
+            event.update(fit=False, valid=False, reason="final_deadline_exceeded")
+            return None, event
         end_w = float(res["solution"]["strip_width"])
         event["end_width"] = round(end_w, 3)
         if end_w > L + 1e-6:
@@ -577,6 +604,9 @@ def _run_c3_attempt_i1(
             return None, event
         out = sb.to_output(data, res)
         ok, verdict, _ = parity.check_with_margin(data, out)
+        if final_deadline is not None and time.perf_counter() >= final_deadline:
+            event.update(fit=True, valid=False, reason="final_deadline_exceeded")
+            return None, event
         event.update(fit=True, valid=ok, n=int(verdict.get("n", 0)))
         if ok and verdict.get("n", 0) >= target_n:
             return out, event
@@ -591,7 +621,7 @@ def _run_c3_attempt_i1(
     res, info = run_sparrow_deadline(
         padded_doc,
         folder,
-        seconds=seconds,
+        seconds=rem_sparrow,
         seed=seed,
         workers=3,
         target_width=None,
@@ -599,13 +629,16 @@ def _run_c3_attempt_i1(
         compress_only=True,
         exact_geom=False,
         tune_params=None,
-        compress_io_reserve=1 if use_i1c else 2,
+        compress_io_reserve=2,
     )
     event["ran"] = True
     event["min_item_separation"] = I1D_SEP
     event.update(info)
     if res is None or "solution" not in res:
         event.update(fit=False, end_width=None)
+        return None, event
+    if final_deadline is not None and time.perf_counter() >= final_deadline:
+        event.update(fit=False, valid=False, reason="final_deadline_exceeded")
         return None, event
 
     unpadded_items = unpad_placed_items(res["solution"]["layout"]["placed_items"], sep=I1D_SEP)
@@ -614,7 +647,7 @@ def _run_c3_attempt_i1(
         unpadded_items,
         target_n=target_n,
         seed=seed,
-        deadline=deadline,
+        deadline=final_deadline,
     )
     event.update(vinfo)
     return out, event
@@ -625,18 +658,25 @@ def _run_c3_attempt_i1(
 # ---------------------------------------------------------------------------
 
 def compute_deadlines(start: float, budget: float, use_i1c: bool) -> tuple[float, float, float, float]:
-    """Return (internal_budget, hard_deadline, work_deadline, c1_target_end)."""
+    """Return (internal_budget, hard_deadline, work_deadline, c1_target_end).
+
+    With I1c=True on a 120s budget:
+      - C3/I1d Sparrow runs MUST finish before work_deadline = start + 103.0s (C3_HARD_END_S);
+      - Finalization (readback, jitter, checker, atomic write) MUST finish before hard_deadline = start + 107.0s (FINAL_HARD_END_S);
+      - C1 target end remains at start + 60.0s.
+    """
     b = float(budget)
     if use_i1c:
-        # Target ~105s wall, hard cap <= 110s; extra seconds go to C3 compression
-        internal_budget = min(109.0, b - 2.0) if b > 109.0 else b
-        final_reserve = 3.0 if internal_budget >= 15.0 else min(1.0, internal_budget * 0.2)
+        internal_budget = min(FINAL_HARD_END_S, b - 2.0) if b > FINAL_HARD_END_S else b
+        c3_cap = min(C3_HARD_END_S, internal_budget - 4.0) if internal_budget >= 15.0 else internal_budget * 0.8
+        hard_deadline = start + internal_budget
+        work_deadline = start + c3_cap
     else:
         # Exact parity.py budget schedule
         internal_budget = min(105.0, b - 2.0) if b > 105.0 else b
         final_reserve = 5.0 if internal_budget >= 15.0 else min(1.0, internal_budget * 0.2)
-    hard_deadline = start + internal_budget
-    work_deadline = hard_deadline - final_reserve
+        hard_deadline = start + internal_budget
+        work_deadline = hard_deadline - final_reserve
     c3_reserve = C3_MIN_SECONDS if internal_budget >= 80.0 else internal_budget * 0.35
     c1_cap = 60.0 if use_i1c else min(60.0, internal_budget * 0.57)
     c1_target_end = min(start + min(c1_cap, internal_budget * 0.57), work_deadline - c3_reserve - 5.0)
@@ -790,11 +830,11 @@ def solve(
                     "excess": round(excess_n1, 6) if math.isfinite(excess_n1) else None,
                 }
             )
-        elif can_c3 and rem >= 8.0:
+        elif can_c3 and rem >= C3_MIN_RUN_S:
             attempt_idx = 0
             while best_n + 1 <= ub:
                 rem_now = work_deadline - time.perf_counter()
-                min_needed = 8.0 if attempt_idx == 0 else C3_N2_MIN_SECONDS
+                min_needed = C3_MIN_RUN_S if attempt_idx == 0 else max(C3_MIN_RUN_S, C3_N2_MIN_SECONDS)
                 if rem_now < min_needed:
                     break
                 target = best_n + 1
@@ -807,6 +847,7 @@ def solve(
                     seed=seed + 500 + attempt_idx,
                     folder=folder / f"c3_{attempt_idx}",
                     deadline=work_deadline,
+                    final_deadline=hard_deadline,
                     use_i1d=use_i1d,
                     use_i1c=use_i1c,
                 )
@@ -814,7 +855,7 @@ def solve(
                 if ev.get("ran"):
                     c3_ran = True
                 attempt_idx += 1
-                if out_c3 is not None and update_incumbent(out_c3, "c3_i1d" if use_i1d else "c3_grow"):
+                if out_c3 is not None and time.perf_counter() < hard_deadline and update_incumbent(out_c3, "c3_i1d" if use_i1d else "c3_grow"):
                     continue
                 break
 
@@ -849,23 +890,34 @@ def solve(
             except Exception as exc:  # noqa: BLE001
                 log["default_fallback_error"] = str(exc)
 
-    # 5. Final reserve: micro-jitter, margin audit, unchanged checker, final atomic write
+    # 5. Final reserve (hard stop at hard_deadline = 107.0s):
+    # If finalization is not finished by hard_deadline, discard new candidate and keep previously written atomic best.
     t_fin0 = time.perf_counter()
     jitter_info: dict[str, Any] = {"applied": False}
-    if src != "baseline" and best.get("placements") and time.perf_counter() < hard_deadline - 1.0:
+    if src != "baseline" and best.get("placements") and time.perf_counter() < hard_deadline - 1.5:
         try:
-            cand_j, jitter_info = safety.micro_jitter(data, best, seed, deadline=hard_deadline - 0.8)
-            ok_j, vj, aud_j = parity.check_with_margin(data, cand_j)
-            if ok_j and int(vj.get("n", 0)) == best_n:
-                best, best_v, best_audit = cand_j, vj, aud_j
+            cand_j, jmeta = safety.micro_jitter(data, best, seed, deadline=hard_deadline - 0.5)
+            if time.perf_counter() < hard_deadline:
+                ok_j, vj, aud_j = parity.check_with_margin(data, cand_j)
+                if ok_j and int(vj.get("n", 0)) == best_n and time.perf_counter() < hard_deadline:
+                    best, best_v, best_audit = cand_j, vj, aud_j
+                    jitter_info = jmeta
+                    parity.atomic_write_json(out_p, best)
+                else:
+                    jitter_info = {"applied": False, "discarded_after_final_deadline": True}
+            else:
+                jitter_info = {"applied": False, "discarded_after_final_deadline": True}
         except Exception as exc:  # noqa: BLE001
             jitter_info = {"applied": False, "error": str(exc)}
 
-    ok_final, best_v, best_audit = parity.check_with_margin(data, best)
-    if not ok_final:
-        best, best_v, best_audit = parity.safe_baseline(data)
-        src = "baseline_fallback"
-    parity.atomic_write_json(out_p, best)
+    if time.perf_counter() < hard_deadline:
+        ok_final, best_v, best_audit = parity.check_with_margin(data, best)
+        if not ok_final:
+            best, best_v, best_audit = parity.safe_baseline(data)
+            src = "baseline_fallback"
+        parity.atomic_write_json(out_p, best)
+    elif out_p is not None and not out_p.exists():
+        parity.atomic_write_json(out_p, best)
     timings["final_s"] = round(time.perf_counter() - t_fin0, 3)
     elapsed = time.perf_counter() - start
     timings["total_s"] = round(elapsed, 3)

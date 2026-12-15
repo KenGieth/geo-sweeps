@@ -126,11 +126,13 @@ def test_all_flags_off_matches_parity(monkeypatch, tmp_path):
     assert meta_i["n"] == meta_p["n"]
     assert meta_i["valid"] is True and meta_p["valid"] is True
     assert calls_i1 == calls_parity
-    # Budget schedule when I1c=False matches parity.py exactly (105s cap on 120s budget)
+    # Budget schedule when I1c=False matches parity.py exactly (105s cap on 120s budget);
+    # I1c=True enforces C3 hard cap at 103.0s and finalization hard cap at 107.0s.
     ib_off, hd_off, wd_off, _ = parity_i1.compute_deadlines(0.0, 120.0, use_i1c=False)
-    ib_on, hd_on, wd_on, _ = parity_i1.compute_deadlines(0.0, 120.0, use_i1c=True)
+    ib_on, hd_on, wd_on, c1_on = parity_i1.compute_deadlines(0.0, 120.0, use_i1c=True)
     assert math.isclose(ib_off, 105.0) and math.isclose(wd_off, 100.0)
-    assert math.isclose(ib_on, 109.0) and math.isclose(wd_on, 106.0) and hd_on <= 110.0
+    assert math.isclose(ib_on, 107.0) and math.isclose(wd_on, 103.0) and math.isclose(hd_on, 107.0)
+    assert math.isclose(c1_on, 60.0)
 
 
 def test_i1b_pad_and_unpad_roundtrip_and_boundary():
@@ -235,3 +237,123 @@ def test_deadline_exhausted_still_writes_valid_output(monkeypatch, tmp_path):
     assert audit["margin_ok"] is True
     assert meta["valid"] is True
     assert meta["n"] >= 1
+
+
+def test_c3_does_not_open_after_103s(monkeypatch, tmp_path):
+    """Simulated clock: C3/I1d must NOT launch any Sparrow run when >= 103s (or < 5s left before 103s)."""
+    data = _make_rect_case(L=100, W=50, pw=20.0, ph=20.0)
+    clock = {"t": 0.0}
+    c3_sparrow_calls = []
+
+    def fake_clock():
+        return clock["t"]
+
+    def fake_sparrow(doc, folder, seconds, seed, workers=1, target_width=None, shrink_step=None, compress_only=False, exact_geom=False, tune_params=None, compress_io_reserve=2):
+        if compress_only or target_width is not None:
+            c3_sparrow_calls.append({"t": clock["t"], "seconds": seconds})
+            return None, {"returncode": 0, "hard_killed": False}
+        # Simulate C1 finishing at t=103.2s (already past 103s hard cap)
+        clock["t"] = 103.2
+        k = int(doc["items"][0]["demand"])
+        return _fake_block_solution(k, parity.SEP, padded=True, strip_h=float(data["W"])), {"returncode": 0, "hard_killed": False}
+
+    monkeypatch.setattr(parity_i1.time, "perf_counter", fake_clock)
+    monkeypatch.setattr(parity_i1, "run_sparrow_deadline", fake_sparrow)
+
+    out_path = tmp_path / "c3_cap.json"
+    best, meta = parity_i1.solve(
+        data,
+        budget=120.0,
+        seed=42,
+        workdir=tmp_path / "work",
+        output_path=out_path,
+        use_i1a=True,
+        use_i1b=True,
+        use_i1c=True,
+        use_i1d=True,
+    )
+    assert c3_sparrow_calls == [], f"C3 Sparrow should not open after 103s, got {c3_sparrow_calls}"
+    assert meta["c3_ran"] is False
+    assert out_path.exists()
+    ok, verdict, audit = parity.check_with_margin(data, json.loads(out_path.read_text(encoding="utf-8")), required_margin=1.0001)
+    assert ok is True and verdict["valid"] is True and audit["margin_ok"] is True
+
+    # Also verify direct _run_c3_attempt_i1 guard when clock is at 99.0s (< 5s left before 103s)
+    clock["t"] = 99.0
+    blk = parity._validate_and_wrap_block(data, 1, _fake_block_solution(1, parity.SEP, padded=False, strip_h=float(data["W"])))
+    assert blk is not None
+    variants = parity._prepare_block_variants(data, [blk])
+    cand, ev = parity_i1._run_c3_attempt_i1(
+        data,
+        [blk],
+        variants,
+        target_n=meta["n"] + 1,
+        seconds=4.0,
+        seed=42,
+        folder=tmp_path / "c3_direct",
+        deadline=103.0,
+        final_deadline=107.0,
+        use_i1d=True,
+        use_i1c=True,
+    )
+    assert cand is None
+    assert ev["ran"] is False
+    assert c3_sparrow_calls == []
+
+
+def test_finalization_past_107s_keeps_previous_valid_output(monkeypatch, tmp_path):
+    """Simulated clock: if finalization crosses 107s, discard new candidate and preserve previous valid atomic file."""
+    # 3 pieces of width 20.1 with profile gap 1.05 -> ~62.4mm > L=62 (excess ~0.65% <= 2%), so baseline/C2 fit n=2 and C3 tries n=3
+    data = _make_rect_case(L=62, W=22, pw=20.1, ph=20.0)
+    clock = {"t": 0.0}
+
+    def fake_clock():
+        return clock["t"]
+
+    def fake_sparrow(doc, folder, seconds, seed, workers=1, target_width=None, shrink_step=None, compress_only=False, exact_geom=False, tune_params=None, compress_io_reserve=2):
+        if compress_only:
+            # C3 finishes Sparrow at 107.5s (already past 107.0s finalization deadline!)
+            clock["t"] = 107.5
+            # Even if Sparrow returns a 3-kit compressed layout, it must be discarded after 107s
+            sep = float(doc.get("min_item_separation", parity_i1.I1D_SEP))
+            placed = [
+                {"item_id": 0, "transformation": {"rotation": 0.0, "translation": [0.0 + sep, 0.0 + sep]}},
+                {"item_id": 0, "transformation": {"rotation": 0.0, "translation": [21.11 + sep, 0.0 + sep]}},
+                {"item_id": 0, "transformation": {"rotation": 0.0, "translation": [42.22 + sep, 0.0 + sep]}},
+            ]
+            return {
+                "name": "kit",
+                "min_item_separation": sep,
+                "strip_height": float(data["W"]) + 2.0 * sep,
+                "solution": {"strip_width": 62.32 + 2.0 * sep, "layout": {"placed_items": placed}},
+            }, {"returncode": 0, "hard_killed": False}
+        # C1 finishes at t=50s with a valid 1-kit block
+        clock["t"] = 50.0
+        k = int(doc["items"][0]["demand"])
+        if k == 1:
+            return _fake_block_solution(1, parity.SEP, padded=True, strip_h=float(data["W"]), pw=20.1), {"returncode": 0, "hard_killed": False}
+        return None, {"returncode": 0, "hard_killed": False}
+
+    monkeypatch.setattr(parity_i1.time, "perf_counter", fake_clock)
+    monkeypatch.setattr(parity_i1, "run_sparrow_deadline", fake_sparrow)
+
+    out_path = tmp_path / "final_cap.json"
+    best, meta = parity_i1.solve(
+        data,
+        budget=120.0,
+        seed=42,
+        workdir=tmp_path / "work",
+        output_path=out_path,
+        use_i1a=True,
+        use_i1b=True,
+        use_i1c=True,
+        use_i1d=True,
+    )
+    assert out_path.exists()
+    written = json.loads(out_path.read_text(encoding="utf-8"))
+    ok, verdict, audit = parity.check_with_margin(data, written, required_margin=1.0001)
+    assert ok is True and verdict["valid"] is True and audit["margin_ok"] is True
+    # New C3 3-kit candidate finished past 107s must be discarded, preserving previous 2-kit incumbent!
+    assert verdict["n"] == 2
+    assert meta["n"] == 2
+    assert any(ev.get("reason") == "final_deadline_exceeded" for ev in meta["log"]["c3"])
