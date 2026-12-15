@@ -252,10 +252,9 @@ def build_outer_proxy_polygon(
     orig = Polygon(vertices)
     d = float(delta)
     for _ in range(max_attempts):
-        tol = 0.8 * d  # strictly < d
-        buf = orig.buffer(d, join_style=2, mitre_limit=2.0)
+        tol = 0.9 * d  # strictly < d
+        buf = orig.buffer(d, join_style=2, mitre_limit=10.0)
         if not isinstance(buf, Polygon):
-            # Fallback to convex hull of multi-part outer boundary if degenerate
             buf = buf.convex_hull
         simp = buf.simplify(tol, preserve_topology=True)
         if isinstance(simp, Polygon) and simp.interiors:
@@ -268,7 +267,7 @@ def build_outer_proxy_polygon(
                 return coords, d, min_clr
         d *= 1.5
     # Guaranteed safe fallback: unsimplified mitre buffer(d)
-    buf = orig.buffer(d, join_style=2, mitre_limit=2.0)
+    buf = orig.buffer(d, join_style=2, mitre_limit=10.0)
     if not isinstance(buf, Polygon):
         buf = buf.convex_hull
     if buf.interiors:
@@ -484,6 +483,7 @@ def run_sparrow_deadline(
     exact_geom: bool = False,
     tune_params: dict[str, Any] | None = None,
     compress_io_reserve: int = 2,
+    startup_reserve: int = 2,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     """Run Sparrow in an isolated folder with strict SIGINT -> terminate/kill deadline enforcement."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -506,7 +506,7 @@ def run_sparrow_deadline(
         e_arg = 0
         c_arg = max(1, int(run_s) - int(compress_io_reserve))
     else:
-        usable = max(2, int(run_s) - 2)
+        usable = max(2, int(run_s) - int(startup_reserve))
         e_arg = max(1, int(round(0.8 * usable)))
         c_arg = max(1, usable - e_arg)
 
@@ -652,15 +652,17 @@ def _make_one_block_i1_with_reason(
         base_doc = sw.instance_doc(data, k)
     sep = float(base_doc.get("min_item_separation", SEP))
     call_doc = pad_doc_warm(base_doc, sep) if use_i1b else base_doc
-    res, info = run_sparrow_deadline(
-        call_doc,
-        folder,
-        seconds=seconds,
-        seed=seed,
-        workers=workers,
-        compress_only=compress_only,
-        tune_params=STEP3_TUNE_PARAMS if use_i1a else None,
-    )
+    call_kwargs: dict[str, Any] = {
+        "seconds": seconds,
+        "seed": seed,
+        "workers": workers,
+        "compress_only": compress_only,
+        "tune_params": STEP3_TUNE_PARAMS if use_i1a else None,
+    }
+    if base_doc_override is not None:
+        # Leave extra room for Sparrow preprocessing on simplified high-vertex proxy instances
+        call_kwargs["startup_reserve"] = 5 if seconds >= 9.0 else 3
+    res, info = run_sparrow_deadline(call_doc, folder, **call_kwargs)
     if res is None:
         return None, _classify_sparrow_none_reason(info)
     if use_i1b:
@@ -1036,10 +1038,14 @@ def run_legacy_fallback(
     workdir: Path,
     threads: int,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Invoke legacy solver_v2 (solve_legacy path) bounded by remaining budget."""
+    """Invoke legacy solver_v2 (solve_legacy path) bounded by remaining budget.
+
+    Compensates for solver_v2 (5s) + PS_DEEP (8s) internal reserves so actual wall time
+    tracks the requested budget without leaving ~13s unused, while never exceeding 105s.
+    """
     import solver_v2 as default_solver  # noqa: E402
 
-    fb_budget = min(105.0, float(budget))
+    fb_budget = min(105.0, float(budget) + 11.0)
     return default_solver.solve(
         data,
         profile="gap102",
@@ -1239,7 +1245,7 @@ def _solve_core(
                         folder,
                         mode=c1_mode,
                         round_tag="proxy",
-                        use_i1a=use_i1a,
+                        use_i1a=False,
                         use_i1b=use_i1b,
                         workers=workers,
                         reject_reasons=proxy_reject_reasons,

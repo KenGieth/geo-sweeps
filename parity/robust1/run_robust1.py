@@ -280,6 +280,11 @@ def main() -> int:
                 "log_file": log_file.name,
                 **diag,
             }
+            if args.suite == "thanh10" and ver_name == "new":
+                plogs = {}
+                for pl in sorted((work_tmp / "work").rglob("process.log")):
+                    plogs[pl.parent.name] = pl.read_text(encoding="utf-8", errors="replace")[-600:]
+                (logs_dir / f"{args.suite}_{safe_slug}_plogs.json").write_text(json.dumps(plogs, indent=2), encoding="utf-8")
             rows.append(row)
             print(
                 json.dumps(
