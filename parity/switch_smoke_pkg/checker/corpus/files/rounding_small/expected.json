@@ -1,0 +1,10 @@
+{
+  "valid": true,
+  "n": 1,
+  "required_error": null,
+  "review": {
+    "basis": "Single-vertex perturbation 3e-07: small case has fit residual <1e-6; large case changes edge length >2e-6.",
+    "status": "REVIEWED_ANALYTIC_AND_DIFFERENTIAL",
+    "optimal_n": null
+  }
+}

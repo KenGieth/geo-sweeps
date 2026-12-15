@@ -1,0 +1,10 @@
+{
+  "valid": true,
+  "n": 1,
+  "required_error": null,
+  "review": {
+    "basis": "L/W/quantity numeric values with zero fractional part are integers under JSON numeric semantics.",
+    "status": "REVIEWED_ANALYTIC_AND_DIFFERENTIAL",
+    "optimal_n": null
+  }
+}

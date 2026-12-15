@@ -1,0 +1,10 @@
+{
+  "valid": true,
+  "n": 2,
+  "required_error": null,
+  "review": {
+    "basis": "A=25 and sheet area=55 imply n<=2; two squares with exact 1mm gap achieve it.",
+    "status": "REVIEWED_ANALYTIC_AND_DIFFERENTIAL",
+    "optimal_n": 2
+  }
+}

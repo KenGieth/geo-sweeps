@@ -1,0 +1,10 @@
+{
+  "valid": true,
+  "n": 1,
+  "required_error": null,
+  "review": {
+    "basis": "Area bound floor(4/pi)=1; centered unit circle achieves it.",
+    "status": "REVIEWED_ANALYTIC_AND_DIFFERENTIAL",
+    "optimal_n": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "valid": false,
+  "n": 0,
+  "required_error": "KIT",
+  "review": {
+    "basis": "Set has polygon but lacks its required circle.",
+    "status": "REVIEWED_ANALYTIC_AND_DIFFERENTIAL",
+    "optimal_n": null
+  }
+}

@@ -1,0 +1,211 @@
+name: parity-switch-smoke
+run-name: Switch-default smoke (pytest + 10 BTC + 11 edge)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+  EXPECTED_SPARROW_SHA: 67025bde09db35f4be84a6823d105ee9b0cc61cf535ab230a814fa8fda8d840c
+
+jobs:
+  unit_and_legacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0 scipy==1.16.3 pytest==9.1.1
+      - uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_i1_bin
+          key: sparrow-i1-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+      - name: Assemble exact branch solver/ + checker/ and run pytest + legacy smoke
+        run: |
+          PKG=parity/switch_smoke_pkg
+          cp _sparrow_i1_bin/sparrow_i1 "$PKG/solver/parity_i1/bin/sparrow_i1"
+          cp lib/m_warm/bin/rebuilt_irregular "$PKG/solver/PS_WARM/bin/rebuilt_irregular"
+          chmod +x "$PKG/solver/parity_i1/bin/sparrow_i1" "$PKG/solver/PS_WARM/bin/rebuilt_irregular"
+          ACTUAL_SHA=$(sha256sum "$PKG/solver/parity_i1/bin/sparrow_i1" | awk '{print $1}')
+          test "$ACTUAL_SHA" = "$EXPECTED_SPARROW_SHA"
+          (cd "$PKG" && python -m pytest -v solver/ checker/ | tee ../../pytest_linux.log)
+          # Quick legacy solve_legacy.py smoke check (budget 10s on synthetic circles.json)
+          python "$PKG/solver/solve_legacy.py" --input "$PKG/edge/circles.json" --output legacy_out.json --budget 10 --seed 42 --threads 3
+          python "$PKG/checker/checker.py" --input "$PKG/edge/circles.json" --output legacy_out.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-pytest
+          path: pytest_linux.log
+          retention-days: 7
+
+  btc_smoke:
+    needs: unit_and_legacy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        case_id:
+          - set_000000
+          - set_000001
+          - set_000003
+          - set_000005
+          - set_000006
+          - set_000007
+          - set_000009
+          - set_000010
+          - set_000011
+          - set_000013
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0 scipy==1.16.3
+      - uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_i1_bin
+          key: sparrow-i1-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+      - name: Run python solver/solve.py on ${{ matrix.case_id }} (120s, seed 42, 3 CPU)
+        run: |
+          PKG=parity/switch_smoke_pkg
+          cp _sparrow_i1_bin/sparrow_i1 "$PKG/solver/parity_i1/bin/sparrow_i1"
+          cp lib/m_warm/bin/rebuilt_irregular "$PKG/solver/PS_WARM/bin/rebuilt_irregular"
+          chmod +x "$PKG/solver/parity_i1/bin/sparrow_i1" "$PKG/solver/PS_WARM/bin/rebuilt_irregular"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in e2e26/large/btc.tar.enc -out btc.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf btc.tar.gz "large_data/btc/${{ matrix.case_id }}.json"
+          rm -f btc.tar.gz
+          python - <<'PY'
+          import json, pathlib, sys, time, psutil
+          root = pathlib.Path.cwd()
+          pkg = root / "parity/switch_smoke_pkg"
+          sys.path[:0] = [str(root / "budget31"), str(pkg / "checker"), str(pkg / "solver")]
+          from benchmark_fair import run_process
+          from checker import check_files
+          from safety import margin_audit
+
+          cid = "${{ matrix.case_id }}"
+          inp = root / f"large_data/btc/{cid}.json"
+          out = root / f"out_{cid}.json"
+          cpus = sorted(psutil.Process().cpu_affinity())[:3]
+          assert len(cpus) == 3
+          cmd = [sys.executable, str(pkg / "solver/solve.py"), "--input", str(inp), "--output", str(out)]
+          ex = run_process(cmd, 120, cpus, root / f"proc_{cid}.log")
+          v = check_files(inp, out) if out.exists() else {"valid": False, "n": 0, "errors": ["missing"]}
+          aud = margin_audit(json.loads(inp.read_text()), json.loads(out.read_text()), required=1.0001) if out.exists() else {"margin_ok": False}
+          row = {
+              "kind": "btc",
+              "case_id": cid,
+              "n": int(v.get("n", 0)),
+              "utilization": float(v.get("utilization", 0.0)),
+              "valid": bool(v.get("valid", False)),
+              "margin_ok": bool(aud.get("margin_ok", False)),
+              "min_gap_lb": aud.get("minimum_gap_lower_bound_mm"),
+              "wall_seconds": round(float(ex["wall_seconds"]), 3),
+              "status": ex["status"],
+              "returncode": ex["returncode"],
+              "errors": v.get("errors", [])[:3],
+          }
+          (root / f"smoke_btc_{cid}.json").write_text(json.dumps(row))
+          print(json.dumps(row), flush=True)
+          PY
+          rm -rf large_data
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-btc-${{ matrix.case_id }}
+          path: smoke_btc_*.json
+          retention-days: 7
+
+  edge_smoke:
+    needs: unit_and_legacy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 11
+      matrix:
+        edge_file:
+          - 40pieces_256vertices_UB44.json
+          - circles.json
+          - dimensions_W_gt_L.json
+          - early_atomic_kill115.json
+          - many_circles.json
+          - one_core.json
+          - one_piece_type.json
+          - serialization_precision.json
+          - two_cores_noAVX2_branch.json
+          - unplaceable.json
+          - very_narrow.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0 scipy==1.16.3
+      - uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_i1_bin
+          key: sparrow-i1-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+      - name: Run python solver/solve.py on edge/${{ matrix.edge_file }} (budget 20s)
+        run: |
+          PKG=parity/switch_smoke_pkg
+          cp _sparrow_i1_bin/sparrow_i1 "$PKG/solver/parity_i1/bin/sparrow_i1"
+          cp lib/m_warm/bin/rebuilt_irregular "$PKG/solver/PS_WARM/bin/rebuilt_irregular"
+          chmod +x "$PKG/solver/parity_i1/bin/sparrow_i1" "$PKG/solver/PS_WARM/bin/rebuilt_irregular"
+          python - <<'PY'
+          import json, pathlib, sys, psutil
+          root = pathlib.Path.cwd()
+          pkg = root / "parity/switch_smoke_pkg"
+          sys.path[:0] = [str(root / "budget31"), str(pkg / "checker"), str(pkg / "solver")]
+          from benchmark_fair import run_process
+          from checker import check_files
+          from safety import margin_audit
+
+          ef = "${{ matrix.edge_file }}"
+          inp = pkg / "edge" / ef
+          out = root / f"out_{ef}"
+          avail = sorted(psutil.Process().cpu_affinity())
+          if ef == "one_core.json":
+              cpus = avail[:1]
+          elif ef == "two_cores_noAVX2_branch.json":
+              cpus = avail[:2]
+          else:
+              cpus = avail[:3]
+          cmd = [sys.executable, str(pkg / "solver/solve.py"), "--input", str(inp), "--output", str(out), "--budget", "20", "--seed", "42"]
+          ex = run_process(cmd, 30, cpus, root / f"proc_{ef}.log")
+          v = check_files(inp, out) if out.exists() else {"valid": False, "n": 0, "errors": ["missing"]}
+          aud = margin_audit(json.loads(inp.read_text()), json.loads(out.read_text()), required=1.0001) if out.exists() else {"margin_ok": False}
+          row = {
+              "kind": "edge",
+              "case_id": ef.replace(".json", ""),
+              "n": int(v.get("n", 0)),
+              "utilization": float(v.get("utilization", 0.0)),
+              "valid": bool(v.get("valid", False)),
+              "margin_ok": bool(aud.get("margin_ok", False)),
+              "min_gap_lb": aud.get("minimum_gap_lower_bound_mm"),
+              "wall_seconds": round(float(ex["wall_seconds"]), 3),
+              "status": ex["status"],
+              "returncode": ex["returncode"],
+              "cpus": len(cpus),
+              "errors": v.get("errors", [])[:3],
+          }
+          (root / f"smoke_edge_{row['case_id']}.json").write_text(json.dumps(row))
+          print(json.dumps(row), flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-edge-${{ matrix.edge_file }}
+          path: smoke_edge_*.json
+          retention-days: 7

@@ -1,0 +1,10 @@
+{
+  "valid": true,
+  "n": 1,
+  "required_error": null,
+  "review": {
+    "basis": "Centers distance 4+gap with radii 2: surface gap=1; threshold 0.999999.",
+    "status": "REVIEWED_ANALYTIC_AND_DIFFERENTIAL",
+    "optimal_n": null
+  }
+}

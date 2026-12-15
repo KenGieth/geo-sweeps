@@ -1,0 +1,495 @@
+{
+  "status": "PASS",
+  "exported_and_rechecked": 61,
+  "source_sha256": "c0c511b61692c0eec8daded8c3e1c844af29967f69d309be25cf4d398871d1f3",
+  "cases": [
+    {
+      "id": "empty",
+      "input": "corpus\\files\\empty\\input.json",
+      "output": "corpus\\files\\empty\\output.json",
+      "valid": true,
+      "n": 0,
+      "output_sha256": "c430bcaf14e5d74206dc27b2c9c2b63b7f17b8b60c828c28a3ddf9881810bee7"
+    },
+    {
+      "id": "translation",
+      "input": "corpus\\files\\translation\\input.json",
+      "output": "corpus\\files\\translation\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "159bf1e588248b5d7d26d251204882db030020f53ed387867db632b4db81c714"
+    },
+    {
+      "id": "integer_valued_set_id",
+      "input": "corpus\\files\\integer_valued_set_id\\input.json",
+      "output": "corpus\\files\\integer_valued_set_id\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "8f1ee8b71d2bd3642c61b47cfc6160b6260e9f60ffce9f0f8016bc7b2c2ea0e4"
+    },
+    {
+      "id": "integer_valued_input_fields",
+      "input": "corpus\\files\\integer_valued_input_fields\\input.json",
+      "output": "corpus\\files\\integer_valued_input_fields\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "159bf1e588248b5d7d26d251204882db030020f53ed387867db632b4db81c714"
+    },
+    {
+      "id": "rotation_37",
+      "input": "corpus\\files\\rotation_37\\input.json",
+      "output": "corpus\\files\\rotation_37\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "6661b55c22fe43a6d5c00ac2d983b041989268d9eeca3d4b5ab957657245d76e"
+    },
+    {
+      "id": "rotation_90",
+      "input": "corpus\\files\\rotation_90\\input.json",
+      "output": "corpus\\files\\rotation_90\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "f2e6a37cd0356bbced9449d8937a9773fe05397cc2028916e4b2e00f450089d3"
+    },
+    {
+      "id": "rotation_180",
+      "input": "corpus\\files\\rotation_180\\input.json",
+      "output": "corpus\\files\\rotation_180\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "3d9baf8256c7eb8c89043cc1d6756ebb6912484901bdae705b5a7278981440f6"
+    },
+    {
+      "id": "rotation_270",
+      "input": "corpus\\files\\rotation_270\\input.json",
+      "output": "corpus\\files\\rotation_270\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "cadb5c958a6c54eb09acb90995a839f385918604462088d61bc42b4f1f7835b8"
+    },
+    {
+      "id": "rotation_359.9",
+      "input": "corpus\\files\\rotation_359.9\\input.json",
+      "output": "corpus\\files\\rotation_359.9\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "060069b760691b3c72af933e9ad36b076f45869d2d8b27a783c1513f4a568cc1"
+    },
+    {
+      "id": "reflection",
+      "input": "corpus\\files\\reflection\\input.json",
+      "output": "corpus\\files\\reflection\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "1af2a1844bf135f4693bab5fde46cc7486cf7f65600574a99595e7c072d6f4ce"
+    },
+    {
+      "id": "scale",
+      "input": "corpus\\files\\scale\\input.json",
+      "output": "corpus\\files\\scale\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "459711197995948e9535227d61afd8d5f2192f95e18720c38151be38a6779514"
+    },
+    {
+      "id": "reversed_vertices",
+      "input": "corpus\\files\\reversed_vertices\\input.json",
+      "output": "corpus\\files\\reversed_vertices\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "91796008d03fbca6b56433eb98855c15f1cdba569020f2637127cb566a9ee9cf"
+    },
+    {
+      "id": "cyclic_asymmetric",
+      "input": "corpus\\files\\cyclic_asymmetric\\input.json",
+      "output": "corpus\\files\\cyclic_asymmetric\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "dd4c0d5241faf60d98108e3033d33dfb4e2b98439bcbf7d88517585d6c620116"
+    },
+    {
+      "id": "missing_vertex",
+      "input": "corpus\\files\\missing_vertex\\input.json",
+      "output": "corpus\\files\\missing_vertex\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "214a98c79f08ad827ad9108bb20fda818a4daa836287770ac54bbcae66207d1c"
+    },
+    {
+      "id": "unknown_type",
+      "input": "corpus\\files\\unknown_type\\input.json",
+      "output": "corpus\\files\\unknown_type\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "ea4201dd6c3754a947346bd1b46ab552f1a999df9ead246f0414e1d13024a1b1"
+    },
+    {
+      "id": "float_set_id",
+      "input": "corpus\\files\\float_set_id\\input.json",
+      "output": "corpus\\files\\float_set_id\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "4b95d795ae41783976698c33f10d0ab27508a12db4cb1f4e9ea8b5a4344c5bf7"
+    },
+    {
+      "id": "bool_set_id",
+      "input": "corpus\\files\\bool_set_id\\input.json",
+      "output": "corpus\\files\\bool_set_id\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "9432a71aa67b5d813374d1fe1a17dbe090165aba48827fe85691d9d417d552b5"
+    },
+    {
+      "id": "both_shape_fields",
+      "input": "corpus\\files\\both_shape_fields\\input.json",
+      "output": "corpus\\files\\both_shape_fields\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "7334e6195dd37a159d47ae9c9515f5a915e8406ad044691d7570e97143dd48b1"
+    },
+    {
+      "id": "nonfinite",
+      "input": "corpus\\files\\nonfinite\\input.json",
+      "output": "corpus\\files\\nonfinite\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "941d53691ae3333a80684de37545e7963105fffdc87b1c6df6cd7203bb143fcd"
+    },
+    {
+      "id": "string_coordinate",
+      "input": "corpus\\files\\string_coordinate\\input.json",
+      "output": "corpus\\files\\string_coordinate\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "d610efdc6f1fe4202fd5332f17faeb1a432aff0ac345bf6b4c1e2ebf64ab9f69"
+    },
+    {
+      "id": "missing_piece",
+      "input": "corpus\\files\\missing_piece\\input.json",
+      "output": "corpus\\files\\missing_piece\\output.json",
+      "valid": true,
+      "n": 0,
+      "output_sha256": "c430bcaf14e5d74206dc27b2c9c2b63b7f17b8b60c828c28a3ddf9881810bee7"
+    },
+    {
+      "id": "extra_copy",
+      "input": "corpus\\files\\extra_copy\\input.json",
+      "output": "corpus\\files\\extra_copy\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "97f7fc6238f7c14a006e44412b2b6660ef05030622a514fb7c62934fee8443b0"
+    },
+    {
+      "id": "edge_exact",
+      "input": "corpus\\files\\edge_exact\\input.json",
+      "output": "corpus\\files\\edge_exact\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "2b9beb01dcf206dc14be8d8b5650f7766fe4b67075b9994955b598536a30cd73"
+    },
+    {
+      "id": "edge_within_epsilon",
+      "input": "corpus\\files\\edge_within_epsilon\\input.json",
+      "output": "corpus\\files\\edge_within_epsilon\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "f1840df9374b8133f6232664955ae71fd0c0107a500d87dd196b5ed148129a35"
+    },
+    {
+      "id": "edge_beyond_epsilon",
+      "input": "corpus\\files\\edge_beyond_epsilon\\input.json",
+      "output": "corpus\\files\\edge_beyond_epsilon\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "70b2db16d32d0d7ad9ddecf6237117edce644c631132823378108c002091acd6"
+    },
+    {
+      "id": "rounding_small",
+      "input": "corpus\\files\\rounding_small\\input.json",
+      "output": "corpus\\files\\rounding_small\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "ee88f0c34e743b2410598f110399898e8d795288ad63abcf6504ff35dc9b682b"
+    },
+    {
+      "id": "deformed_vertex",
+      "input": "corpus\\files\\deformed_vertex\\input.json",
+      "output": "corpus\\files\\deformed_vertex\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "17d3cdfeba5e63e3e58b8c5fcfdd2773a9a9b9ea80da09f4cf1f3f5e9e9723ba"
+    },
+    {
+      "id": "circle_gap_exact",
+      "input": "corpus\\files\\circle_gap_exact\\input.json",
+      "output": "corpus\\files\\circle_gap_exact\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "44be513dfd513ef3dc194f738c6f5f9cccc04b10fd4198ffe6b6319642dc0fc4"
+    },
+    {
+      "id": "circle_gap_above",
+      "input": "corpus\\files\\circle_gap_above\\input.json",
+      "output": "corpus\\files\\circle_gap_above\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "a2d75303ea3d487dfa7b756025524ec9a23dcf5266896117ccb6731b22388d16"
+    },
+    {
+      "id": "circle_gap_within_eps",
+      "input": "corpus\\files\\circle_gap_within_eps\\input.json",
+      "output": "corpus\\files\\circle_gap_within_eps\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "ac2145f0a805420696abb764fe1cb4f3c6c14cbc43cb0570a90231c48dc8bbdf"
+    },
+    {
+      "id": "circle_gap_below_eps",
+      "input": "corpus\\files\\circle_gap_below_eps\\input.json",
+      "output": "corpus\\files\\circle_gap_below_eps\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "c2b677f85e7a8dd00e325f20433dc60f1bb37b3f3f3ff169ee504529966d377c"
+    },
+    {
+      "id": "circle_touch",
+      "input": "corpus\\files\\circle_touch\\input.json",
+      "output": "corpus\\files\\circle_touch\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "62fcacba979f08653fcbd50f8ee8f801435a0d32df40f18958fdf699cfcbfc6d"
+    },
+    {
+      "id": "circle_overlap",
+      "input": "corpus\\files\\circle_overlap\\input.json",
+      "output": "corpus\\files\\circle_overlap\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "d4c30538f39a0648909485e83eb24ce7e8dac3a15be862c72a0b7b6040410f9f"
+    },
+    {
+      "id": "circle_boundary",
+      "input": "corpus\\files\\circle_boundary\\input.json",
+      "output": "corpus\\files\\circle_boundary\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "99bc8cf26e103c5b76ab5ca645f01994ed9bae39ac1f35461ab3775e4ee8aff6"
+    },
+    {
+      "id": "circle_bad_center",
+      "input": "corpus\\files\\circle_bad_center\\input.json",
+      "output": "corpus\\files\\circle_bad_center\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "6aa7dff558821e2d5ee69211286399947a4c0f5bd47cd1d4af208f32db3f182b"
+    },
+    {
+      "id": "polygon_gap_exact",
+      "input": "corpus\\files\\polygon_gap_exact\\input.json",
+      "output": "corpus\\files\\polygon_gap_exact\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "5b7b603b2462075e28b66b84ab6bc021b470ca3babb63302573f1cc21dbfc10d"
+    },
+    {
+      "id": "polygon_gap_within_eps",
+      "input": "corpus\\files\\polygon_gap_within_eps\\input.json",
+      "output": "corpus\\files\\polygon_gap_within_eps\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "f4843bb8f0aa7e2e281a300b311d0cad4504f2c912650772fbccc673913d16df"
+    },
+    {
+      "id": "polygon_gap_below_eps",
+      "input": "corpus\\files\\polygon_gap_below_eps\\input.json",
+      "output": "corpus\\files\\polygon_gap_below_eps\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "29fd0f115f5f0d7d1b97597dde4efb3bbba9f078245289c32153fa1c162e0e38"
+    },
+    {
+      "id": "polygon_contact",
+      "input": "corpus\\files\\polygon_contact\\input.json",
+      "output": "corpus\\files\\polygon_contact\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "635b4a9062d12a5315ef4e40d931777f79a8f658127c1c572364de340a513696"
+    },
+    {
+      "id": "polygon_overlap",
+      "input": "corpus\\files\\polygon_overlap\\input.json",
+      "output": "corpus\\files\\polygon_overlap\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "cec058c2ddec8876f21cdc7f2466188e6186eb4a842e3e563c9777efd054e6f7"
+    },
+    {
+      "id": "crossing_without_vertex_containment",
+      "input": "corpus\\files\\crossing_without_vertex_containment\\input.json",
+      "output": "corpus\\files\\crossing_without_vertex_containment\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "b146726d899932c0024185ed848aafec431a5b6ed62d863b4a4128f66cf8fa9c"
+    },
+    {
+      "id": "circle_polygon_exact",
+      "input": "corpus\\files\\circle_polygon_exact\\input.json",
+      "output": "corpus\\files\\circle_polygon_exact\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "d585a5bf38d2194c71343b04f4f7c5ba8f8032ebb29e95a2d958278f25370d01"
+    },
+    {
+      "id": "circle_polygon_diagonal",
+      "input": "corpus\\files\\circle_polygon_diagonal\\input.json",
+      "output": "corpus\\files\\circle_polygon_diagonal\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "be604f63a565f1dc291c7da94432edbba4b5d0d07621018bbf94a9e21803fd57"
+    },
+    {
+      "id": "circle_inside_polygon",
+      "input": "corpus\\files\\circle_inside_polygon\\input.json",
+      "output": "corpus\\files\\circle_inside_polygon\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "2cad4579c164966b6b1a9ae93da822910a100426bb8fa4b83bbf339ed32c7baa"
+    },
+    {
+      "id": "circle_polygon_tangent",
+      "input": "corpus\\files\\circle_polygon_tangent\\input.json",
+      "output": "corpus\\files\\circle_polygon_tangent\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "eb83ff00815956ccf4e59deba5ccab94419cbb7a38076f64bff99335d49c8960"
+    },
+    {
+      "id": "concave_notch_valid",
+      "input": "corpus\\files\\concave_notch_valid\\input.json",
+      "output": "corpus\\files\\concave_notch_valid\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "b8baba4df857c87616ad017dc51905d3416081599a979a61e5dea745a80c2f16"
+    },
+    {
+      "id": "concave_solid_invalid",
+      "input": "corpus\\files\\concave_solid_invalid\\input.json",
+      "output": "corpus\\files\\concave_solid_invalid\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "ee9958093006d22f8b140cefff41886fe3207b9cb894b2ffb081fbc3c96a1db8"
+    },
+    {
+      "id": "incomplete_kit",
+      "input": "corpus\\files\\incomplete_kit\\input.json",
+      "output": "corpus\\files\\incomplete_kit\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "3f81845a175b27903f40f29c3154309c69774d625fce41b2a53d6e93804f52c0"
+    },
+    {
+      "id": "nonconsecutive_set_ids",
+      "input": "corpus\\files\\nonconsecutive_set_ids\\input.json",
+      "output": "corpus\\files\\nonconsecutive_set_ids\\output.json",
+      "valid": true,
+      "n": 2,
+      "output_sha256": "444cedfb5bb7490b1c94afdf9fefb878e2f355dab462208054363d114bc26189"
+    },
+    {
+      "id": "intermixed_complete_sets",
+      "input": "corpus\\files\\intermixed_complete_sets\\input.json",
+      "output": "corpus\\files\\intermixed_complete_sets\\output.json",
+      "valid": true,
+      "n": 2,
+      "output_sha256": "4b7aee55a1ad1a6077f7823a8331d70ebb3ab507aaacba9691defa690fa9d5b8"
+    },
+    {
+      "id": "invalid_json",
+      "input": "corpus\\files\\invalid_json\\input.json",
+      "output": "corpus\\files\\invalid_json\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "b2d95ebb52a85a48f484f0ae0fba518e351c1cfb71962fe8ff2621ea58a5e279"
+    },
+    {
+      "id": "duplicate_json_keys",
+      "input": "corpus\\files\\duplicate_json_keys\\input.json",
+      "output": "corpus\\files\\duplicate_json_keys\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "a040c3f8e1d489cc579ac11855018c4480dd15f2ee3223005666681018af5430"
+    },
+    {
+      "id": "json_nan",
+      "input": "corpus\\files\\json_nan\\input.json",
+      "output": "corpus\\files\\json_nan\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "abdf3b05fbddd4e5ed04145338a544c2bc3f32c6bdae10d7f9f94cbcc63e9a0a"
+    },
+    {
+      "id": "missing_placements",
+      "input": "corpus\\files\\missing_placements\\input.json",
+      "output": "corpus\\files\\missing_placements\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "wrong_placements_type",
+      "input": "corpus\\files\\wrong_placements_type\\input.json",
+      "output": "corpus\\files\\wrong_placements_type\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "155b2e0563d7341954fb448ce9c41c402b7e1f5bc416809dd51481e0247b7b49"
+    },
+    {
+      "id": "null_output",
+      "input": "corpus\\files\\null_output\\input.json",
+      "output": "corpus\\files\\null_output\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "id": "null_placement",
+      "input": "corpus\\files\\null_placement\\input.json",
+      "output": "corpus\\files\\null_placement\\output.json",
+      "valid": false,
+      "n": 0,
+      "output_sha256": "f2c6f3780aee98e65afe10070b67d9860f096471a8cd109b6bfde2c6717cfdf3"
+    },
+    {
+      "id": "opt_one_square",
+      "input": "corpus\\files\\opt_one_square\\input.json",
+      "output": "corpus\\files\\opt_one_square\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "3f81845a175b27903f40f29c3154309c69774d625fce41b2a53d6e93804f52c0"
+    },
+    {
+      "id": "opt_two_squares",
+      "input": "corpus\\files\\opt_two_squares\\input.json",
+      "output": "corpus\\files\\opt_two_squares\\output.json",
+      "valid": true,
+      "n": 2,
+      "output_sha256": "9df92f60897f56c3ad8b970e8f2ebb2d498477e72dc2884bf3b70a82f01707f7"
+    },
+    {
+      "id": "opt_one_circle",
+      "input": "corpus\\files\\opt_one_circle\\input.json",
+      "output": "corpus\\files\\opt_one_circle\\output.json",
+      "valid": true,
+      "n": 1,
+      "output_sha256": "7deabcac460268f0c956135158cd9fa759f23ab97622a1814563aa263c08a9cd"
+    },
+    {
+      "id": "opt_zero_oversize_circle",
+      "input": "corpus\\files\\opt_zero_oversize_circle\\input.json",
+      "output": "corpus\\files\\opt_zero_oversize_circle\\output.json",
+      "valid": true,
+      "n": 0,
+      "output_sha256": "c430bcaf14e5d74206dc27b2c9c2b63b7f17b8b60c828c28a3ddf9881810bee7"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "valid": false,
+  "n": 0,
+  "required_error": "SCHEMA",
+  "review": {
+    "basis": "Three submitted vertices cannot represent the four original vertices.",
+    "status": "REVIEWED_ANALYTIC_AND_DIFFERENTIAL",
+    "optimal_n": null
+  }
+}

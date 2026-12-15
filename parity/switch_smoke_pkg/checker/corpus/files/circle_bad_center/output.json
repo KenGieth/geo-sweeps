@@ -1,0 +1,19 @@
+{
+  "placements": [
+    {
+      "set_id": 1,
+      "piece_id": "c",
+      "center": [
+        2
+      ]
+    },
+    {
+      "set_id": 1,
+      "piece_id": "c",
+      "center": [
+        8,
+        2
+      ]
+    }
+  ]
+}

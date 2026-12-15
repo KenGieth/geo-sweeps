@@ -1,0 +1,10 @@
+{
+  "valid": true,
+  "n": 2,
+  "required_error": null,
+  "review": {
+    "basis": "Two complete sets with IDs 1 and 7, minimum horizontal separation 6; IDs need not be consecutive.",
+    "status": "REVIEWED_ANALYTIC_AND_DIFFERENTIAL",
+    "optimal_n": null
+  }
+}
