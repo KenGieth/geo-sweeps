@@ -5,6 +5,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import re
 from typing import Any
 
 import numpy as np
@@ -12,6 +13,8 @@ import numpy as np
 VARIANTS = ("V0", "V1", "V2", "V3")
 BOOTSTRAP_ITERS = 10_000
 BOOTSTRAP_SEED = 0
+_INIT_LOSS_RE = re.compile(r"\[SEP\] separating at width:\s*([0-9.]+) and loss:\s*([^\r\n]+)")
+_FIRST_S0_RE = re.compile(r"\[(\d{2}:\d{2}:\d{2})\].*?\(S\)\s+min_l:\s*0")
 
 
 def paired_bootstrap_ci(
@@ -36,7 +39,11 @@ def paired_bootstrap_ci(
     }
 
 
-def compute_t1_summary(rows: list[dict[str, Any]], ref_excess_by_case: dict[str, float] | None = None) -> dict[str, Any]:
+def compute_t1_summary(
+    rows: list[dict[str, Any]],
+    ref_excess_by_case: dict[str, float] | None = None,
+    repo_root: Path | None = None,
+) -> dict[str, Any]:
     by_case_var: dict[tuple[str, str], dict[str, Any]] = {}
     cases_set: set[str] = set()
     for r in rows:
@@ -109,13 +116,35 @@ def compute_t1_summary(rows: list[dict[str, Any]], ref_excess_by_case: dict[str,
     v0_killed = [r for r in v0_rows if bool(r["killed_or_timeout"])]
     v0_either = [r for r in v0_rows if float(r["saved_mm"]) <= 0.0 or bool(r["killed_or_timeout"])]
     reason_counts = Counter()
+    v0_init_pos = 0
+    v0_never_s0 = 0
+    for r in v0_rows:
+        lp = (repo_root / r["log_path"]) if (repo_root and r.get("log_path")) else None
+        if lp and lp.exists():
+            txt = lp.read_text(encoding="utf-8", errors="replace")
+            m_in = _INIT_LOSS_RE.search(txt)
+            m_s0 = _FIRST_S0_RE.search(txt)
+            if m_in and m_in.group(2).strip() != "0":
+                v0_init_pos += 1
+            if not m_s0:
+                v0_never_s0 += 1
+
     v0_details = []
     for r in v0_either:
         diag = r.get("diag") or {}
         rsn = str(r.get("reason") or diag.get("diag_reason") or "unknown")
-        # Normalize bucket for summary counts
         bucket = rsn.split("|")[-1].strip().split("(")[0].strip() if "|" in rsn else rsn.split("(")[0].strip()
         reason_counts[bucket] += 1
+        init_loss = "-"
+        first_s0 = "-"
+        lp = (repo_root / r["log_path"]) if (repo_root and r.get("log_path")) else None
+        if lp and lp.exists():
+            txt = lp.read_text(encoding="utf-8", errors="replace")
+            m_in = _INIT_LOSS_RE.search(txt)
+            m_s0 = _FIRST_S0_RE.search(txt)
+            if m_in:
+                init_loss = m_in.group(2).strip()
+            first_s0 = m_s0.group(1) if m_s0 else "NEVER"
         v0_details.append(
             {
                 "case": r["case"],
@@ -126,6 +155,8 @@ def compute_t1_summary(rows: list[dict[str, Any]], ref_excess_by_case: dict[str,
                 "killed": r["killed_or_timeout"],
                 "wall_s": r["wall_s"],
                 "first_feasible_s": r.get("first_feasible_s"),
+                "init_loss": init_loss,
+                "first_s0": first_s0,
                 "reason": rsn,
             }
         )
@@ -140,6 +171,8 @@ def compute_t1_summary(rows: list[dict[str, Any]], ref_excess_by_case: dict[str,
             "n_saved_le_0": len(v0_nonpos),
             "n_killed": len(v0_killed),
             "n_either": len(v0_either),
+            "n_init_loss_pos": v0_init_pos,
+            "n_never_s0": v0_never_s0,
             "reason_counts": dict(reason_counts.most_common()),
             "details": v0_details,
         },
@@ -191,17 +224,21 @@ def render_t1_markdown(summary: dict[str, Any]) -> str:
         f"- Tổng số ca V0: {v0['total']} | `saved_mm ≤ 0`: **{v0['n_saved_le_0']}** | "
         f"Bị kill/timeout: **{v0['n_killed']}** | Hợp (≤ 0 hoặc bị kill): **{v0['n_either']}**."
     )
+    if v0["n_init_loss_pos"] or v0["n_never_s0"]:
+        lines.append(
+            f"- Log V0 trên toàn bộ {v0['total']} ca: **{v0['n_init_loss_pos']}/{v0['total']}** ca có `init_loss > 0` ngay tại `start_len` "
+            f"(trước khi thu hẹp bước đầu); **{v0['n_never_s0']}/{v0['total']}** ca không bao giờ gỡ hết `loss = 0` trong 31 s."
+        )
     if v0["reason_counts"]:
         lines.append(f"- Phân loại lý do từ `log.txt`: {v0['reason_counts']}")
     lines.append("")
     if v0["details"]:
-        lines.append("| Ca | `start_len` | `end_len` | `saved_mm` | `valid` | `killed` | `wall_s` | `first_feas_s` | Lý do (log) |")
-        lines.append("|---|---:|---:|---:|---|---|---:|---:|---|")
+        lines.append("| Ca | `start_len` | `end_len` | `saved_mm` | `valid` | `killed` | `init_loss` | `first_S0` | Lý do (log) |")
+        lines.append("|---|---:|---:|---:|---|---|---|---|---|")
         for item in v0["details"]:
-            ff = "-" if item["first_feasible_s"] is None else str(item["first_feasible_s"])
             lines.append(
                 f"| {item['case']} | {item['start_len']:.2f} | {item['end_len']:.2f} | {item['saved_mm']:+.2f} | "
-                f"{item['valid']} | {item['killed']} | {item['wall_s']:.2f} | {ff} | {item['reason']} |"
+                f"{item['valid']} | {item['killed']} | {item['init_loss']} | {item['first_s0']} | {item['reason']} |"
             )
         lines.append("")
 
@@ -226,8 +263,10 @@ def main() -> int:
                 if r.get("method", "parity") == "parity" and r.get("c3_initial_excess") is not None:
                     ref_exc[str(r["case_id"])] = float(r["c3_initial_excess"])
 
-    rows = [json.loads(l) for l in Path(args.rows).read_text(encoding="utf-8").splitlines() if l.strip()]
-    summary = compute_t1_summary(rows, ref_excess_by_case=ref_exc or None)
+    rows_path = Path(args.rows)
+    rows = [json.loads(l) for l in rows_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    repo_root = rows_path.resolve().parents[2] if len(rows_path.resolve().parents) >= 3 else None
+    summary = compute_t1_summary(rows, ref_excess_by_case=ref_exc or None, repo_root=repo_root)
     md = render_t1_markdown(summary)
 
     out_path = Path(args.out)

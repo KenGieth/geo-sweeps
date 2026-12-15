@@ -176,3 +176,49 @@ def test_parse_log_and_summarize_and_cases_file():
     assert "## 1. Kết quả từng biến thể" in md
     assert "## 2. Chênh `saved_mm`" in md
     assert "## 3. Chẩn đoán riêng V0" in md
+
+
+def test_pad_warm_roundtrip_and_boundary_clearance():
+    """pad_warm + unpad_warm is exact (<= 1e-9), pieces stay >= sep/2 from walls, strip_height expands by 2*sep."""
+    data, warm_doc, start_len, blocks_meta, _ = _build_synthetic_case_and_warm()
+    sep = 1.021
+    warm_doc["min_item_separation"] = sep
+    orig_h = float(warm_doc["strip_height"])
+    orig_w = float(warm_doc["solution"]["strip_width"])
+    orig_items = warm_doc["solution"]["layout"]["placed_items"]
+
+    padded = tc.pad_warm(warm_doc, sep=sep)
+    assert math.isclose(padded["strip_height"], orig_h + 2.0 * sep, abs_tol=1e-12)
+    assert math.isclose(padded["solution"]["strip_width"], orig_w + 2.0 * sep, abs_tol=1e-12)
+
+    # Every padded piece must be at least sep/2 - 1e-9 (in fact >= sep - 1e-9) from all 4 strip boundaries
+    p_items = padded["solution"]["layout"]["placed_items"]
+    p_h = float(padded["strip_height"])
+    p_w = float(padded["solution"]["strip_width"])
+    for it in p_items:
+        p = data["pieces"][int(it["item_id"])]
+        tr = it["transformation"]
+        pts = tc.core.transform(p["vertices"], float(tr["rotation"]), tr["translation"])
+        x0, y0 = float(pts[:, 0].min()), float(pts[:, 1].min())
+        x1, y1 = float(pts[:, 0].max()), float(pts[:, 1].max())
+        assert x0 >= sep / 2.0 - 1e-9
+        assert y0 >= sep / 2.0 - 1e-9
+        assert p_w - x1 >= sep / 2.0 - 1e-9
+        assert p_h - y1 >= sep / 2.0 - 1e-9
+
+    # Unpad roundtrip must match original coordinates within <= 1e-9
+    restored = tc.unpad_warm(p_items, sep=sep)
+    assert len(restored) == len(orig_items)
+    for r_it, o_it in zip(restored, orig_items):
+        assert r_it["item_id"] == o_it["item_id"]
+        assert math.isclose(r_it["transformation"]["rotation"], o_it["transformation"]["rotation"], abs_tol=1e-12)
+        assert math.isclose(r_it["transformation"]["translation"][0], o_it["transformation"]["translation"][0], abs_tol=1e-9)
+        assert math.isclose(r_it["transformation"]["translation"][1], o_it["transformation"]["translation"][1], abs_tol=1e-9)
+
+    # Also verify split_strip_into_3_regions(use_pad_warm=True) expands strip_height by 2*sep without SEG_WALL_PAD_MM
+    regs = tc.split_strip_into_3_regions(data, warm_doc, blocks_meta, use_pad_warm=True)
+    assert len(regs) == 3
+    for reg in regs:
+        assert math.isclose(reg["doc"]["strip_height"], orig_h + 2.0 * sep, abs_tol=1e-12)
+        assert math.isclose(reg["doc"]["solution"]["strip_width"], reg["orig_length"] + 2.0 * sep, abs_tol=1e-9)
+

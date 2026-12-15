@@ -204,14 +204,52 @@ def choose_3_region_cuts(block_ks: list[int]) -> list[tuple[int, int]]:
     return [(0, i1), (i1, i2), (i2, m)]
 
 
+def pad_warm(doc: dict[str, Any], sep: float | None = None) -> dict[str, Any]:
+    """Expand Sparrow warm-start strip by 2*sep and shift all placed items by (+sep, +sep).
+
+    jagua-rs v2.0.0 both inflates every item by +sep/2 and deflates the strip container by -sep/2
+    on all four walls, so total margin needed per wall is sep (+2*sep in height and width) to
+    eliminate artificial wall collision (init_loss == 0), matching e2e_proxy_block.padded_warm.
+    """
+    out = copy.deepcopy(doc)
+    s = float(out["min_item_separation"]) if sep is None else float(sep)
+    out["strip_height"] = float(out["strip_height"]) + 2.0 * s
+    if "solution" in out and isinstance(out["solution"], dict):
+        sol = out["solution"]
+        if "strip_width" in sol:
+            sol["strip_width"] = float(sol["strip_width"]) + 2.0 * s
+        layout = sol.get("layout")
+        if isinstance(layout, dict) and isinstance(layout.get("placed_items"), list):
+            for item in layout["placed_items"]:
+                tr = item["transformation"]["translation"]
+                tr[0] = float(tr[0]) + s
+                tr[1] = float(tr[1]) + s
+    return out
+
+
+def unpad_warm(placed_items: list[dict[str, Any]], sep: float) -> list[dict[str, Any]]:
+    """Inverse of pad_warm: shift all placed items by (-sep, -sep)."""
+    s = float(sep)
+    out = []
+    for item in placed_items:
+        it2 = copy.deepcopy(item)
+        tr = it2["transformation"]["translation"]
+        tr[0] = float(tr[0]) - s
+        tr[1] = float(tr[1]) - s
+        out.append(it2)
+    return out
+
+
 def split_strip_into_3_regions(
     data: dict[str, Any],
     warm_doc: dict[str, Any],
     blocks_meta: list[dict[str, int]],
+    use_pad_warm: bool = False,
 ) -> list[dict[str, Any]]:
     """Cut an n+1 warm-start strip into 3 region Sparrow warm-start docs at block boundaries."""
     placed_all = warm_doc["solution"]["layout"]["placed_items"]
     cuts = choose_3_region_cuts([int(b["k"]) for b in blocks_meta])
+    sep = float(warm_doc.get("min_item_separation", parity.SEP))
 
     regions: list[dict[str, Any]] = []
     for r_idx, (b_start, b_end) in enumerate(cuts):
@@ -223,16 +261,19 @@ def split_strip_into_3_regions(
             cnt = int(b["count_items"])
             seg_items.extend(copy.deepcopy(placed_all[s_idx : s_idx + cnt]))
 
-        # Normalize x to start at SEG_WALL_PAD_MM so Sparrow's strip inset doesn't collide at x=0
-        shifted, seg_len = normalize_placed_x(data, seg_items, left_margin=SEG_WALL_PAD_MM)
-        # Also ensure y stays within [SEG_WALL_PAD_MM, W - SEG_WALL_PAD_MM] only if already inside;
-        # don't shift y if it would push top out of W.
-        seg_doc = st.warm_doc(data, shifted, seg_k)
-        seg_doc["name"] = f"seg_{r_idx}"
-        seg_doc["solution"]["strip_width"] = float(seg_len + 2.0 * SEG_WALL_PAD_MM)
-
-        # Also construct an unpadded block dict (x starting at 0) as fallback if Sparrow fails on this segment
         zero_items, zero_len = normalize_placed_x(data, seg_items, left_margin=0.0)
+        if use_pad_warm:
+            raw_doc = st.warm_doc(data, zero_items, seg_k)
+            raw_doc["name"] = f"seg_{r_idx}"
+            raw_doc["min_item_separation"] = sep
+            raw_doc["solution"]["strip_width"] = float(zero_len)
+            seg_doc = pad_warm(raw_doc, sep=sep)
+        else:
+            shifted, seg_len = normalize_placed_x(data, seg_items, left_margin=SEG_WALL_PAD_MM)
+            seg_doc = st.warm_doc(data, shifted, seg_k)
+            seg_doc["name"] = f"seg_{r_idx}"
+            seg_doc["solution"]["strip_width"] = float(seg_len + 2.0 * SEG_WALL_PAD_MM)
+
         regions.append(
             {
                 "region_index": r_idx,
@@ -278,6 +319,32 @@ def evaluate_solution_strip(
         }
 
     norm_items, raw_len = normalize_placed_x(data, placed_items, left_margin=0.0)
+    # Rigidly align y into [0, W] if tiny f32 wall rounding pushed min_y slightly < 0 or max_y > W
+    min_y = math.inf
+    max_y = -math.inf
+    pieces = data["pieces"]
+    for it in norm_items:
+        p = pieces[int(it["item_id"])]
+        tr = it["transformation"]
+        if "radius" in p:
+            cy, r = float(tr["translation"][1]), float(p["radius"])
+            min_y = min(min_y, cy - r)
+            max_y = max(max_y, cy + r)
+        else:
+            pts = core.transform(p["vertices"], float(tr["rotation"]), tr["translation"])
+            min_y = min(min_y, float(np.min(pts[:, 1])))
+            max_y = max(max_y, float(np.max(pts[:, 1])))
+    strip_h = float(data["W"])
+    if math.isfinite(min_y) and math.isfinite(max_y) and (max_y - min_y) <= strip_h + 1e-6:
+        dy = 0.0
+        if min_y < 0.0:
+            dy = -min_y
+        elif max_y > strip_h:
+            dy = strip_h - max_y
+        if dy != 0.0:
+            for it in norm_items:
+                it["transformation"]["translation"][1] = float(it["transformation"]["translation"][1]) + dy
+
     wide_L = int(math.ceil(max(L, raw_len + 10.0)))
     wide_data = dict(data, L=wide_L)
     sdoc = st.warm_doc(wide_data, norm_items, target_n)
@@ -354,6 +421,31 @@ _EXPL_TARGET_RE = re.compile(r"\[EXPL\] target width\s*([0-9.]+)\s*reached\s*\(w
 _EXPL_INFEAS_RE = re.compile(r"\[EXPL\] unable to reach feasibility\s*\(width:\s*([0-9.]+).*?min loss:\s*([^\)]+)\)")
 _CMPR_OK_RE = re.compile(r"\[CMPR\] success at\s*([0-9.]+)%\s*\(([0-9.]+)")
 _CMPR_FAIL_RE = re.compile(r"\[CMPR\] failed at")
+_SEP_INIT_LOSS_RE = re.compile(r"\[SEP\] separating at width:\s*([0-9.]+) and loss:\s*([^\r\n]+)")
+
+
+def parse_numfmt_loss(token: str) -> float | None:
+    """Parse Sparrow numfmt loss string (e.g. '0', '12.3', '162 K', '1.4 M') into float."""
+    s = token.strip()
+    if not s:
+        return None
+    mult = 1.0
+    parts = s.split()
+    num_str = parts[0]
+    if len(parts) >= 2:
+        suf = parts[1].upper()
+        if suf == "K":
+            mult = 1e3
+        elif suf == "M":
+            mult = 1e6
+        elif suf == "G":
+            mult = 1e9
+        elif suf == "M_SMALL" or parts[1] == "m":
+            mult = 1e-3
+    try:
+        return float(num_str) * mult
+    except ValueError:
+        return None
 
 
 def parse_sparrow_log(log_text: str) -> dict[str, Any]:
@@ -366,6 +458,8 @@ def parse_sparrow_log(log_text: str) -> dict[str, Any]:
     target_reached = False
     c4_enabled = False
     init_width: float | None = None
+    init_loss: float | None = None
+    init_loss_str: str | None = None
     best_width: float | None = None
     warnings: list[str] = []
     errors: list[str] = []
@@ -384,6 +478,11 @@ def parse_sparrow_log(log_text: str) -> dict[str, Any]:
         m_init = _EXPL_INIT_RE.search(line)
         if m_init and init_width is None:
             init_width = float(m_init.group(1))
+
+        m_loss = _SEP_INIT_LOSS_RE.search(line)
+        if m_loss and init_loss_str is None:
+            init_loss_str = m_loss.group(2).strip()
+            init_loss = parse_numfmt_loss(init_loss_str)
 
         m_ef = _EXPL_FEAS_RE.search(line)
         if m_ef:
@@ -439,6 +538,8 @@ def parse_sparrow_log(log_text: str) -> dict[str, Any]:
         "target_reached": target_reached,
         "c4_enabled": c4_enabled,
         "init_width": init_width,
+        "init_loss": init_loss,
+        "init_loss_str": init_loss_str,
         "best_log_width": best_width,
         "n_warnings": len(warnings),
         "n_errors": len(errors),
