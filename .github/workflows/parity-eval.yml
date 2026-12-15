@@ -19,7 +19,7 @@ on:
         required: true
       c1_mode:
         type: string
-        default: 'B'
+        default: 'A'
       source_ref:
         type: string
         required: true

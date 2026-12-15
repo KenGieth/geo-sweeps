@@ -47,7 +47,7 @@ PROFILE_PAD_MM = 0.525  # > 0.52 mm to cover round-buffer chord error => >= 1.04
 C3_MAX_EXCESS = 0.02
 C3_MIN_SECONDS = 30.0
 C3_N2_MIN_SECONDS = 15.0
-DEFAULT_C1_MODE = "B"
+DEFAULT_C1_MODE = "A"
 
 sw.SEP = SEP
 sw.APPEND_GAP = 3.0
@@ -296,7 +296,30 @@ def build_blocks_c1(
         if prev is None or blk["length"] < prev["length"]:
             best_by_k[k] = blk
 
-    if mode == "B":
+    if mode == "A":
+        # Sequential blocks k in ks, each --workers 3, evenly splitting remaining Phase 1 time
+        seed_off = 0 if round_tag == "r1" else 100
+        for idx, k in enumerate(ks):
+            left = c1_deadline - time.perf_counter()
+            per = left / (len(ks) - idx)
+            if per < 4.0:
+                break
+            warm = best_by_k[k].get("raw_solution") if (round_tag != "r1" and k in best_by_k) else None
+            try:
+                blk = _make_one_block(
+                    data,
+                    k,
+                    per,
+                    seed + seed_off + idx,
+                    folder / f"c1_{round_tag}_A_k{k}",
+                    workers=3,
+                    warm_doc=warm,
+                )
+                record(blk, k, f"{round_tag}_A")
+            except Exception:  # noqa: BLE001
+                record(None, k, f"{round_tag}_A")
+
+    elif mode == "B":
         # Parallel --workers 1, max 3 concurrent processes on 3 CPUs
         if len(ks) <= 3:
             with ThreadPoolExecutor(max_workers=3) as pool:
@@ -1186,7 +1209,7 @@ def main() -> int:
     parser.add_argument("--output", required=True)
     parser.add_argument("--budget", type=float, default=105.0)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--c1-mode", default=DEFAULT_C1_MODE, choices=["B", "C", "D"])
+    parser.add_argument("--c1-mode", default=DEFAULT_C1_MODE, choices=["A", "B", "C", "D"])
     parser.add_argument("--max-block-pieces", type=int, default=96)
     args = parser.parse_args()
 

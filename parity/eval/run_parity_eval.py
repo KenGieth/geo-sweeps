@@ -58,7 +58,7 @@ def main() -> int:
     parser.add_argument("--plan", required=True, help="Path to plan JSON")
     parser.add_argument("--case-index", type=int, required=True, help="0-based index into plan['cases']")
     parser.add_argument("--sparrow-parity", required=True, help="Path to C4-patched Sparrow binary")
-    parser.add_argument("--c1-mode", default="B", choices=["B", "C", "D"])
+    parser.add_argument("--c1-mode", default="A", choices=["A", "B", "C", "D"])
     parser.add_argument("--out", required=True, help="Output JSONL path")
     args = parser.parse_args()
 

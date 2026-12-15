@@ -275,3 +275,26 @@ def test_solve_reallocates_to_c1_when_excess_above_2_percent(tmp_path: Path, mon
     assert c1_rounds == ["r1", "r2"]
     assert c3_calls == []
 
+
+def test_c1_mode_a_default_sequential_workers_3(tmp_path: Path, monkeypatch):
+    """C1 defaults to mode A: sequential blocks with --workers 3 and even time split."""
+    assert parity.DEFAULT_C1_MODE == "A"
+    data = {
+        "L": 600,
+        "W": 200,
+        "pieces": [{"id": "r0", "quantity": 1, "vertices": _rect(50.0, 40.0)}],
+    }
+    calls = []
+
+    def fake_make(data_arg, k, seconds, seed, folder, workers=1, warm_doc=None, compress_only=False):
+        calls.append({"k": k, "seconds": seconds, "workers": workers, "seed": seed})
+        return {"k": k, "length": 50.0 * k, "items": []}
+
+    monkeypatch.setattr(parity, "_make_one_block", fake_make)
+    c1_deadline = parity.time.perf_counter() + 40.0
+    blocks_by_k, _ = parity.build_blocks_c1(data, [1, 2, 3, 4], c1_deadline, 42, tmp_path, mode="A", round_tag="r1")
+    assert [c["k"] for c in calls] == [1, 2, 3, 4]
+    assert all(c["workers"] == 3 for c in calls)
+    assert sorted(blocks_by_k.keys()) == [1, 2, 3, 4]
+
+
