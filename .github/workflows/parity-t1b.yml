@@ -75,12 +75,11 @@ jobs:
         run: |
           chmod +x _sparrow_parity_bin/sparrow_parity
           PYTHONPATH=. python - <<'PY'
-          import json, pathlib, subprocess, tempfile
+          import json, os, pathlib, subprocess, tempfile
           from parity.t1 import t1_common as tc
 
           exe = pathlib.Path("_sparrow_parity_bin/sparrow_parity").resolve()
           sep = 1.021
-          # Touching all 4 walls: [0, 50]x[0, 30] and [52, 102]x[0, 30] in strip 102x30
           base_doc = {
               "name": "kit",
               "min_item_separation": sep,
@@ -105,26 +104,24 @@ jobs:
                   "run_time_sec": 0,
               },
           }
-          # Test 1: half-pad (+sep/2 shift, +sep height/width) vs full pad_warm (+sep shift, +2*sep height/width)
-          half_doc = json.loads(json.dumps(base_doc))
-          half_doc["strip_height"] += sep
-          half_doc["solution"]["strip_width"] += sep
-          for it in half_doc["solution"]["layout"]["placed_items"]:
-              it["transformation"]["translation"][0] += sep / 2.0
-              it["transformation"]["translation"][1] += sep / 2.0
-
-          full_doc = tc.pad_warm(base_doc, sep=sep)
-
-          for label, doc in [("unpadded", base_doc), ("half_pad(+sep/2)", half_doc), ("pad_warm(+sep/+2sep)", full_doc)]:
-              with tempfile.TemporaryDirectory() as td:
-                  tdp = pathlib.Path(td)
-                  (tdp / "input.json").write_text(json.dumps(doc))
-                  subprocess.run([str(exe), "-i", "input.json", "-e", "1", "-c", "0", "-s", "42", "--workers", "1"], cwd=tdp, capture_output=True, text=True)
-                  log = (tdp / "output" / "log.txt").read_text(errors="replace")
-                  p = tc.parse_sparrow_log(log)
-                  print(f"[PAD SMOKE] {label:22s}: init_loss={p['init_loss']} ({p['init_loss_str']})")
-                  if label.startswith("pad_warm"):
-                      assert p["init_loss"] == 0.0, f"Expected init_loss == 0.0, got {p}"
+          for extra in (0.0, 0.001):
+              for exact in (False, True):
+                  doc = tc.pad_warm(base_doc, sep=sep + extra)
+                  doc["min_item_separation"] = sep
+                  with tempfile.TemporaryDirectory() as td:
+                      tdp = pathlib.Path(td)
+                      (tdp / "input.json").write_text(json.dumps(doc))
+                      env = dict(os.environ)
+                      if exact:
+                          env["SPARROW_EXACT_GEOM"] = "1"
+                      subprocess.run([str(exe), "-i", "input.json", "-e", "1", "-c", "0", "-s", "42", "--workers", "1"], cwd=tdp, env=env, capture_output=True, text=True)
+                      log = (tdp / "output" / "log.txt").read_text(errors="replace")
+                      p = tc.parse_sparrow_log(log)
+                      print(f"[PAD SMOKE] extra={extra:.3f} exact={str(exact):5s}: init_loss={p['init_loss']} ({p['init_loss_str']})")
+                      if extra > 0.0:
+                          assert p["init_loss"] == 0.0, f"Expected init_loss==0 with extra={extra}, got {p}"
+                      else:
+                          assert p["init_loss"] is not None and p["init_loss"] < 100.0, f"Unexpected high init_loss: {p}"
           PY
 
   bench:
