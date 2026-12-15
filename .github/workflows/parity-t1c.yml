@@ -1,0 +1,223 @@
+name: parity-t1c
+run-name: Parity T1c ${{ inputs.owner }} (${{ inputs.batch_label }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        type: string
+        required: true
+      batch_label:
+        type: string
+        default: 't1c'
+      cases:
+        type: string
+        required: true
+      prep_run_id:
+        type: string
+        required: true
+      source_ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1
+
+      - name: Run T1 + T1b + T1c unit tests
+        run: PYTHONPATH=. python -m pytest -v parity/t1/test_t1.py
+
+      - name: Cache Sparrow parity C4 binary (6186a79)
+        id: sparrow-cache
+        uses: actions/cache@v4
+        with:
+          path: _sparrow_parity_bin
+          key: sparrow-parity-c4-6186a79-${{ runner.os }}
+
+      - name: Install Rust stable (>= 1.90)
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Sparrow 6186a79 + combined.patch + C4 exact-geom override
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --no-checkout https://github.com/JeroenGar/sparrow _sparrow_src
+          git -C _sparrow_src checkout 6186a79ecc33ba74a4b559b74eb68910c830e073
+          cp budget31v2/native/Cargo.lock _sparrow_src/Cargo.lock
+          git -C _sparrow_src apply "$GITHUB_WORKSPACE/budget31v2/native/combined.patch"
+          python lib/m_arch/parity_c4_patch.py _sparrow_src
+          cargo build --manifest-path _sparrow_src/Cargo.toml --release --locked --bin sparrow --features=only_final_svg
+          mkdir -p _sparrow_parity_bin
+          cp _sparrow_src/target/release/sparrow _sparrow_parity_bin/sparrow_parity
+          rm -rf _sparrow_src
+
+  diag:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        entry: ${{ fromJSON(inputs.cases) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2
+
+      - name: Restore Sparrow parity C4 binary
+        uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_parity_bin
+          key: sparrow-parity-c4-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+
+      - name: Reuse encrypted T1 prep artifact from run ${{ inputs.prep_run_id }}
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.prep_run_id }}
+          name: prep-${{ matrix.entry }}
+          path: prep_dl
+
+      - name: Decrypt T1 prep strip + input and run Step 1 + Step 2 diagnostics
+        run: |
+          chmod +x _sparrow_parity_bin/sparrow_parity
+          ENTRY="${{ matrix.entry }}"
+          COHORT="${ENTRY%%-*}"
+          REST="${ENTRY#*-}"
+          CASE_IDX="${REST%%-*}"
+          CASE_ID="${REST#*-}"
+          if [ "$COHORT" = "dev40" ]; then
+            ARCHIVE="e2e26/dev40.tar.enc"
+            PLAN="parity/eval/dev40_plan.json"
+          else
+            ARCHIVE="e2e26/large/reference.tar.enc"
+            PLAN="e2e26/large/reference.json"
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ARCHIVE" -out inputs.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf inputs.tar.gz
+          rm -f inputs.tar.gz
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in prep_dl/prep.tar.enc -out prep.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf prep.tar.gz
+          rm -rf prep.tar.gz prep_dl
+          python -u parity/t1/t1c_diag.py \
+            --plan "$PLAN" \
+            --prep prep.json \
+            --sparrow-parity _sparrow_parity_bin/sparrow_parity \
+            --out "t1c_diag_${CASE_ID}.jsonl"
+          rm -rf prep.json e2e26_data large_data
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t1c-diag-${{ matrix.entry }}
+          path: t1c_diag_*.jsonl
+          if-no-files-found: warn
+          retention-days: 14
+
+  bench:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        entry: ${{ fromJSON(inputs.cases) }}
+        variant: [V2p-exact, V2p-s1005, V2p-s1005-60]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2
+
+      - name: Restore Sparrow parity C4 binary
+        uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_parity_bin
+          key: sparrow-parity-c4-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+
+      - name: Reuse encrypted T1 prep artifact from run ${{ inputs.prep_run_id }}
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.prep_run_id }}
+          name: prep-${{ matrix.entry }}
+          path: prep_dl
+
+      - name: Decrypt T1 prep strip + input and run ${{ matrix.variant }}
+        run: |
+          chmod +x _sparrow_parity_bin/sparrow_parity
+          ENTRY="${{ matrix.entry }}"
+          COHORT="${ENTRY%%-*}"
+          REST="${ENTRY#*-}"
+          CASE_IDX="${REST%%-*}"
+          CASE_ID="${REST#*-}"
+          if [ "$COHORT" = "dev40" ]; then
+            ARCHIVE="e2e26/dev40.tar.enc"
+            PLAN="parity/eval/dev40_plan.json"
+          else
+            ARCHIVE="e2e26/large/reference.tar.enc"
+            PLAN="e2e26/large/reference.json"
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ARCHIVE" -out inputs.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf inputs.tar.gz
+          rm -f inputs.tar.gz
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in prep_dl/prep.tar.enc -out prep.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf prep.tar.gz
+          rm -rf prep.tar.gz prep_dl
+          python -u parity/t1/t1c_run_variant.py \
+            --plan "$PLAN" \
+            --prep prep.json \
+            --variant "${{ matrix.variant }}" \
+            --sparrow-parity _sparrow_parity_bin/sparrow_parity \
+            --out "t1c_${CASE_ID}_${{ matrix.variant }}.jsonl" \
+            --log-out "${CASE_ID}_${{ matrix.variant }}.log"
+          rm -rf prep.json e2e26_data large_data
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t1c-${{ matrix.entry }}-${{ matrix.variant }}
+          path: |
+            t1c_*.jsonl
+            *.log
+          if-no-files-found: warn
+          retention-days: 14
