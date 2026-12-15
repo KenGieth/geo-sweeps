@@ -1,0 +1,169 @@
+name: parity-i1-eval
+run-name: Parity I1 ${{ inputs.cohort }} ${{ inputs.mode }} ${{ inputs.owner }} (${{ inputs.batch_label }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      cohort:
+        type: choice
+        options: [reference, dev40]
+        required: true
+      mode:
+        type: choice
+        options: [paired, ablation]
+        required: true
+      owner:
+        type: string
+        required: true
+      batch_label:
+        type: string
+        default: 'i1'
+      tasks:
+        type: string
+        required: true
+      source_ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 pytest==9.1.1
+
+      - name: Run parity_i1 unit tests
+        run: PYTHONPATH=. python -m pytest -v lib/m_arch/test_parity_i1.py
+
+      - name: Cache Sparrow I1 binary (6186a79 + combined + tune + C4)
+        id: sparrow-cache
+        uses: actions/cache@v4
+        with:
+          path: _sparrow_i1_bin
+          key: sparrow-i1-6186a79-${{ runner.os }}
+
+      - name: Install Rust stable (>= 1.90)
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Sparrow 6186a79 + combined.patch + tune_patch + C4 exact-geom
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        run: |
+          rustc --version
+          git clone --no-checkout https://github.com/JeroenGar/sparrow _sparrow_src
+          git -C _sparrow_src checkout 6186a79ecc33ba74a4b559b74eb68910c830e073
+          cp budget31v2/native/Cargo.lock _sparrow_src/Cargo.lock
+          git -C _sparrow_src apply --check "$GITHUB_WORKSPACE/budget31v2/native/combined.patch"
+          git -C _sparrow_src apply "$GITHUB_WORKSPACE/budget31v2/native/combined.patch"
+          python e2e26/tune_patch.py _sparrow_src
+          python lib/m_arch/parity_c4_patch.py _sparrow_src
+          cargo test --manifest-path _sparrow_src/Cargo.toml --locked --release --lib e2e_tune::tests -- --test-threads=1
+          cargo build --manifest-path _sparrow_src/Cargo.toml --release --locked --bin sparrow --features=only_final_svg
+          mkdir -p _sparrow_i1_bin
+          cp _sparrow_src/target/release/sparrow _sparrow_i1_bin/sparrow_i1
+          rm -rf _sparrow_src
+
+      - name: Smoke-test --tune-file (STEP3) and SPARROW_EXACT_GEOM=1
+        run: |
+          chmod +x _sparrow_i1_bin/sparrow_i1
+          python - <<'PY'
+          import json, os, pathlib, subprocess, tempfile
+          exe = pathlib.Path("_sparrow_i1_bin/sparrow_i1").resolve()
+          tune = json.loads(pathlib.Path("e2e26/tune_configs/selected.json").read_text())
+          inst = {
+              "name": "kit",
+              "min_item_separation": 1.021,
+              "strip_height": 200.0,
+              "items": [{
+                  "id": 0,
+                  "demand": 4,
+                  "orientation": {"rotation": {"mode": "continuous"}},
+                  "shape": {"type": "simple_polygon", "data": [[0.0, 0.0], [50.0, 0.0], [50.0, 30.0], [0.0, 30.0]]},
+              }],
+          }
+          with tempfile.TemporaryDirectory() as td:
+              tdp = pathlib.Path(td)
+              (tdp / "input.json").write_text(json.dumps(inst))
+              (tdp / "tune.json").write_text(json.dumps(tune))
+              r = subprocess.run([str(exe), "-i", "input.json", "-e", "1", "-c", "1", "-s", "42", "--workers", "1", "--tune-file", str(tdp / "tune.json")], cwd=tdp, capture_output=True, text=True)
+              assert r.returncode == 0, f"Tune smoke failed: {r.stderr}"
+              log = (tdp / "output" / "log.txt").read_text(errors="replace")
+              assert "[E2E] CLI tuning:" in log and "proxy_epsilon: 0.005" in log and "cmpr_patience: 45" in log, f"Tune log missing:\n{log[:1200]}"
+              assert (tdp / "output" / "final_kit.json").exists()
+              print("I1 tune + C4 binary smoke OK")
+          PY
+
+  eval:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        task: ${{ fromJSON(inputs.tasks) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0
+
+      - name: Restore Sparrow I1 binary
+        uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_i1_bin
+          key: sparrow-i1-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+
+      - name: Decrypt cohort inputs and run evaluation
+        run: |
+          chmod +x _sparrow_i1_bin/sparrow_i1 lib/m_warm/bin/rebuilt_irregular lib/m_rot/bin/sparrow_target budget31v2/native/sparrow_deadline
+          if [ "${{ inputs.cohort }}" = "dev40" ]; then
+            ARCHIVE="e2e26/dev40.tar.enc"
+            PLAN="parity/eval/dev40_plan.json"
+          else
+            ARCHIVE="e2e26/large/reference.tar.enc"
+            PLAN="e2e26/large/reference.json"
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ARCHIVE" -out inputs.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf inputs.tar.gz
+          rm -f inputs.tar.gz
+          python -u parity/eval/run_i1_eval.py \
+            --cohort "${{ inputs.cohort }}" \
+            --mode "${{ inputs.mode }}" \
+            --plan "$PLAN" \
+            --task "${{ matrix.task }}" \
+            --sparrow-i1 _sparrow_i1_bin/sparrow_i1 \
+            --out "i1_${{ inputs.cohort }}_${{ inputs.mode }}_${{ matrix.task }}.jsonl"
+          rm -rf e2e26_data large_data
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i1-${{ inputs.batch_label }}-${{ matrix.task }}
+          path: i1_*.jsonl
+          if-no-files-found: warn
+          retention-days: 14
