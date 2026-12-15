@@ -62,14 +62,19 @@ def grade_output(inp_path: Path, out_path: Path, execution: dict[str, Any]) -> d
     }
 
 
+def _allowed_shas(case: dict[str, Any]) -> set[str]:
+    return {s for s in (case.get("input_sha256"), case.get("canonical_input_sha256")) if s}
+
+
 def _find_input_file(data_dir: Path, case: dict[str, Any]) -> Path:
+    allowed = _allowed_shas(case)
     p = data_dir / case["file"]
-    if p.exists():
+    if p.exists() and (not allowed or sha256_file(p) in allowed):
         return p
-    # Fallback search by filename when dataset-v1.tar.enc extracts under a nested dir
+    # Fallback search by filename when dataset-v1.tar.enc extracts under data/test_locked/
     matches = list(ROOT.rglob(case["file"]))
     for m in matches:
-        if m.is_file() and (not case.get("input_sha256") or sha256_file(m) == case["input_sha256"]):
+        if m.is_file() and (not allowed or sha256_file(m) in allowed):
             return m
     raise FileNotFoundError(f"Input missing for {case['id']} ({case['file']}) under {data_dir}")
 
@@ -225,8 +230,9 @@ def main() -> int:
     for ci in indices:
         case = cases[ci]
         inp_path = _find_input_file(data_dir, case)
-        if case.get("input_sha256"):
-            assert sha256_file(inp_path) == case["input_sha256"], f"SHA mismatch for {case['id']}"
+        allowed_shas = _allowed_shas(case)
+        if allowed_shas:
+            assert sha256_file(inp_path) in allowed_shas, f"SHA mismatch for {case['id']}"
 
         methods = ["default", "parity_i1"] if (ci % 2 == 0) else ["parity_i1", "default"]
         work_base = ROOT / "_i1_btc_work" / f"{args.cohort}_{ci}"
