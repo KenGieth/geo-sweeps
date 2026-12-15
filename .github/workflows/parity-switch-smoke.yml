@@ -87,11 +87,10 @@ jobs:
           tar -xzf btc.tar.gz "large_data/btc/${{ matrix.case_id }}.json"
           rm -f btc.tar.gz
           python - <<'PY'
-          import json, pathlib, sys, time, psutil
+          import json, pathlib, subprocess, sys, time, psutil
           root = pathlib.Path.cwd()
           pkg = root / "parity/switch_smoke_pkg"
-          sys.path[:0] = [str(root / "budget31"), str(pkg / "checker"), str(pkg / "solver")]
-          from benchmark_fair import run_process
+          sys.path[:0] = [str(pkg / "checker"), str(pkg / "solver")]
           from checker import check_files
           from safety import margin_audit
 
@@ -100,8 +99,11 @@ jobs:
           out = root / f"out_{cid}.json"
           cpus = sorted(psutil.Process().cpu_affinity())[:3]
           assert len(cpus) == 3
+          psutil.Process().cpu_affinity(cpus)
           cmd = [sys.executable, str(pkg / "solver/solve.py"), "--input", str(inp), "--output", str(out)]
-          ex = run_process(cmd, 120, cpus, root / f"proc_{cid}.log")
+          t0 = time.perf_counter()
+          r = subprocess.run(cmd, timeout=120, capture_output=True, text=True)
+          wall = time.perf_counter() - t0
           v = check_files(inp, out) if out.exists() else {"valid": False, "n": 0, "errors": ["missing"]}
           aud = margin_audit(json.loads(inp.read_text()), json.loads(out.read_text()), required=1.0001) if out.exists() else {"margin_ok": False}
           row = {
@@ -112,13 +114,14 @@ jobs:
               "valid": bool(v.get("valid", False)),
               "margin_ok": bool(aud.get("margin_ok", False)),
               "min_gap_lb": aud.get("minimum_gap_lower_bound_mm"),
-              "wall_seconds": round(float(ex["wall_seconds"]), 3),
-              "status": ex["status"],
-              "returncode": ex["returncode"],
+              "wall_seconds": round(float(wall), 3),
+              "status": "OK" if r.returncode == 0 else "ERROR",
+              "returncode": int(r.returncode),
               "errors": v.get("errors", [])[:3],
           }
           (root / f"smoke_btc_{cid}.json").write_text(json.dumps(row))
           print(json.dumps(row), flush=True)
+          assert r.returncode == 0, f"solve.py failed: {r.stderr[-800:]}"
           PY
           rm -rf large_data
       - uses: actions/upload-artifact@v4
@@ -167,11 +170,10 @@ jobs:
           cp lib/m_warm/bin/rebuilt_irregular "$PKG/solver/PS_WARM/bin/rebuilt_irregular"
           chmod +x "$PKG/solver/parity_i1/bin/sparrow_i1" "$PKG/solver/PS_WARM/bin/rebuilt_irregular"
           python - <<'PY'
-          import json, pathlib, sys, psutil
+          import json, pathlib, subprocess, sys, time, psutil
           root = pathlib.Path.cwd()
           pkg = root / "parity/switch_smoke_pkg"
-          sys.path[:0] = [str(root / "budget31"), str(pkg / "checker"), str(pkg / "solver")]
-          from benchmark_fair import run_process
+          sys.path[:0] = [str(pkg / "checker"), str(pkg / "solver")]
           from checker import check_files
           from safety import margin_audit
 
@@ -185,8 +187,11 @@ jobs:
               cpus = avail[:2]
           else:
               cpus = avail[:3]
+          psutil.Process().cpu_affinity(cpus)
           cmd = [sys.executable, str(pkg / "solver/solve.py"), "--input", str(inp), "--output", str(out), "--budget", "20", "--seed", "42"]
-          ex = run_process(cmd, 30, cpus, root / f"proc_{ef}.log")
+          t0 = time.perf_counter()
+          r = subprocess.run(cmd, timeout=35, capture_output=True, text=True)
+          wall = time.perf_counter() - t0
           v = check_files(inp, out) if out.exists() else {"valid": False, "n": 0, "errors": ["missing"]}
           aud = margin_audit(json.loads(inp.read_text()), json.loads(out.read_text()), required=1.0001) if out.exists() else {"margin_ok": False}
           row = {
@@ -197,14 +202,15 @@ jobs:
               "valid": bool(v.get("valid", False)),
               "margin_ok": bool(aud.get("margin_ok", False)),
               "min_gap_lb": aud.get("minimum_gap_lower_bound_mm"),
-              "wall_seconds": round(float(ex["wall_seconds"]), 3),
-              "status": ex["status"],
-              "returncode": ex["returncode"],
+              "wall_seconds": round(float(wall), 3),
+              "status": "OK" if r.returncode == 0 else "ERROR",
+              "returncode": int(r.returncode),
               "cpus": len(cpus),
               "errors": v.get("errors", [])[:3],
           }
           (root / f"smoke_edge_{row['case_id']}.json").write_text(json.dumps(row))
           print(json.dumps(row), flush=True)
+          assert r.returncode == 0, f"solve.py failed on {ef}: {r.stderr[-800:]}"
           PY
       - uses: actions/upload-artifact@v4
         if: always()
