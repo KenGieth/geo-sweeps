@@ -1,0 +1,151 @@
+name: parity-i1-btc
+run-name: Parity I1 ${{ inputs.cohort }} ${{ inputs.owner }} (${{ inputs.batch_label }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      cohort:
+        type: choice
+        options: [btc790, btc210]
+        required: true
+      owner:
+        type: string
+        required: true
+      batch_label:
+        type: string
+        default: 'btc'
+      batches:
+        type: string
+        required: true
+      source_ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0 scipy==1.16.3 pytest==9.1.1
+
+      - name: Cache Sparrow I1 binary (6186a79 + combined + tune + C4)
+        id: sparrow-cache
+        uses: actions/cache@v4
+        with:
+          path: _sparrow_i1_bin
+          key: sparrow-i1-6186a79-${{ runner.os }}
+
+      - name: Install Rust stable (>= 1.90)
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Sparrow 6186a79 + combined.patch + tune_patch + C4 exact-geom
+        if: steps.sparrow-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --no-checkout https://github.com/JeroenGar/sparrow _sparrow_src
+          git -C _sparrow_src checkout 6186a79ecc33ba74a4b559b74eb68910c830e073
+          cp budget31v2/native/Cargo.lock _sparrow_src/Cargo.lock
+          git -C _sparrow_src apply "$GITHUB_WORKSPACE/budget31v2/native/combined.patch"
+          python e2e26/tune_patch.py _sparrow_src
+          python lib/m_arch/parity_c4_patch.py _sparrow_src
+          cargo build --manifest-path _sparrow_src/Cargo.toml --release --locked --bin sparrow --features=only_final_svg
+          mkdir -p _sparrow_i1_bin
+          cp _sparrow_src/target/release/sparrow _sparrow_i1_bin/sparrow_i1
+          rm -rf _sparrow_src
+
+      - name: Smoke-test default (solver_v2 gap102 hybrid) and parity_i1
+        run: |
+          chmod +x _sparrow_i1_bin/sparrow_i1 lib/m_warm/bin/rebuilt_irregular
+          python - <<'PY'
+          import json, os, pathlib, subprocess, sys, tempfile
+          root = pathlib.Path.cwd()
+          inst = {"L": 200, "W": 100, "pieces": [{"id": "r0", "quantity": 1, "vertices": [[0,0],[40,0],[40,30],[0,30]]}]}
+          with tempfile.TemporaryDirectory() as td:
+              tdp = pathlib.Path(td)
+              inp = tdp / "in.json"
+              inp.write_text(json.dumps(inst))
+              env = dict(os.environ, PS_NATIVE_EXE=str(root / "lib/m_warm/bin/rebuilt_irregular"))
+              r1 = subprocess.run([sys.executable, str(root / "lib/m_arch/solver_v2.py"), "--input", str(inp), "--output", str(tdp / "d.json"), "--profile", "gap102", "--rot-mode", "hybrid", "--budget", "8", "--seed", "42", "--threads", "3"], env=env, capture_output=True, text=True)
+              assert r1.returncode == 0 and (tdp / "d.json").exists(), f"default smoke failed: {r1.stderr}\n{r1.stdout}"
+              env2 = dict(env, SPARROW_I1_EXE=str(root / "_sparrow_i1_bin/sparrow_i1"), SPARROW_PARITY_EXE=str(root / "_sparrow_i1_bin/sparrow_i1"), SPARROW_BLOCK_EXE=str(root / "_sparrow_i1_bin/sparrow_i1"), SPARROW_GROW_EXE=str(root / "_sparrow_i1_bin/sparrow_i1"))
+              r2 = subprocess.run([sys.executable, str(root / "lib/m_arch/parity_i1.py"), "--input", str(inp), "--output", str(tdp / "i1.json"), "--budget", "12", "--seed", "42"], env=env2, capture_output=True, text=True)
+              assert r2.returncode == 0 and (tdp / "i1.json").exists(), f"parity_i1 smoke failed: {r2.stderr}\n{r2.stdout}"
+              print("default + parity_i1 smoke OK")
+          PY
+
+  bench:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: ${{ fromJSON(inputs.batches) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0 scipy==1.16.3
+
+      - name: Restore Sparrow I1 binary
+        uses: actions/cache/restore@v4
+        with:
+          path: _sparrow_i1_bin
+          key: sparrow-i1-6186a79-${{ runner.os }}
+          fail-on-cache-miss: true
+
+      - name: Decrypt cohort archive and run batch ${{ matrix.id }}
+        run: |
+          chmod +x _sparrow_i1_bin/sparrow_i1 lib/m_warm/bin/rebuilt_irregular
+          if [ "${{ inputs.cohort }}" = "btc790" ]; then
+            ARCHIVE="e2e26/large/btc.tar.enc"
+            PLAN="e2e26/large/btc.json"
+            EXTRA_FLAG=""
+          else
+            ARCHIVE="mvp/dataset-v1.tar.enc"
+            PLAN="e2e26/large/locked.json"
+            EXTRA_FLAG="--allow-locked"
+          fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ARCHIVE" -out inputs.tar.gz -pass env:MVP_ARTIFACT_KEY
+          tar -xzf inputs.tar.gz
+          rm -f inputs.tar.gz
+          python -u parity/eval/run_i1_btc_batch.py \
+            --cohort "${{ inputs.cohort }}" \
+            --plan "$PLAN" \
+            --indices "${{ matrix.indices }}" \
+            --sparrow-i1 _sparrow_i1_bin/sparrow_i1 \
+            --out "btc_${{ inputs.cohort }}_${{ matrix.id }}.jsonl" \
+            $EXTRA_FLAG
+          rm -rf large_data dataset-v1 data rebuilt _private
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: btc-${{ inputs.cohort }}-${{ matrix.id }}
+          path: btc_*.jsonl
+          if-no-files-found: warn
+          retention-days: 14
