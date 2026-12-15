@@ -22,6 +22,11 @@ on:
         required: false
         default: '[{"id":"b00","indices":"0,1"}]'
         type: string
+      source_ref:
+        description: "lenamkhanhh/geo-sweeps commit SHA or branch"
+        required: false
+        default: "main"
+        type: string
 
 permissions:
   contents: read
@@ -38,6 +43,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
       - name: Clone ChiThanh-07/IT-Hackathon-2026 at pinned commit dc26d6e
         run: |
           git init thanh_data
@@ -87,6 +95,9 @@ jobs:
         batch: ${{ fromJson(inputs.batches_json) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: lenamkhanhh/geo-sweeps
+          ref: ${{ inputs.source_ref }}
       - name: Clone ChiThanh-07/IT-Hackathon-2026 at pinned commit dc26d6e
         run: |
           git init thanh_data
