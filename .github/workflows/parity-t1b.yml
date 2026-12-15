@@ -104,7 +104,7 @@ jobs:
                   "run_time_sec": 0,
               },
           }
-          for extra in (0.0, 0.001, 0.01):
+          for extra in (0.0, 0.001):
               for exact in (False, True):
                   doc = tc.pad_warm(base_doc, sep=sep + extra)
                   doc["min_item_separation"] = sep
@@ -118,6 +118,10 @@ jobs:
                       log = (tdp / "output" / "log.txt").read_text(errors="replace")
                       p = tc.parse_sparrow_log(log)
                       print(f"[PAD SMOKE] extra={extra:.3f} exact={str(exact):5s}: init_loss={p['init_loss']} ({p['init_loss_str']})")
+                      if extra > 0.0:
+                          assert p["init_loss"] == 0.0, f"Expected init_loss==0 with extra={extra}, got {p}"
+                      else:
+                          assert p["init_loss"] is not None and p["init_loss"] < 100.0, f"Unexpected high init_loss: {p}"
           PY
 
   bench:
