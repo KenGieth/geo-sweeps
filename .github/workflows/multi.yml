@@ -1,0 +1,56 @@
+name: Orchestrator thanh10-multi-algo
+on:
+  push:
+    branches: ["codex/thanh10-multi-algo"]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        batch: ["m10_v1_300__z_denim_xxl__real_030_denim_jacket_XXL_rotZ_42", "m10_wp21_flat_only__s_denim_ml__real_031_denim_jacket_M_L_rotS_42", "m10_wp21_flat_only__z_shirt_xs__real_037_shirt_short_sleeve_XS_rotZ_42", "m10_wp22_final_z__s_tshirt_xs__real_013_tshirt_basic_XS_rotS_42", "m10_wp22_flat_tilt2__b_dress_s__real_022_dress_midi_S_rotB_42", "m10_wp23_cc_p33__z_denim_xxl__real_030_denim_jacket_XXL_rotZ_42", "m10_wp23_cc_p33x__z_shirt_xs__real_037_shirt_short_sleeve_XS_rotZ_42", "m10_wp24_bj_div__s_tshirt_xs__real_013_tshirt_basic_XS_rotS_42", "m10_wp25_geonest_unpin__b_dress_s__real_022_dress_midi_S_rotB_42", "m10_wp25_geonest_unpin__z_denim_xxl__real_030_denim_jacket_XXL_rotZ_42", "m10_wp26_bs_direct__s_denim_ml__real_031_denim_jacket_M_L_rotS_42", "m10_wp26_fine_angle__z_shirt_xs__real_037_shirt_short_sleeve_XS_rotZ_42"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.3.5 shapely==2.1.2 psutil==7.2.2 spyrrow==0.10.0 scipy==1.16.3 threadpoolctl==3.6.0
+      - name: Unpack
+        env:
+          MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+        run: |
+          set -euo pipefail
+          echo "f763607020e2c2c24ed6bfe3f91ea0baab82edb93ce26613e61aa04c1091e71d  pack.enc" | sha256sum -c -
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in pack.enc -pass env:MVP_ARTIFACT_KEY | tar xz
+      - name: Process
+        run: |
+          set -euo pipefail
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+          export GHA_ORCH_CPUS=3
+          export GHA_ORCH_SOLVER_BUDGET_S=300
+          export GHA_ORCH_RUNS_PER_JOB=1
+          export BOLT_ORIENTATION_MODE=Z
+          mkdir -p out
+          test "${GITHUB_RUN_ATTEMPT:-1}" = "1"
+          tr -d '\r' < build_spyrrow_bigjump.sh > _build_bj.sh && bash _build_bj.sh > out/build.log 2>&1 && ln -sfn patched_bigjump patched && PYTHONPATH=patched python -c "import spyrrow; assert hasattr(spyrrow, 'set_tuning') and getattr(spyrrow, '__wp23_cc__', False)" && python -B -u thanh10_bench_runner.py plan.json ${{ matrix.batch }} out > out/process.log 2>&1
+      - name: Seal
+        if: always()
+        env:
+          MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          tar czf - out | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MVP_ARTIFACT_KEY -out result.enc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multi-${{ matrix.batch }}
+          path: result.enc
+          retention-days: 7
