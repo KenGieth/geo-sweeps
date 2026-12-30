@@ -1,0 +1,53 @@
+name: Orchestrator full13-1798612854
+on:
+  push:
+    branches: ["codex/full13-1798612854"]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        batch: ["probe-001", "probe-014", "probe-027", "probe-040", "probe-053", "probe-066", "probe-079", "probe-092", "probe-105", "probe-118", "probe-131", "probe-144", "probe-157", "probe-170", "probe-183", "probe-196", "probe-209", "probe-222", "probe-235", "probe-248"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unpack
+        env:
+          MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+        run: |
+          set -euo pipefail
+          echo "1ea48d7a8444a1a25827d8261248ed7d8732c730c26c4b07a873e750bb9c6122  pack.enc" | sha256sum -c -
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in pack.enc -pass env:MVP_ARTIFACT_KEY | tar xz
+      - name: Process
+        run: |
+          set -euo pipefail
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+          export GHA_ORCH_CPUS=3
+          export GHA_ORCH_SOLVER_BUDGET_S=120
+          export GHA_ORCH_RUNS_PER_JOB=1
+          mkdir -p out
+          test "${GITHUB_RUN_ATTEMPT:-1}" = "1"
+          python -u worker.py ${{ matrix.batch }}
+      - name: Seal
+        if: always()
+        env:
+          MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          tar czf - out | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MVP_ARTIFACT_KEY -out result.enc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multi-${{ matrix.batch }}
+          path: result.enc
+          retention-days: 7
