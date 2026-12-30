@@ -1,0 +1,55 @@
+name: Orchestrator rediscovery-bpp-20261230
+on:
+  push:
+    branches: ["codex/rediscovery-bpp-20261230"]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        batch: ["rd-mid_items-01", "rd-mid_items-11", "rd-mid_items-21", "rd-or3like-05", "rd-or3like-15", "rd-or3like-25", "rd-small_items-08", "rd-small_items-18", "rd-weibull5k-01", "rd-weibull5k-11", "rd-weibull5k-21", "rd-weibull5k-31", "rd-weibull5k-41", "rd-weibull5k-51", "rd-weibull_shape15-01", "rd-weibull_shape15-11", "rd-weibull_shape15-21", "rd-weibull_shape15-31", "rd-weibull_shape15-41", "rd-weibull_shape15-51"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Python dependencies
+        run: python -m pip install -q numpy==2.5.5
+      - name: Unpack
+        env:
+          MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+        run: |
+          set -euo pipefail
+          echo "f5189435077ed26973cb671c3fa15fa36440c65f382c6db4a058bbca2ae6dcbf  pack.enc" | sha256sum -c -
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in pack.enc -pass env:MVP_ARTIFACT_KEY | tar xz
+      - name: Process
+        run: |
+          set -euo pipefail
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+          export GHA_ORCH_CPUS=2
+          export GHA_ORCH_SOLVER_BUDGET_S=1800
+          export GHA_ORCH_RUNS_PER_JOB=1
+          mkdir -p out
+          test "${GITHUB_RUN_ATTEMPT:-1}" = "1"
+          python -u worker.py ${{ matrix.batch }}
+      - name: Seal
+        if: always()
+        env:
+          MVP_ARTIFACT_KEY: ${{ secrets.MVP_ARTIFACT_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          tar czf - out | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MVP_ARTIFACT_KEY -out result.enc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multi-${{ matrix.batch }}
+          path: result.enc
+          retention-days: 7
